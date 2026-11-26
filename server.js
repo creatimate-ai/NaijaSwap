@@ -9,6 +9,7 @@ const allowedOrigins = new Set([
   'https://naijaswap.web.app',
   'https://naijaswap1.web.app',
   'https://naijaswap.firebaseapp.com',
+  'https://naijaswap1.firebaseapp.com',
   'https://naijaswap-admin.web.app',
   'https://naijaswap-admin.firebaseapp.com',
   'https://nigerswap-admin.web.app',
@@ -25,15 +26,20 @@ const allowedOrigins = new Set([
 app.disable('x-powered-by');
 app.use((request, response, next) => {
   const origin = (request.get('origin') || '').replace(/\/$/, '');
-  if (origin && allowedOrigins.has(origin)) {
+  const isAllowed = origin && (
+    allowedOrigins.has(origin) ||
+    /^https:\/\/([a-z0-9-]+\.)?(web\.app|firebaseapp\.com)$/i.test(origin)
+  );
+
+  if (isAllowed) {
     response.setHeader('Access-Control-Allow-Origin', origin);
     response.setHeader('Vary', 'Origin');
-    response.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-    response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    response.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+    response.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Accept, Origin, X-Requested-With');
     response.setHeader('Access-Control-Max-Age', '600');
   }
   if (request.method === 'OPTIONS') {
-    if (!origin || !allowedOrigins.has(origin)) {
+    if (!isAllowed) {
       return response.sendStatus(403);
     }
     return response.status(204).end();
@@ -91,6 +97,7 @@ app.use(express.static(publicRoot, {
 }));
 
 // Route aliases for clean URLs
+app.get('/health', (req, res) => res.json({ ok: true, ts: Date.now() }));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(publicRoot, 'dashboard.html')));
 app.get('/dealer-dashboard', (req, res) => res.sendFile(path.join(publicRoot, 'dealer-dashboard.html')));
 app.get('/login', (req, res) => res.sendFile(path.join(publicRoot, 'login.html')));

@@ -5,12 +5,17 @@
   "description": "NaijaSwap static web application",
   "scripts": {
     "start": "node server.js",
-    "test": "jest --runInBand --detectOpenHandles"
+    "test": "jest --runInBand --detectOpenHandles",
+    "paystack:check": "node test-paystack.js",
+    "brevo:test": "node test-brevo.js",
+    "brevo:sync": "node services/import-firebase-to-brevo.js",
+    "brevo:campaign": "node services/dispatch-campaigns.js"
   },
   "engines": {
     "node": "22.x"
   },
   "dependencies": {
+    "@google/genai": "^3.3.0",
     "cloudinary": "^2.11.0",
     "express": "^5.2.1",
     "firebase-admin": "^14.4.0",

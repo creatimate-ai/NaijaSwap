@@ -33,7 +33,8 @@ import {
   orderBy, 
   limit,
   onSnapshot,
-  serverTimestamp
+  serverTimestamp,
+  increment
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { 
   getAuth, 
@@ -127,6 +128,7 @@ export {
   limit,
   onSnapshot,
   serverTimestamp,
+  increment,
   auth,
   googleProvider,
   signInWithEmailAndPassword,

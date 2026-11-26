@@ -47,6 +47,18 @@ export const BREVO_LISTS = {
   INVENTORY_ALERTS: 5
 };
 
+function checkBrevoResponse(response, data, label = 'email') {
+  if (!response.ok) {
+    if (response.status === 401 && (data?.message || '').toLowerCase().includes('unrecognised ip')) {
+      console.error(`[BrevoClient] 🚨 IP BLOCKED by Brevo! Visit https://app.brevo.com/security/authorised_ips and click "Deactivate blocking". Brevo notice:`, data?.message);
+    } else {
+      console.warn(`[BrevoClient] Failed to dispatch ${label}:`, data?.message || response.statusText);
+    }
+    return false;
+  }
+  return true;
+}
+
 /**
  * Dispatch login security alert to user email via Brevo
  */
@@ -80,7 +92,8 @@ export async function sendLoginAlertEmail({ email, firstName = '' } = {}) {
     });
 
     const data = await response.json().catch(() => null);
-    console.log('[BrevoClient] Login security alert dispatched:', data?.messageId || data);
+    if (!checkBrevoResponse(response, data, 'Login alert')) return null;
+    console.log('[BrevoClient] Login security alert dispatched:', data?.messageId);
     return data;
   } catch (err) {
     console.warn('[BrevoClient] Could not send login alert:', err.message);
@@ -89,11 +102,15 @@ export async function sendLoginAlertEmail({ email, firstName = '' } = {}) {
 }
 
 /**
- * Dispatch welcome email to user email via Brevo
+ * Dispatch 6-digit verification code email to new signups via Brevo
  */
-export async function sendWelcomeEmailBrevo({ email, firstName = '', role = 'customer' } = {}) {
-  if (!email) return null;
+export async function sendVerificationCodeBrevo({ email, code, firstName = '' } = {}) {
+  if (!email || !code) return null;
   const cleanEmail = String(email).trim().toLowerCase();
+  const cleanCode = String(code).trim();
+  const fallbackName = cleanEmail.split('@')[0] || 'Swapper';
+  const rawName = firstName ? String(firstName).trim() : fallbackName;
+  const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
 
   try {
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -105,15 +122,99 @@ export async function sendWelcomeEmailBrevo({ email, firstName = '', role = 'cus
       },
       body: JSON.stringify({
         sender: BREVO_SENDER,
-        to: [{ email: cleanEmail, name: firstName || undefined }],
+        to: [{ email: cleanEmail, name: displayName }],
+        templateId: BREVO_TEMPLATES.VERIFICATION_CODE,
+        params: {
+          CODE: cleanCode,
+          FIRSTNAME: displayName
+        }
+      })
+    });
+
+    const data = await response.json().catch(() => null);
+    if (!checkBrevoResponse(response, data, 'Verification code email')) {
+      console.warn('[BrevoClient] Template 1 dispatch note, running fallback...');
+      return await sendVerificationCodeRawFallback({ email: cleanEmail, code: cleanCode, firstName: displayName });
+    }
+    console.log('[BrevoClient] 6-digit verification code email dispatched via Brevo:', data?.messageId);
+    return data;
+  } catch (err) {
+    console.warn('[BrevoClient] Verification code email error, attempting fallback:', err.message);
+    return await sendVerificationCodeRawFallback({ email: cleanEmail, code: cleanCode, firstName: displayName });
+  }
+}
+
+async function sendVerificationCodeRawFallback({ email, code, firstName = 'Swapper' }) {
+  try {
+    const htmlContent = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #080C0E; color: #E2E8F0; border-radius: 16px;">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <h2 style="color: #10B981; margin: 0; font-size: 24px;">NigerSwap Verification</h2>
+        </div>
+        <p style="font-size: 16px; color: #CBD5E1;">Hello ${firstName},</p>
+        <p style="font-size: 15px; color: #94A3B8;">Welcome to NigerSwap! Please use the following 6-digit verification code to complete your registration:</p>
+        <div style="text-align: center; margin: 28px 0;">
+          <div style="display: inline-block; background: #0F172A; border: 2px solid #10B981; border-radius: 12px; padding: 16px 32px;">
+            <span style="font-family: monospace; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #10B981;">${code}</span>
+          </div>
+        </div>
+        <p style="font-size: 13px; color: #F59E0B;">⏳ This code expires in 10 minutes. Do not share it with anyone.</p>
+        <p style="font-size: 12px; color: #64748B; margin-top: 24px; text-align: center;">&copy; 2026 NigerSwap Nigeria</p>
+      </div>
+    `;
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': BREVO_API_KEY,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        sender: BREVO_SENDER,
+        to: [{ email, name: firstName }],
+        subject: `Your 6-digit NigerSwap verification code: ${code}`,
+        htmlContent
+      })
+    });
+    return await response.json().catch(() => null);
+  } catch (e) {
+    console.error('[BrevoClient] Raw verification fallback error:', e.message);
+    return null;
+  }
+}
+
+/**
+ * Dispatch welcome email to user email via Brevo
+ */
+export async function sendWelcomeEmailBrevo({ email, firstName = '', role = 'customer' } = {}) {
+  if (!email) return null;
+  const cleanEmail = String(email).trim().toLowerCase();
+  const fallbackName = cleanEmail.split('@')[0] || 'Swapper';
+  const rawName = firstName ? String(firstName).trim() : fallbackName;
+  const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+
+  try {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': BREVO_API_KEY,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        sender: BREVO_SENDER,
+        to: [{ email: cleanEmail, name: displayName }],
         templateId: BREVO_TEMPLATES.WELCOME,
         params: {
-          FIRSTNAME: firstName || 'User',
+          FIRSTNAME: displayName,
           ROLE: role
         }
       })
     });
-    return await response.json().catch(() => null);
+    const data = await response.json().catch(() => null);
+    if (!checkBrevoResponse(response, data, 'Welcome email')) return null;
+    console.log('[BrevoClient] Welcome email dispatched via Brevo:', data?.messageId);
+    return data;
   } catch (err) {
     console.warn('[BrevoClient] Welcome email error:', err.message);
     return null;
@@ -151,7 +252,9 @@ export async function syncContactToBrevo({ email, firstName = '', role = 'custom
       },
       body: JSON.stringify(payload)
     });
-    return await response.json().catch(() => null);
+    const data = await response.json().catch(() => null);
+    if (!checkBrevoResponse(response, data, 'Welcome email')) return null;
+    return data;
   } catch (err) {
     console.warn('[BrevoClient] Contact sync error:', err.message);
     return null;

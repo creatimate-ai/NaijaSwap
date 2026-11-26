@@ -53,7 +53,7 @@ service cloud.firestore {
         || (isOwner(uid)
           && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid || request.resource.data.uid == uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
-            ['uid', 'displayName', 'phoneNumber', 'businessName', 'shopName', 'storeName', 'contactPerson', 'photoURL', 'avatar', 'storeLogo', 'preferences', 'preferredHub', 'state', 'city', 'hub', 'shopAddress', 'currentDevice', 'onboardingCompleted', 'updatedAt', 'emailVerified', 'emailVerifiedAt', 'dealerPlan', 'subscriptionStatus'])
+            ['uid', 'displayName', 'phoneNumber', 'businessName', 'shopName', 'storeName', 'contactPerson', 'photoURL', 'avatar', 'storeLogo', 'preferences', 'preferredHub', 'state', 'city', 'hub', 'shopAddress', 'currentDevice', 'onboardingCompleted', 'updatedAt', 'emailVerified', 'emailVerifiedAt', 'dealerPlan', 'subscriptionStatus', 'usageMinutes', 'lastActiveTime', 'authProvider', 'providerId', 'creationTime', 'lastSignInTime'])
           && !('role' in request.resource.data.diff(resource.data).affectedKeys())
           && !('accountType' in request.resource.data.diff(resource.data).affectedKeys())
           && !('verificationStatus' in request.resource.data.diff(resource.data).affectedKeys())
@@ -119,30 +119,55 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/dealerVerification/$(request.auth.uid))
         && get(/databases/$(database)/documents/dealerVerification/$(request.auth.uid)).data.status == 'approved'
         && request.resource.data.keys().hasOnly([
-          'storeOwnerUid', 'storeId', 'storeName', 'brand', 'model', 'storage',
-          'condition', 'conditionGrade', 'color', 'battery', 'marketValue',
-          'quantityInStock', 'isSwapAllowed', 'image', 'mediaFiles',
+          'storeOwnerUid', 'storeId', 'storeName', 'brand', 'model', 'modelVariant', 'storage', 'storageCapacity', 'ram',
+          'condition', 'conditionGrade', 'deviceStatus', 'color', 'battery', 'batteryHealth', 'price', 'cashOutrightPrice', 'marketValue',
+          'quantityInStock', 'quantity', 'isSwapAllowed', 'minTradeInTier', 'minAcceptableTradeInTier', 'acceptedTradeIn',
+          'image', 'heroImage', 'photos', 'mediaFiles', 'allMedia', 'uploadedImage', 'uploadedVideo', 'video',
           'description', 'location', 'hubAddress', 'whatsappNumber', 'status',
+          'screenType', 'screenStatus', 'screenOriginal', 'screenReplaced', 'screenReplacementDetails', 'screenTouch', 'displayCondition', 'trueToneStatus', 'screenDefects',
+          'batteryOriginal', 'batteryReplaced', 'batteryPerformance', 'batteryNotes',
+          'biometrics', 'faceIdStatus', 'touchIdStatus', 'fingerprintStatus', 'securityNotes',
+          'testFrontCamera', 'testRearCamera', 'testFlash', 'testLoudspeaker', 'testMicrophone', 'testEarpiece', 'testChargingPort', 'testButtons', 'testVibration', 'testWifi', 'testBluetooth', 'testMobileNetwork', 'camera', 'hardwareSummary',
+          'carrierLock', 'carrierName', 'simType', 'physicalSimSupport', 'esimSupport', 'dualSimSupport',
+          'chipset', 'specSource',
+          'repairHistory', 'partsReplaced', 'partsAuthenticity', 'repairNotes',
+          'inclusions', 'boxIncludes', 'accessoriesNotes',
+          'hasWarranty', 'warranty', 'storeWarranty', 'warrantyTerms', 'physicallyInspected', 'inspectionNotes', 'verifiedStatus',
+          'tags', 'storeVerified',
           'createdAt', 'updatedAt', 'isPremiumDealer'])
-        && request.resource.data.brand in ['Apple', 'Samsung']
+        && request.resource.data.brand is string
+        && request.resource.data.brand.size() > 0
+        && request.resource.data.brand.size() <= 60
         && request.resource.data.model is string
         && request.resource.data.model.size() > 0
         && request.resource.data.marketValue is number
-        && request.resource.data.marketValue > 0
+        && request.resource.data.marketValue >= 0
         && request.resource.data.marketValue <= 100000000
         && request.resource.data.storeId == request.auth.uid
         && request.resource.data.quantityInStock is number
         && request.resource.data.quantityInStock >= 0
         && request.resource.data.mediaFiles is list
-        && request.resource.data.mediaFiles.size() <= 5
+        && request.resource.data.mediaFiles.size() <= 8
         && request.resource.data.status == 'active';
       allow update: if isSignedIn()
         && resource.data.storeOwnerUid == request.auth.uid
         && request.resource.data.storeOwnerUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
-          ['model', 'storage', 'condition', 'conditionGrade', 'color', 'battery',
-           'marketValue', 'quantityInStock', 'isSwapAllowed', 'image', 'mediaFiles',
-          'description', 'location', 'hubAddress', 'whatsappNumber', 'updatedAt', 'status', 'isPremiumDealer'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'brand', 'model', 'modelVariant', 'storage', 'storageCapacity', 'ram',
+          'condition', 'conditionGrade', 'deviceStatus', 'color', 'battery', 'batteryHealth', 'price', 'cashOutrightPrice', 'marketValue',
+          'quantityInStock', 'quantity', 'isSwapAllowed', 'minTradeInTier', 'minAcceptableTradeInTier', 'acceptedTradeIn',
+          'image', 'heroImage', 'photos', 'mediaFiles', 'allMedia', 'uploadedImage', 'uploadedVideo', 'video',
+          'description', 'location', 'hubAddress', 'whatsappNumber', 'updatedAt', 'status', 'isPremiumDealer',
+          'screenType', 'screenStatus', 'screenOriginal', 'screenReplaced', 'screenReplacementDetails', 'screenTouch', 'displayCondition', 'trueToneStatus', 'screenDefects',
+          'batteryOriginal', 'batteryReplaced', 'batteryPerformance', 'batteryNotes',
+          'biometrics', 'faceIdStatus', 'touchIdStatus', 'fingerprintStatus', 'securityNotes',
+          'testFrontCamera', 'testRearCamera', 'testFlash', 'testLoudspeaker', 'testMicrophone', 'testEarpiece', 'testChargingPort', 'testButtons', 'testVibration', 'testWifi', 'testBluetooth', 'testMobileNetwork', 'camera', 'hardwareSummary',
+          'carrierLock', 'carrierName', 'simType', 'physicalSimSupport', 'esimSupport', 'dualSimSupport',
+          'chipset', 'specSource',
+          'repairHistory', 'partsReplaced', 'partsAuthenticity', 'repairNotes',
+          'inclusions', 'boxIncludes', 'accessoriesNotes',
+          'hasWarranty', 'warranty', 'storeWarranty', 'warrantyTerms', 'physicallyInspected', 'inspectionNotes', 'verifiedStatus',
+          'tags', 'storeVerified'])
         && request.resource.data.status in ['active', 'out_of_stock', 'archived'];
       allow delete: if isSignedIn() && resource.data.storeOwnerUid == request.auth.uid;
     }
@@ -353,6 +378,40 @@ service cloud.firestore {
       );
       allow create: if isSignedIn();
       allow update, delete: if isAdmin();
+    }
+
+    match /support_tickets/{ticketId} {
+      allow read: if isSignedIn() && (
+        resource.data.customerUid == request.auth.uid ||
+        resource.data.customerEmail == request.auth.token.email ||
+        isAdmin()
+      );
+      allow create: if true;
+      allow update: if isSignedIn() && (
+        resource.data.customerUid == request.auth.uid ||
+        resource.data.customerEmail == request.auth.token.email ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && (
+          get(/databases/$(database)/documents/support_tickets/$(ticketId)).data.customerUid == request.auth.uid ||
+          get(/databases/$(database)/documents/support_tickets/$(ticketId)).data.customerEmail == request.auth.token.email ||
+          isAdmin()
+        );
+        allow create: if true;
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /customer_interactions/{interactionId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /csat_ratings/{csatId} {
+      allow create: if true;
+      allow read: if isAdmin();
     }
   }
 }

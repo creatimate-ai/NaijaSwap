@@ -393,6 +393,264 @@
         font-size: 1.5rem;
       }
     }
+    /* Technical Categories Cards */
+    .tech-categories-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .tech-category-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      backdrop-filter: blur(12px);
+      transition: border-color var(--spring-fast);
+    }
+
+    .tech-category-card:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .tech-category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .tech-category-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tech-category-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--cyan-400);
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .tech-category-rows {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 18px;
+    }
+
+    .tech-row-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tech-row-k {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tech-row-v {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Verification status badges */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .status-pill.working {
+      background: rgba(0, 210, 106, 0.15);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-400);
+    }
+    .status-pill.faulty {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .status-pill.untested {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #94a3b8;
+    }
+    .status-pill.na {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+    }
+
+    /* Gallery Enhancements */
+    .gallery-thumbnails-strip {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      background: rgba(0, 0, 0, 0.25);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .gallery-thumb-item {
+      width: 54px;
+      height: 54px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1.5px solid transparent;
+      opacity: 0.65;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.04);
+      transition: all var(--spring-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-thumb-item:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    .gallery-thumb-item.active {
+      opacity: 1;
+      border-color: var(--emerald-400);
+      box-shadow: 0 0 10px rgba(0, 210, 106, 0.35);
+    }
+    .gallery-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .gallery-zoom-trigger {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      color: #FFF;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      z-index: 5;
+      transition: all var(--spring-fast);
+    }
+    .gallery-zoom-trigger:hover {
+      background: rgba(0, 210, 106, 0.2);
+      border-color: var(--emerald-border);
+      color: var(--emerald-400);
+    }
+
+    /* Lightbox Modal */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(16px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox-modal.active {
+      display: flex;
+    }
+    .lightbox-image-wrap {
+      max-width: 90vw;
+      max-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-image-wrap img {
+      max-width: 100%;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+    .lightbox-close-btn {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--glass-border);
+      color: #FFF;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Seller Stats Grid */
+    .seller-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+    }
+    .seller-stat-box {
+      text-align: center;
+    }
+    .seller-stat-num {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #FFF;
+      display: block;
+    }
+    .seller-stat-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 640px) {
+      .tech-category-rows {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .seller-stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
   </style>
 </head>
 <body>
@@ -510,9 +768,18 @@
               <button type="button" class="gallery-nav-arrow gallery-nav-prev" id="galleryPrevBtn" aria-label="Previous slide">‹</button>
               <button type="button" class="gallery-nav-arrow gallery-nav-next" id="galleryNextBtn" aria-label="Next slide">›</button>
 
+              <!-- Zoom Trigger -->
+              <button type="button" class="gallery-zoom-trigger" id="galleryZoomBtn" title="Click to view full photo">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                <span>Enlarge</span>
+              </button>
+
               <!-- Counter Pill -->
               <div class="gallery-counter-pill" id="galleryCounterPill"></div>
             </div>
+
+            <!-- Thumbnail Strip -->
+            <div class="gallery-thumbnails-strip" id="galleryThumbnailsStrip"></div>
           </div>
 
           <!-- Store / Dealer Hub Info -->
@@ -533,6 +800,22 @@
               <span id="storeRatingStars" style="color:#fbbf24;font-weight:700;"></span>
               <span id="storeRatingCount" style="color:var(--text-dim);"></span>
               <a href="#" id="storeViewReviewsLink" style="color:var(--cyan-400);font-size:0.75rem;margin-left:auto;text-decoration:none;font-weight:600;white-space:nowrap;">View Reviews →</a>
+            </div>
+
+            <!-- Seller Stats Strip -->
+            <div class="seller-stats-strip" id="sellerStatsStrip">
+              <div class="seller-stat-box">
+                <span class="seller-stat-num" id="sellerActiveListingsCount">—</span>
+                <span class="seller-stat-label">Active Stock</span>
+              </div>
+              <div class="seller-stat-box">
+                <span class="seller-stat-num" id="sellerCompletedSwapsCount">—</span>
+                <span class="seller-stat-label">Verified Swaps</span>
+              </div>
+              <div class="seller-stat-box">
+                <span class="seller-stat-num" id="sellerMemberSince">—</span>
+                <span class="seller-stat-label">Partner Since</span>
+              </div>
             </div>
 
             <div class="store-hub-info" id="hubAddressText" style="margin-top:8px;font-size:0.8rem;"></div>
@@ -577,53 +860,25 @@
           <span style="font-size: 0.8rem; font-weight: 700; color: var(--emerald-400); text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 4px;" id="phoneBrandBadge">Apple</span>
           <h1 class="details-model-title" id="phoneModelTitle">iPhone 15 Pro Max</h1>
 
-          <div class="details-specs-pills-row" id="specsPillsContainer">
-            <span class="spec-pill spec-pill-highlight" id="specPricePill" style="font-weight: 800;">₦0 Outright</span>
-            <span class="spec-pill" id="specStoragePill">256GB</span>
-            <span class="spec-pill" id="specConditionPill">Brand New Sealed</span>
-            <span class="spec-pill" id="specColorPill">Natural Titanium</span>
-            <span class="spec-pill" id="specBatteryPill">100% Battery</span>
-            <span class="spec-pill" id="specLockPill">Factory Unlocked</span>
-            <span class="spec-pill" id="specLocationPill">Ikeja, Lagos</span>
-          </div>
+          <div class="details-specs-pills-row" id="specsPillsContainer"></div>
 
           <p class="details-description-text" id="phoneDescriptionText">
             Pristine, verified device tested by senior hub technicians. Unassigned iCloud and ready for immediate activation.
           </p>
 
-          <h3 style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">Technical Verification Checklist</h3>
-          <div class="tech-specs-grid">
-            <div class="tech-spec-item">
-              <span class="tech-spec-label">Display & TrueTone</span>
-              <span class="tech-spec-val" id="specScreen">Original OEM Screen (TrueTone Active)</span>
+          <!-- Technical Verification & Device Specifications (11 Categories) -->
+          <div class="tech-specs-section" style="margin-top: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <h3 style="font-size: 0.98rem; font-weight: 800; color: #FFF; margin: 0 0 2px 0;">Technical Verification & Specifications</h3>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Verified store-reported checklist & diagnostic test results</span>
+              </div>
+              <span class="tag-badge tag-verified" style="font-size: 0.72rem;">✓ Hub Verified</span>
             </div>
-            <div class="tech-spec-item">
-              <span class="tech-spec-label">Face ID / Biometrics</span>
-              <span class="tech-spec-val" id="specBiometrics">Face ID / Touch ID Working 100%</span>
-            </div>
-            <div class="tech-spec-item">
-              <span class="tech-spec-label">SIM Configuration</span>
-              <span class="tech-spec-val" id="specSim">Nano-SIM + eSIM</span>
-            </div>
-            <div class="tech-spec-item">
-              <span class="tech-spec-label">Network / Carrier Lock</span>
-              <span class="tech-spec-val" id="specCarrierLock">Factory Unlocked (Worldwide)</span>
-            </div>
-            <div class="tech-spec-item">
-              <span class="tech-spec-label">Camera System</span>
-              <span class="tech-spec-val" id="specCamera">High-Resolution Multi-Lens</span>
-            </div>
-            <div class="tech-spec-item">
-              <span class="tech-spec-label">Box & Inclusions</span>
-              <span class="tech-spec-val" id="specBoxIncludes">Original Box & Cable</span>
-            </div>
-            <div class="tech-spec-item">
-              <span class="tech-spec-label">Processor / Chipset</span>
-              <span class="tech-spec-val" id="specChipset">High-Performance Chipset</span>
-            </div>
-            <div class="tech-spec-item">
-              <span class="tech-spec-label">Hub Warranty</span>
-              <span class="tech-spec-val" id="specWarranty">30-Day Hub Guarantee</span>
+
+            <!-- Dynamic 11 Categorized Cards Container -->
+            <div class="tech-categories-container" id="techCategoriesContainer">
+              <!-- Rendered dynamically by renderTechnicalVerificationCards() -->
             </div>
           </div>
         </div>
@@ -989,16 +1244,25 @@
     </div>
   </div>
 
+  <!-- Lightbox Zoom Modal -->
+  <div class="lightbox-modal" id="galleryLightboxModal" role="dialog" aria-modal="true" aria-label="Enlarged photo preview">
+    <button type="button" class="lightbox-close-btn" id="closeLightboxBtn" aria-label="Close zoom preview">&times;</button>
+    <div class="lightbox-image-wrap">
+      <img id="lightboxImg" src="" alt="Enlarged device preview">
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script type="module" src="js/auth.js"></script>
   <script type="module">
     import { NaijaSwapData } from './js/dashboard-data.js';
     import { createSwapRequestBackend } from './js/backend-api.js';
-    import { db, doc, getDoc, auth } from './js/firebase-config.js';
+    import { db, doc, getDoc, collection, query, where, getDocs, auth } from './js/firebase-config.js';
     import { setButtonLoading } from './js/auth.js';
     import { getUserPhone, autofillField } from './js/user-autofill.js';
     import { uploadToCloudinary } from './js/cloudinary-config.js';
     import { renderAvatarElement } from './js/profile.js';
+    import { lookupDeviceSpecs, getBiometricsConfig, isTrueToneApplicable } from './js/device-specs.js';
 
     let currentUserId = 'user_guest';
     let currentUserName = 'Swapper';
@@ -1043,19 +1307,6 @@
     const hubAddressText = document.getElementById('hubAddressText');
     const directMessageBtn = document.getElementById('directMessageBtn') || document.getElementById('directWhatsAppBtn');
 
-    // Specs
-    const specStoragePill = document.getElementById('specStoragePill');
-    const specConditionPill = document.getElementById('specConditionPill');
-    const specColorPill = document.getElementById('specColorPill');
-    const specBatteryPill = document.getElementById('specBatteryPill');
-    const specLocationPill = document.getElementById('specLocationPill');
-    const specScreen = document.getElementById('specScreen');
-    const specChipset = document.getElementById('specChipset');
-    const specCamera = document.getElementById('specCamera');
-    const specSim = document.getElementById('specSim');
-    const specBoxIncludes = document.getElementById('specBoxIncludes');
-    const specWarranty = document.getElementById('specWarranty');
-
     // Swap Panel & Selection Elements
     const swapSelectionContainer = document.getElementById('swapSelectionContainer');
     const proposalSuccessCard = document.getElementById('proposalSuccessCard');
@@ -1076,12 +1327,11 @@
     // Initialize Page
     async function init() {
       if (phoneId) {
-        targetPhone = NaijaSwapData.getListingById(phoneId);
+        try {
+          targetPhone = await NaijaSwapData.getListingByIdRemote(phoneId);
+        } catch (_) {}
         if (!targetPhone) {
-          try {
-            await NaijaSwapData.getListingsRemote();
-            targetPhone = NaijaSwapData.getListingById(phoneId);
-          } catch (_) {}
+          targetPhone = NaijaSwapData.getListingById(phoneId);
         }
       }
 
@@ -1104,9 +1354,7 @@
         }).catch(() => {});
       }
 
-      document.title = `${targetPhone.model} (${targetPhone.storage}) - Swap on NaijaSwap`;
-
-      // Gallery is built dynamically inside initGallery() from mediaFiles
+      document.title = `${targetPhone.model} (${targetPhone.storage || targetPhone.storageCapacity || ''}) - Swap on NaijaSwap`;
 
       function isRawUid(str) {
         if (!str || typeof str !== 'string') return true;
@@ -1117,8 +1365,8 @@
       }
 
       phoneModelTitle.textContent = targetPhone.model;
-      phoneBrandBadge.textContent = targetPhone.brand;
-      phoneDescriptionText.textContent = targetPhone.description || `Clean, certified ${targetPhone.model} (${targetPhone.storage}) in ${targetPhone.condition} condition. Verified by hub technicians.`;
+      phoneBrandBadge.textContent = (targetPhone.brand || 'SMARTPHONE').toUpperCase();
+      phoneDescriptionText.textContent = targetPhone.description || `Clean, certified ${targetPhone.model} (${targetPhone.storage || targetPhone.storageCapacity || ''}) in ${targetPhone.conditionGrade || targetPhone.condition || 'Grade A'} condition. Verified by hub technicians.`;
       
       let initialStoreName = targetPhone.storeName;
       if (!initialStoreName || isRawUid(initialStoreName)) {
@@ -1139,8 +1387,16 @@
       const dealerWhatsAppBtn = document.getElementById('dealerWhatsAppBtn');
       function updateWhatsAppLink(overridePhone) {
         if (!dealerWhatsAppBtn) return;
-        const raw = overridePhone || targetPhone.whatsappNumber || targetPhone.phoneNumber || targetPhone.phone || '2348023456789';
+        const raw = overridePhone || targetPhone.whatsappNumber || targetPhone.phoneNumber || targetPhone.phone;
+        if (!raw || raw === '2348023456789' || raw.includes('123456789') || raw.length < 10) {
+          dealerWhatsAppBtn.style.display = 'none';
+          return;
+        }
         let cleaned = String(raw).replace(/[^0-9]/g, '');
+        if (!cleaned || cleaned.length < 10) {
+          dealerWhatsAppBtn.style.display = 'none';
+          return;
+        }
         if (cleaned.startsWith('0') && cleaned.length === 11) {
           cleaned = '234' + cleaned.substring(1);
         } else if (!cleaned.startsWith('234') && cleaned.length === 10) {
@@ -1152,6 +1408,7 @@
           : (targetPhone.id ? `https://naijaswap.web.app/phone-details.html?id=${encodeURIComponent(targetPhone.id)}` : window.location.href);
         const msg = encodeURIComponent(`Hello! I am viewing your listing for ${phoneTitle} on NaijaSwap:\n${pageUrl}\n\nI would like to inquire about a swap/purchase.`);
         dealerWhatsAppBtn.href = `https://wa.me/${cleaned}?text=${msg}`;
+        dealerWhatsAppBtn.style.display = 'inline-flex';
       }
       updateWhatsAppLink();
 
@@ -1168,7 +1425,7 @@
         if (storePageLink) storePageLink.href = `dealer-profile.html?storeId=${encodeURIComponent(storeUid)}`;
         if (storeViewReviewsLink) storeViewReviewsLink.href = `store.html?storeId=${encodeURIComponent(storeUid)}`;
 
-        // Fetch dealer profile (photo + rating + real name/address) concurrently
+        // Fetch dealer profile (photo + rating + real name/address + active listings count)
         Promise.all([
           NaijaSwapData.getStoreReviews(storeUid).catch(() => []),
           (async () => {
@@ -1185,13 +1442,15 @@
                   prof.location = prof.location || u.location;
                   prof.profilePhoto = prof.profilePhoto || u.photoURL;
                   prof.whatsappNumber = prof.whatsappNumber || prof.phoneNumber || u.whatsappNumber || u.phoneNumber || u.phone;
+                  prof.createdAt = prof.createdAt || u.createdAt;
                 }
               }
               prof.whatsappNumber = prof.whatsappNumber || prof.phoneNumber || prof.phone;
               return prof;
             } catch { return {}; }
-          })()
-        ]).then(([reviews, dealerProfile]) => {
+          })(),
+          NaijaSwapData.getStoreListingsRemote(storeUid).catch(() => NaijaSwapData.getStoreListings(storeUid))
+        ]).then(([reviews, dealerProfile, storeListings]) => {
           // Update store name if initial was a placeholder or UID
           if (dealerProfile.storeName && !isRawUid(dealerProfile.storeName)) {
             storeNameText.textContent = dealerProfile.storeName;
@@ -1211,6 +1470,26 @@
           } else {
             if (starsEl) starsEl.textContent = '';
             if (countEl) countEl.textContent = 'No reviews yet';
+          }
+
+          // Populate seller stats strip
+          const activeEl = document.getElementById('sellerActiveListingsCount');
+          if (activeEl) {
+            const activeCount = (storeListings || []).filter(l => l.status === 'active' || l.quantityInStock > 0).length;
+            activeEl.textContent = activeCount > 0 ? activeCount : '1';
+          }
+          const swapsEl = document.getElementById('sellerCompletedSwapsCount');
+          if (swapsEl) {
+            swapsEl.textContent = dealerProfile.completedSwapsCount ? `${dealerProfile.completedSwapsCount}` : 'Verified';
+          }
+          const memberEl = document.getElementById('sellerMemberSince');
+          if (memberEl) {
+            if (dealerProfile.createdAt) {
+              const d = new Date(dealerProfile.createdAt);
+              memberEl.textContent = !isNaN(d.getTime()) ? d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : 'Verified';
+            } else {
+              memberEl.textContent = 'Verified Hub';
+            }
           }
 
           // Populate dealer avatar
@@ -1253,39 +1532,11 @@
         }
       }
 
-      // Specs & Pills
-      const specPricePill = document.getElementById('specPricePill');
-      const specLockPill = document.getElementById('specLockPill');
-      const specBiometrics = document.getElementById('specBiometrics');
-      const specCarrierLock = document.getElementById('specCarrierLock');
+      // Dynamic Header Pills (Section 1.A)
+      renderHeaderPills(targetPhone);
 
-      const outrightVal = Number(targetPhone.price || targetPhone.cashOutrightPrice || targetPhone.marketValue || 0);
-      if (specPricePill) {
-        specPricePill.textContent = outrightVal > 0 ? `₦${outrightVal.toLocaleString()} Outright` : 'Swaps & Cash';
-      }
-      if (specStoragePill) specStoragePill.textContent = targetPhone.storage;
-      if (specConditionPill) specConditionPill.textContent = targetPhone.conditionGrade || targetPhone.condition;
-      if (specColorPill) specColorPill.textContent = targetPhone.color || 'Standard';
-      if (specBatteryPill) specBatteryPill.textContent = targetPhone.battery || '100% Battery';
-      if (specLockPill) specLockPill.textContent = targetPhone.carrierLock || 'Factory Unlocked';
-      if (specLocationPill) specLocationPill.textContent = targetPhone.location;
-
-      if (specScreen) specScreen.textContent = targetPhone.screenStatus || targetPhone.screen || 'Original OEM Screen (TrueTone Active)';
-      if (specBiometrics) specBiometrics.textContent = targetPhone.biometrics || 'Face ID / Touch ID Working 100%';
-      if (specSim) specSim.textContent = targetPhone.simType || targetPhone.sim || 'Nano-SIM + eSIM';
-      if (specCarrierLock) specCarrierLock.textContent = targetPhone.carrierLock || 'Factory Unlocked (Worldwide)';
-      if (specCamera) specCamera.textContent = targetPhone.camera || 'High-Resolution Multi-Lens';
-      if (specBoxIncludes) {
-        specBoxIncludes.textContent = Array.isArray(targetPhone.inclusions) 
-          ? targetPhone.inclusions.join(', ') 
-          : (targetPhone.boxIncludes || 'Original Box & Cable');
-      }
-      if (specChipset) specChipset.textContent = targetPhone.chipset || 'High-Performance Chipset';
-      if (specWarranty) {
-        specWarranty.textContent = targetPhone.storeWarranty 
-          ? `${targetPhone.storeWarranty} Store Warranty` 
-          : (targetPhone.warranty || '30-Day Hub Guarantee');
-      }
+      // Dynamic 11-Category Technical Verification Checklist (Section 1.C)
+      renderTechnicalVerificationCards(targetPhone);
 
       // Direct In-App Message link
       if (directMessageBtn) {
@@ -1463,17 +1714,33 @@
                 <strong style="color: var(--cyan-400);">${calc.userTradeInCreditFormatted}</strong>
               </div>
               <div class="valuation-divider"></div>
-              <div class="topup-final-row">
-                <div class="topup-final-label">
-                  <span>Estimated Top-Up</span>
-                  <small style="font-size: 0.75rem; color: var(--text-faint); font-weight: 500;">Range: ${calc.estRangeFormatted}</small>
+              ${calc.isStraightSwapOrPayout ? `
+                <div class="topup-final-row" style="background: rgba(0, 210, 106, 0.1); border-radius: 8px; padding: 10px 12px; margin-top: 6px;">
+                  <div class="topup-final-label">
+                    <span style="color: var(--emerald-400); font-weight: 800;">Direct Swap (₦0 Top-Up)</span>
+                    <small style="font-size: 0.78rem; color: #FFF; font-weight: 600;">${calc.cashDifference > 0 ? `You receive ~₦${calc.cashDifference.toLocaleString()} cash from dealer!` : 'Straight swap with no cash required'}</small>
+                  </div>
+                  <div class="topup-final-amount" style="color: var(--emerald-400);">₦0</div>
                 </div>
-                <div class="topup-final-amount">${calc.estTopUpFormatted}</div>
-              </div>
+              ` : `
+                <div class="topup-final-row">
+                  <div class="topup-final-label">
+                    <span>Estimated Top-Up to Pay</span>
+                    <small style="font-size: 0.75rem; color: var(--text-faint); font-weight: 500;">Range: ${calc.estRangeFormatted}</small>
+                  </div>
+                  <div class="topup-final-amount">${calc.estTopUpFormatted}</div>
+                </div>
+              `}
+
+              ${(calc.deductionsApplied && calc.deductionsApplied.length > 0) ? `
+                <div style="font-size: 0.76rem; color: var(--amber-400); margin-top: 8px; padding: 6px 10px; background: rgba(251, 191, 36, 0.08); border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.2);">
+                  🔍 <strong>Diagnostic Factors:</strong> ${calc.deductionsApplied.join(' • ')}
+                </div>
+              ` : ''}
 
               <div style="margin-top: 10px; margin-bottom: 4px; padding: 8px 12px; background: rgba(0, 210, 106, 0.08); border: 1px solid var(--emerald-border); border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--emerald-400); display: flex; align-items: center; gap: 6px;">
                 <span>🔒</span>
-                <span><strong>Paystack Escrow Protected:</strong> Top-up cash is safely locked in escrow until physical hub inspection passes.</span>
+                <span><strong>Safe Deal Protocol:</strong> Zero online cash collected for swaps. Any top-up difference is paid in person directly at the hub after 32-point inspection passes. See our <a href="refund-policy.html" target="_blank" style="color: inherit; text-decoration: underline;">Policies</a>.</span>
               </div>
             </div>
 
@@ -1844,14 +2111,357 @@
     };
 
     // =========================================================================
-    // INTERACTIVE MULTI-MEDIA GALLERY (DEDUPLICATED PHOTOS & VIDEO)
+    // DYNAMIC HEADER PILLS (SECTION 1.A)
+    // =========================================================================
+    function renderHeaderPills(item) {
+      const container = document.getElementById('specsPillsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const outrightPrice = Number(item.price || item.cashOutrightPrice || item.marketValue || 0);
+      if (outrightPrice > 0) {
+        const p = document.createElement('span');
+        p.className = 'spec-pill spec-pill-highlight';
+        p.style.fontWeight = '800';
+        p.textContent = `₦${outrightPrice.toLocaleString()} Outright`;
+        container.appendChild(p);
+      }
+
+      const storage = item.storage || item.storageCapacity;
+      if (storage) {
+        const p = document.createElement('span');
+        p.className = 'spec-pill';
+        p.textContent = storage;
+        container.appendChild(p);
+      }
+
+      if (item.ram) {
+        const p = document.createElement('span');
+        p.className = 'spec-pill';
+        p.textContent = `${item.ram} RAM`;
+        container.appendChild(p);
+      }
+
+      const cond = item.conditionGrade || item.condition;
+      if (cond) {
+        const p = document.createElement('span');
+        p.className = 'spec-pill';
+        p.textContent = cond;
+        container.appendChild(p);
+      }
+
+      if (item.color) {
+        const p = document.createElement('span');
+        p.className = 'spec-pill';
+        p.textContent = item.color;
+        container.appendChild(p);
+      }
+
+      const bh = item.batteryHealth || item.battery;
+      if (bh !== undefined && bh !== null && bh !== '') {
+        const p = document.createElement('span');
+        p.className = 'spec-pill';
+        const numBh = parseInt(bh, 10);
+        p.textContent = !isNaN(numBh) ? `🔋 Battery Health: ${numBh}%` : `🔋 ${bh}`;
+        container.appendChild(p);
+      }
+
+      const lock = item.carrierLock || 'Factory Unlocked';
+      if (lock) {
+        const p = document.createElement('span');
+        p.className = 'spec-pill';
+        p.textContent = `🔓 ${lock}`;
+        container.appendChild(p);
+      }
+
+      const loc = item.location || item.hubAddress;
+      if (loc) {
+        const p = document.createElement('span');
+        p.className = 'spec-pill';
+        p.textContent = `📍 ${loc}`;
+        container.appendChild(p);
+      }
+    }
+
+    // =========================================================================
+    // DYNAMIC 11-CATEGORY TECHNICAL VERIFICATION CHECKLIST (SECTION 1.C)
+    // =========================================================================
+    function renderStatusPill(status) {
+      if (!status) return `<span class="status-pill untested">• Not Tested</span>`;
+      const s = String(status).trim();
+      if (s === 'Working' || s.startsWith('Working') || s === 'Yes') {
+        return `<span class="status-pill working">✓ Working</span>`;
+      } else if (s === 'Not Working' || s.startsWith('Not Working') || s === 'Faulty' || s === 'Disabled' || s === 'No') {
+        return `<span class="status-pill faulty">✕ Not Working</span>`;
+      } else if (s === 'Not Applicable' || s === 'N/A') {
+        return `<span class="status-pill na">— N/A</span>`;
+      } else if (s === 'Not Tested') {
+        return `<span class="status-pill untested">• Not Tested</span>`;
+      }
+      return `<span class="status-pill working">${escapeHtml(s)}</span>`;
+    }
+
+    function renderTechnicalVerificationCards(item) {
+      const container = document.getElementById('techCategoriesContainer');
+      if (!container) return;
+
+      const brand = item.brand || 'Apple';
+      const model = item.model || '';
+      const specs = lookupDeviceSpecs(brand, model) || {};
+      const hw = item.hardwareTests || {};
+
+      // 1. Display & Screen
+      const screenTypeVal = item.screenType || specs.screenType || 'OLED Display';
+      const screenOriginalVal = item.screenOriginal || (item.screenStatus && item.screenStatus.includes('OEM') ? 'Original Factory Display' : (item.screenStatus || 'Original Follow-Come'));
+      const screenReplacedVal = item.screenReplaced ? (item.screenReplaced === 'Yes' ? 'Yes (Replaced)' : 'No (Untouched Factory Display)') : (item.screenStatus && item.screenStatus.includes('Replaced') ? 'Yes (Replaced)' : 'No (Untouched)');
+      const screenTouchVal = item.screenTouch || 'Working';
+      const displayConditionVal = item.displayCondition || (item.conditionGrade ? `${item.conditionGrade} Display` : 'Clean Display');
+      const trueToneStatusVal = item.trueToneStatus || (brand.toLowerCase() === 'apple' ? 'Working' : 'Not Applicable');
+      const screenDefectsVal = item.screenDefects || 'None';
+
+      // 2. Face ID & Biometrics
+      const bioConfig = getBiometricsConfig(brand, model);
+      const faceIdVal = item.faceIdStatus || (bioConfig.hasFaceId ? 'Working' : 'Not Applicable');
+      const touchIdVal = item.touchIdStatus || (bioConfig.hasTouchId ? 'Working' : 'Not Applicable');
+      const fingerprintVal = item.fingerprintStatus || (bioConfig.hasFingerprint ? 'Working' : 'Not Applicable');
+      const locksVal = item.securityLocksCleared || 'iCloud & FRP Account Cleared (Clean Unlinked Device)';
+
+      // 3. Battery
+      const bhVal = parseInt(item.batteryHealth || item.battery, 10) || 100;
+      const batteryOriginalVal = item.batteryOriginal || 'Original Factory Battery';
+      const batteryReplacedVal = item.batteryReplaced ? (item.batteryReplaced === 'Yes' ? 'Replaced' : 'No (Original)') : 'No (Original)';
+      const batteryPerfVal = item.batteryPerformance || (bhVal >= 80 ? 'Normal (Peak Performance Capability)' : 'Service Recommended');
+      const batteryNotesVal = item.batteryNotes || '';
+
+      // 4. Camera System
+      const frontCamVal = hw.testFrontCamera || 'Working';
+      const rearCamVal = hw.testRearCamera || 'Working';
+      const flashVal = hw.testFlash || 'Working';
+      const cameraSpecsVal = specs.camera || item.camera || 'Multi-Lens Camera System';
+
+      // 5. SIM Configuration
+      const simTypeVal = item.simType || 'Physical Nano-SIM + eSIM';
+      const physicalSimVal = item.physicalSimSupport || (simTypeVal.includes('eSIM Only') ? 'No (eSIM only)' : 'Yes');
+      const esimVal = item.esimSupport || (simTypeVal.includes('eSIM') ? 'Yes (eSIM Supported)' : 'No');
+      const dualSimVal = item.dualSimSupport || (simTypeVal.includes('Dual') || simTypeVal.includes('eSIM') ? 'Yes (Dual SIM Capable)' : 'No');
+
+      // 6. Network & Connectivity
+      const carrierLockVal = item.carrierLock || 'Factory Unlocked (Worldwide)';
+      const carrierInfoVal = item.carrierName || (carrierLockVal.includes('Locked') ? 'Carrier Locked' : 'Unlocked (All Nigerian & Global Networks)');
+      const wifiVal = hw.testWifi || 'Working';
+      const bluetoothVal = hw.testBluetooth || 'Working';
+      const mobileNetworkVal = hw.testMobileNetwork || 'Working';
+
+      // 7. Audio & Hardware
+      const speakerVal = hw.testLoudspeaker || 'Working';
+      const earpieceVal = hw.testEarpiece || 'Working';
+      const micVal = hw.testMicrophone || 'Working';
+      const portVal = hw.testChargingPort || 'Working';
+      const buttonsVal = hw.testButtons || 'Working';
+      const vibrationVal = hw.testVibration || 'Working';
+
+      // 8. Processor & Storage
+      const chipsetVal = specs.chipset || item.chipset || 'Advanced High-Performance Chipset';
+      const storageVal = item.storage || item.storageCapacity || '128GB';
+      const ramVal = item.ram || specs.ram || (NaijaSwapData.isAndroid(brand) ? '6GB / 8GB' : 'Standard Apple Unified RAM');
+
+      // 9. Parts & Service History
+      const repairHistoryVal = item.repairHistory || 'No Known Repairs (Untouched Factory Assembly)';
+      const partsReplacedVal = item.partsReplaced || 'None (All Original Factory Parts)';
+      const partsAuthVal = item.partsAuthenticity || '100% Original OEM Parts';
+      const repairNotesVal = item.repairNotes || '';
+
+      // 10. Box & Accessories
+      const inclusionsList = Array.isArray(item.inclusions) && item.inclusions.length > 0 
+        ? item.inclusions 
+        : (item.boxIncludes ? [item.boxIncludes] : ['Original Box', 'Charging Cable']);
+      const accessoriesNotesVal = item.accessoriesNotes || '';
+
+      // 11. Hub Warranty
+      const warrantyDurationVal = item.storeWarranty || item.warranty || '30 Days Full Hub Guarantee';
+      const warrantyTermsVal = item.warrantyTerms || 'Covers motherboard, display touch, camera, and charging functionality. Excludes accidental drop damages or liquid ingress.';
+      const minTradeInVal = item.minTradeInTier || 'iPhone 11 and above (or equivalent)';
+
+      container.innerHTML = `
+        <!-- Card 1: Display & Screen -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">🖥️ 1. Display & Screen</span>
+            <span class="tech-category-badge">Diagnostic Passed</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">Screen Technology</span><span class="tech-row-v">${escapeHtml(screenTypeVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Screen Originality</span><span class="tech-row-v">${escapeHtml(screenOriginalVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Touch Functionality</span><span class="tech-row-v">${renderStatusPill(screenTouchVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Display Condition</span><span class="tech-row-v">${escapeHtml(displayConditionVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">True Tone Status</span><span class="tech-row-v">${renderStatusPill(trueToneStatusVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Replacement Status</span><span class="tech-row-v">${escapeHtml(screenReplacedVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Screen Defects</span><span class="tech-row-v">${escapeHtml(screenDefectsVal)}</span></div>
+          </div>
+        </div>
+
+        <!-- Card 2: Face ID & Biometrics -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">🔒 2. Face ID & Biometrics</span>
+            <span class="tech-category-badge">Security Verified</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">Face ID Unlock</span><span class="tech-row-v">${renderStatusPill(faceIdVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Touch ID / Home Sensor</span><span class="tech-row-v">${renderStatusPill(touchIdVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Fingerprint Sensor</span><span class="tech-row-v">${renderStatusPill(fingerprintVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Account Lock Status</span><span class="tech-row-v" style="color:var(--emerald-400);">${escapeHtml(locksVal)}</span></div>
+          </div>
+        </div>
+
+        <!-- Card 3: Battery & Power Health -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">🔋 3. Battery Condition & Health</span>
+            <span class="tech-category-badge" style="color:var(--emerald-400);">${bhVal}% Health</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">Battery Health Percentage</span><span class="tech-row-v" style="color:var(--emerald-400); font-size:1rem; font-weight:800;">${bhVal}% Maximum Capacity</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Battery Condition</span><span class="tech-row-v">${escapeHtml(batteryOriginalVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Replacement Status</span><span class="tech-row-v">${escapeHtml(batteryReplacedVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Performance State</span><span class="tech-row-v">${escapeHtml(batteryPerfVal)}</span></div>
+          </div>
+          ${batteryNotesVal ? `<div style="margin-top:10px; font-size:0.8rem; color:var(--text-dim); padding-top:8px; border-top:1px solid rgba(255,255,255,0.04);"><strong>Technician Battery Note:</strong> ${escapeHtml(batteryNotesVal)}</div>` : ''}
+        </div>
+
+        <!-- Card 4: Camera System -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">📸 4. Camera System</span>
+            <span class="tech-category-badge">Optics Verified</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">Front Selfie Camera</span><span class="tech-row-v">${renderStatusPill(frontCamVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Rear Main Camera</span><span class="tech-row-v">${renderStatusPill(rearCamVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Flash / Torch</span><span class="tech-row-v">${renderStatusPill(flashVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Camera Specifications</span><span class="tech-row-v">${escapeHtml(cameraSpecsVal)}</span></div>
+          </div>
+        </div>
+
+        <!-- Card 5: SIM Configuration -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">📶 5. SIM Configuration</span>
+            <span class="tech-category-badge">Connectivity</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">SIM Type</span><span class="tech-row-v">${escapeHtml(simTypeVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Physical SIM Support</span><span class="tech-row-v">${escapeHtml(physicalSimVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">eSIM Availability</span><span class="tech-row-v">${escapeHtml(esimVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Dual SIM Support</span><span class="tech-row-v">${escapeHtml(dualSimVal)}</span></div>
+          </div>
+        </div>
+
+        <!-- Card 6: Network & Connectivity -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">🌐 6. Network & Connectivity</span>
+            <span class="tech-category-badge">Unlocked</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">Network Lock Status</span><span class="tech-row-v" style="color:var(--emerald-400);">${escapeHtml(carrierLockVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Carrier Compatibility</span><span class="tech-row-v">${escapeHtml(carrierInfoVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Wi-Fi Connectivity</span><span class="tech-row-v">${renderStatusPill(wifiVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Bluetooth Wireless</span><span class="tech-row-v">${renderStatusPill(bluetoothVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Cellular / SIM Signal</span><span class="tech-row-v">${renderStatusPill(mobileNetworkVal)}</span></div>
+          </div>
+        </div>
+
+        <!-- Card 7: Audio & Hardware Tests -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">🔊 7. Audio & Hardware Tests</span>
+            <span class="tech-category-badge">6-Point Check</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">Loudspeaker</span><span class="tech-row-v">${renderStatusPill(speakerVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Earpiece Speaker</span><span class="tech-row-v">${renderStatusPill(earpieceVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Microphone</span><span class="tech-row-v">${renderStatusPill(micVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Charging Port</span><span class="tech-row-v">${renderStatusPill(portVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Power & Volume Buttons</span><span class="tech-row-v">${renderStatusPill(buttonsVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Vibration & Haptics</span><span class="tech-row-v">${renderStatusPill(vibrationVal)}</span></div>
+          </div>
+        </div>
+
+        <!-- Card 8: Processor & Storage -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">⚡ 8. Processor & Storage</span>
+            <span class="tech-category-badge">Core Hardware</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">Processor / Chipset</span><span class="tech-row-v">${escapeHtml(chipsetVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Internal Storage</span><span class="tech-row-v">${escapeHtml(storageVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">RAM Memory</span><span class="tech-row-v">${escapeHtml(ramVal)}</span></div>
+          </div>
+        </div>
+
+        <!-- Card 9: Parts & Service History -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">🔧 9. Parts & Service History</span>
+            <span class="tech-category-badge">Service Audit</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">Repair History</span><span class="tech-row-v">${escapeHtml(repairHistoryVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Replaced Components</span><span class="tech-row-v">${escapeHtml(partsReplacedVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Parts Authenticity</span><span class="tech-row-v">${escapeHtml(partsAuthVal)}</span></div>
+          </div>
+          ${repairNotesVal ? `<div style="margin-top:10px; font-size:0.8rem; color:var(--text-dim); padding-top:8px; border-top:1px solid rgba(255,255,255,0.04);"><strong>Service Notes:</strong> ${escapeHtml(repairNotesVal)}</div>` : ''}
+        </div>
+
+        <!-- Card 10: Box & Accessories -->
+        <div class="tech-category-card">
+          <div class="tech-category-header">
+            <span class="tech-category-title">📦 10. Box & Included Accessories</span>
+            <span class="tech-category-badge">${inclusionsList.length} Items</span>
+          </div>
+          <div style="font-size:0.86rem; color:#FFF; margin-bottom:6px;">
+            <strong>Included in this Deal:</strong> ${inclusionsList.map(i => `<span style="display:inline-block; margin:2px 4px; padding:3px 8px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); border-radius:4px; font-size:0.8rem;">${escapeHtml(i)}</span>`).join('')}
+          </div>
+          ${accessoriesNotesVal ? `<div style="margin-top:8px; font-size:0.8rem; color:var(--text-dim);"><em>Extras:</em> ${escapeHtml(accessoriesNotesVal)}</div>` : ''}
+        </div>
+
+        <!-- Card 11: Hub Warranty & Protection -->
+        <div class="tech-category-card" style="border-color: rgba(0, 210, 106, 0.3); background: rgba(0, 210, 106, 0.03);">
+          <div class="tech-category-header">
+            <span class="tech-category-title" style="color:var(--emerald-400);">🛡️ 11. Hub Warranty & Trade-In Rules</span>
+            <span class="tech-category-badge" style="background:rgba(0,210,106,0.15); color:var(--emerald-400); border-color:var(--emerald-border);">Verified Store</span>
+          </div>
+          <div class="tech-category-rows">
+            <div class="tech-row-item"><span class="tech-row-k">Warranty Duration</span><span class="tech-row-v" style="color:var(--emerald-400); font-weight:700;">${escapeHtml(warrantyDurationVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Lowest Trade-In Phone Accepted</span><span class="tech-row-v">${escapeHtml(minTradeInVal)}</span></div>
+          </div>
+          <div style="margin-top:10px; font-size:0.82rem; color:var(--text-dim); line-height:1.5;">
+            <strong>Warranty Conditions:</strong> ${escapeHtml(warrantyTermsVal)}
+          </div>
+          <div style="margin-top:12px; padding:10px 12px; background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:6px; font-size:0.76rem; color:var(--text-muted); display:flex; gap:8px; align-items:flex-start;">
+            <span style="font-size:1rem; flex-shrink:0;">ℹ️</span>
+            <span><strong>NaijaSwap Verification Disclaimer:</strong> The specifications and test results above are reported by the partner store. Every device undergoes mandatory physical inspection at the Computer Village Hub before swap handover to guarantee authenticity and customer peace of mind.</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ENHANCED MULTI-MEDIA GALLERY WITH THUMBNAILS & LIGHTBOX ZOOM
     // =========================================================================
     function initGallery() {
       const slideContainer = document.getElementById('gallerySlideContainer');
+      const thumbnailsStrip = document.getElementById('galleryThumbnailsStrip');
       const counterPill = document.getElementById('galleryCounterPill');
       const prevBtn = document.getElementById('galleryPrevBtn');
       const nextBtn = document.getElementById('galleryNextBtn');
+      const zoomBtn = document.getElementById('galleryZoomBtn');
       const viewport = document.querySelector('.details-media-viewport');
+      const lightboxModal = document.getElementById('galleryLightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const closeLightboxBtn = document.getElementById('closeLightboxBtn');
 
       if (!slideContainer || !targetPhone) return;
 
@@ -1866,7 +2476,7 @@
         if (!m) return;
         const src = typeof m === 'string' ? m : (m.dataUrl || m.url || '');
         const isVideo = Boolean(m.isVideo || (typeof m === 'string' && m.match(/\.(mp4|webm|mov)(\?|$)/i)));
-        if (src) rawItems.push({ type: isVideo ? 'video' : 'image', src });
+        if (src) rawItems.push({ type: isVideo ? 'video' : 'image', src, name: m.name || '' });
       });
 
       // 2. Collect from photos object or array if exists
@@ -1877,7 +2487,7 @@
         });
       }
 
-      // 3. Collect from individual photo properties (if distinct)
+      // 3. Collect from individual photo properties
       if (targetPhone.image) rawItems.unshift({ type: 'image', src: targetPhone.image });
       if (targetPhone.heroImage) rawItems.unshift({ type: 'image', src: targetPhone.heroImage });
       if (targetPhone.backImage) rawItems.push({ type: 'image', src: targetPhone.backImage });
@@ -1895,7 +2505,7 @@
         uniqueSlides.push(item);
       }
 
-      // Fallback if completely empty
+      // Fallback if empty
       if (uniqueSlides.length === 0) {
         uniqueSlides.push({
           type: 'image',
@@ -1920,52 +2530,113 @@
               </video>
             </div>`;
         } else {
-          div.innerHTML = `<img src="${escapeHtml(slide.src)}" alt="${escapeHtml(targetPhone.brand)} ${escapeHtml(targetPhone.model)}" style="max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 14px 28px rgba(0,0,0,0.6));">`;
+          div.innerHTML = `<img src="${escapeHtml(slide.src)}" alt="${escapeHtml(targetPhone.brand)} ${escapeHtml(targetPhone.model)}" style="max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;filter:drop-shadow(0 14px 28px rgba(0,0,0,0.6));">`;
+          div.querySelector('img')?.addEventListener('click', () => openLightbox(slide.src));
         }
         slideContainer.appendChild(div);
       });
 
-      // Show/hide navigation and counter pill
-      if (uniqueSlides.length <= 1) {
-        if (prevBtn) prevBtn.style.display = 'none';
-        if (nextBtn) nextBtn.style.display = 'none';
-        if (counterPill) counterPill.style.display = 'none';
-        return;
-      }
+      // Render thumbnails
+      if (thumbnailsStrip) {
+        thumbnailsStrip.innerHTML = '';
+        if (uniqueSlides.length > 1) {
+          thumbnailsStrip.style.display = 'flex';
+          uniqueSlides.forEach((slide, index) => {
+            const thumb = document.createElement('div');
+            thumb.className = 'gallery-thumb-item' + (index === 0 ? ' active' : '');
+            thumb.setAttribute('title', `View photo ${index + 1}`);
 
-      if (prevBtn) prevBtn.style.display = '';
-      if (nextBtn) nextBtn.style.display = '';
-      if (counterPill) {
-        counterPill.style.display = '';
-        counterPill.textContent = uniqueSlides[0].type === 'video'
-          ? `1 / ${uniqueSlides.length} • Video`
-          : `1 / ${uniqueSlides.length}`;
+            if (slide.type === 'video') {
+              thumb.innerHTML = `<span style="font-size:1.4rem;">🎬</span>`;
+            } else {
+              thumb.innerHTML = `<img src="${escapeHtml(slide.src)}" alt="Thumbnail ${index + 1}">`;
+            }
+
+            thumb.addEventListener('click', () => showSlide(index));
+            thumbnailsStrip.appendChild(thumb);
+          });
+        } else {
+          thumbnailsStrip.style.display = 'none';
+        }
       }
 
       let currentSlide = 0;
       const allSlides = slideContainer.querySelectorAll('.gallery-slide');
+      const allThumbs = thumbnailsStrip ? thumbnailsStrip.querySelectorAll('.gallery-thumb-item') : [];
 
       function showSlide(idx) {
         currentSlide = (idx + allSlides.length) % allSlides.length;
         allSlides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+        allThumbs.forEach((t, i) => t.classList.toggle('active', i === currentSlide));
+
         const currentItem = uniqueSlides[currentSlide];
         if (counterPill) {
           counterPill.textContent = currentItem.type === 'video'
             ? `${currentSlide + 1} / ${uniqueSlides.length} • Video`
             : `${currentSlide + 1} / ${uniqueSlides.length}`;
         }
-        // Pause any video when switching slides
+
+        // Pause video on slide change
         slideContainer.querySelectorAll('video').forEach((v, i) => {
           if (i !== currentSlide && !v.paused) v.pause();
         });
       }
 
-      if (prevBtn) {
-        prevBtn.onclick = (e) => { e.preventDefault(); showSlide(currentSlide - 1); };
+      // Show/hide navigation and counter pill
+      if (uniqueSlides.length <= 1) {
+        if (prevBtn) prevBtn.style.display = 'none';
+        if (nextBtn) nextBtn.style.display = 'none';
+        if (counterPill) counterPill.style.display = 'none';
+      } else {
+        if (prevBtn) {
+          prevBtn.style.display = '';
+          prevBtn.onclick = (e) => { e.preventDefault(); showSlide(currentSlide - 1); };
+        }
+        if (nextBtn) {
+          nextBtn.style.display = '';
+          nextBtn.onclick = (e) => { e.preventDefault(); showSlide(currentSlide + 1); };
+        }
+        if (counterPill) {
+          counterPill.style.display = '';
+          counterPill.textContent = uniqueSlides[0].type === 'video'
+            ? `1 / ${uniqueSlides.length} • Video`
+            : `1 / ${uniqueSlides.length}`;
+        }
       }
-      if (nextBtn) {
-        nextBtn.onclick = (e) => { e.preventDefault(); showSlide(currentSlide + 1); };
+
+      // Lightbox Zoom Trigger
+      function openLightbox(src) {
+        if (!lightboxModal || !lightboxImg || !src) return;
+        lightboxImg.src = src;
+        lightboxModal.classList.add('active');
       }
+
+      function closeLightbox() {
+        if (!lightboxModal) return;
+        lightboxModal.classList.remove('active');
+      }
+
+      if (zoomBtn) {
+        zoomBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const cur = uniqueSlides[currentSlide];
+          if (cur && cur.type !== 'video') {
+            openLightbox(cur.src);
+          }
+        });
+      }
+
+      if (closeLightboxBtn) closeLightboxBtn.addEventListener('click', closeLightbox);
+      if (lightboxModal) {
+        lightboxModal.addEventListener('click', (e) => {
+          if (e.target === lightboxModal) closeLightbox();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightboxModal && lightboxModal.classList.contains('active')) {
+          closeLightbox();
+        }
+      });
 
       // Touch swipe support for mobile
       if (viewport) {

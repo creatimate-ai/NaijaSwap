@@ -45,7 +45,7 @@ const BREVO_API_BASE = 'https://api.brevo.com/v3';
 class BrevoService {
   constructor(options = {}) {
     this.apiKey = options.apiKey || process.env.BREVO_API_KEY || null;
-    this.defaultSenderEmail = options.senderEmail || process.env.BREVO_SENDER_EMAIL || process.env.EMAIL_FROM_ADDRESS || 'noreply@naijaswap.ng';
+    this.defaultSenderEmail = options.senderEmail || process.env.BREVO_SENDER_EMAIL || process.env.EMAIL_FROM_ADDRESS || 'naijaswap.app@gmail.com';
     this.defaultSenderName = options.senderName || process.env.BREVO_SENDER_NAME || 'NigerSwap';
   }
 

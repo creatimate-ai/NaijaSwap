@@ -69,6 +69,10 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="7" r="4"></circle></svg>
             <span>Profile</span>
           </a>
+          <a href="support.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Support &amp; Help Desk</span>
+          </a>
           <button type="button" class="dropdown-item dropdown-item-danger btn-dash-logout">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
             <span>Sign Out</span>
@@ -888,46 +892,60 @@
     }
 
     // Render Recent Activity
-    function renderActivityTimeline() {
-      const activities = NaijaSwapData.getStoreActivity(currentStoreId);
+    async function renderActivityTimeline() {
       if (!activityTimelineContainer) return;
+      let activities = NaijaSwapData.getStoreActivity(currentStoreId);
 
-      if (activities.length === 0) {
-        activityTimelineContainer.innerHTML = '';
-        emptyActivityBox.style.display = 'flex';
-        return;
-      }
-
-      emptyActivityBox.style.display = 'none';
-      activityTimelineContainer.innerHTML = '';
-
-      activities.forEach(act => {
-        const item = document.createElement('div');
-        item.className = 'activity-item';
-
-        let iconNode = '⚡';
-        let bgStyle = 'background: rgba(255,255,255,0.06); color: #FFF;';
-        if (act.type === 'swap_request' || act.type === 'swap_received') {
-          iconNode = '💬';
-          bgStyle = 'background: var(--cyan-subtle); color: var(--cyan-400); border: 1px solid var(--cyan-border);';
-        } else if (act.type === 'swap_accepted') {
-          iconNode = '✅';
-          bgStyle = 'background: var(--emerald-subtle); color: var(--emerald-400); border: 1px solid var(--emerald-border);';
-        } else if (act.type === 'listing_added' || act.type === 'phone_added') {
-          iconNode = '📦';
-          bgStyle = 'background: var(--amber-subtle); color: var(--amber-400); border: 1px solid var(--amber-border);';
+      const renderNodes = (list) => {
+        if (!list || list.length === 0) {
+          activityTimelineContainer.innerHTML = '';
+          emptyActivityBox.style.display = 'flex';
+          return;
         }
 
-        item.innerHTML = `
-          <div class="activity-icon-node" style="${bgStyle}">${iconNode}</div>
-          <div class="activity-text-col">
-            <span class="activity-title">${escapeHtml(act.title)}</span>
-            <span class="activity-desc">${escapeHtml(act.description)}</span>
-            <span class="activity-time">${NaijaSwapData.formatRelativeTime(act.createdAt)}</span>
-          </div>
-        `;
-        activityTimelineContainer.appendChild(item);
-      });
+        emptyActivityBox.style.display = 'none';
+        activityTimelineContainer.innerHTML = '';
+
+        list.slice(0, 5).forEach(act => {
+          const item = document.createElement('div');
+          item.className = 'activity-item';
+
+          let iconNode = '⚡';
+          let bgStyle = 'background: rgba(255,255,255,0.06); color: #FFF;';
+          if (act.type === 'swap_request' || act.type === 'swap_received') {
+            iconNode = '💬';
+            bgStyle = 'background: var(--cyan-subtle); color: var(--cyan-400); border: 1px solid var(--cyan-border);';
+          } else if (act.type === 'swap_accepted' || act.type === 'swap_completed' || act.type === 'inspection_passed') {
+            iconNode = '✅';
+            bgStyle = 'background: var(--emerald-subtle); color: var(--emerald-400); border: 1px solid var(--emerald-border);';
+          } else if (act.type === 'listing_added' || act.type === 'phone_added') {
+            iconNode = '📦';
+            bgStyle = 'background: var(--amber-subtle); color: var(--amber-400); border: 1px solid var(--amber-border);';
+          } else if (act.type && (act.type.includes('kyc') || act.type.includes('sub'))) {
+            iconNode = '🛡️';
+            bgStyle = 'background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);';
+          }
+
+          item.innerHTML = `
+            <div class="activity-icon-node" style="${bgStyle}">${iconNode}</div>
+            <div class="activity-text-col">
+              <span class="activity-title">${escapeHtml(act.title)}</span>
+              <span class="activity-desc">${escapeHtml(act.description)}</span>
+              <span class="activity-time">${NaijaSwapData.formatRelativeTime(act.createdAt)}</span>
+            </div>
+          `;
+          activityTimelineContainer.appendChild(item);
+        });
+      };
+
+      renderNodes(activities);
+
+      if (currentStoreId) {
+        try {
+          activities = await NaijaSwapData.getStoreActivityRemote(currentStoreId);
+          renderNodes(activities);
+        } catch (_) {}
+      }
     }
 
     async function refreshDashboard() {

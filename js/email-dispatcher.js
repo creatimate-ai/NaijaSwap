@@ -15,7 +15,7 @@ import {
   sendEmailVerification
 } from './firebase-config.js';
 import { API_BASE_URL } from './backend-api.js';
-import { sendWelcomeEmailBrevo, syncContactToBrevo } from './brevo-client.js';
+import { sendVerificationCodeBrevo, sendWelcomeEmailBrevo, syncContactToBrevo } from './brevo-client.js';
 
 export const CODE_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -30,44 +30,80 @@ export async function dispatchVerificationEmail(user, { firstName = '', role = '
     throw new Error('No recipient email address found.');
   }
 
+  const fallbackName = email.split('@')[0] || 'Swapper';
+  const rawName = firstName ? String(firstName).trim() : fallbackName;
+  const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+
   // 1. Generate cryptographically safe 6-digit numeric OTP
   const code = Math.floor(100000 + Math.random() * 900000).toString();
   const expiresAt = Date.now() + CODE_EXPIRY_MS;
 
-  // 2. Dispatch 6-digit verification code email via backend/Brevo service
-  let backendDispatched = false;
+  // 2. PRIMARY: Dispatch 6-digit verification code email directly via Brevo REST API v3
+  let brevoDispatched = false;
   try {
-    const res = await fetch(`${API_BASE_URL}/api/auth/send-verification`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email,
-        uid: currentUser ? currentUser.uid : null,
-        firstName,
-        role
-      })
+    const brevoRes = await sendVerificationCodeBrevo({
+      email,
+      code,
+      firstName: displayName
     });
-    if (res.ok) {
-      backendDispatched = true;
-      console.log('✓ [EmailDispatcher] 6-digit verification email dispatched via backend to', email);
+    if (brevoRes && brevoRes.messageId) {
+      brevoDispatched = true;
+      console.log('✓ [EmailDispatcher] 6-digit verification email dispatched via Brevo to', email, brevoRes.messageId);
     }
-  } catch (backendErr) {
-    console.warn('[EmailDispatcher] Backend verification dispatch note:', backendErr.message);
+  } catch (brevoErr) {
+    console.warn('[EmailDispatcher] Brevo verification dispatch notice:', brevoErr.message);
   }
 
-  // 3. Fallback/supplemental: Dispatch official Google Firebase verification email
+  // 3. Immediately register contact in Brevo Audience Lists
+  try {
+    syncContactToBrevo({
+      email,
+      firstName: displayName,
+      role: role || 'customer',
+      isVerified: false
+    }).catch((syncErr) => console.warn('[EmailDispatcher] Brevo contact sync notice:', syncErr));
+  } catch (_) {}
+
+  // 4. Supplemental backend dispatch if custom backend API is online
+  let backendDispatched = false;
+  if (API_BASE_URL) {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/send-verification`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          uid: currentUser ? currentUser.uid : null,
+          firstName: displayName,
+          role,
+          code
+        })
+      });
+      if (res.ok) {
+        const ct = res.headers.get('content-type') || '';
+        if (ct.includes('application/json')) {
+          backendDispatched = true;
+          console.log('✓ [EmailDispatcher] 6-digit verification email dispatched via backend to', email);
+        }
+      }
+    } catch (backendErr) {
+      console.warn('[EmailDispatcher] Backend verification dispatch note:', backendErr.message);
+    }
+  }
+
+  // 5. Supplemental fallback: Dispatch official Google Firebase verification email link
   let firebaseMailSent = false;
   if (currentUser) {
     try {
       await sendEmailVerification(currentUser);
       firebaseMailSent = true;
-      console.log('✓ [EmailDispatcher] Firebase verification email dispatched to', email);
+      console.log('✓ [EmailDispatcher] Firebase verification link sent to', email);
     } catch (fbErr) {
       console.warn('[EmailDispatcher] Firebase sendEmailVerification note:', fbErr.code || fbErr.message);
     }
   }
 
-  // 4. Persist 6-digit code and expiry in Firestore emailVerifications
+  // 6. Persist 6-digit code and expiry in Firestore emailVerifications
   try {
     await setDoc(doc(db, 'emailVerifications', email), {
       email,
@@ -75,7 +111,7 @@ export async function dispatchVerificationEmail(user, { firstName = '', role = '
       code,
       expiresAt,
       attempts: 0,
-      firstName: firstName || '',
+      firstName: displayName,
       role: role || 'customer',
       updatedAt: serverTimestamp()
     }, { merge: true });
@@ -83,7 +119,7 @@ export async function dispatchVerificationEmail(user, { firstName = '', role = '
     console.warn('[EmailDispatcher] Firestore verification record save warning:', fsErr.message);
   }
 
-  // 5. Cache in session storage for fast local validation / UX
+  // 7. Cache in session storage for fast local validation / UX
   sessionStorage.setItem('naijaswap_active_code', code);
   sessionStorage.setItem('naijaswap_code_expires', expiresAt.toString());
 
@@ -91,6 +127,7 @@ export async function dispatchVerificationEmail(user, { firstName = '', role = '
     ok: true,
     email,
     code,
+    brevoDispatched,
     firebaseMailSent,
     backendDispatched,
     expiresInSeconds: Math.floor(CODE_EXPIRY_MS / 1000)

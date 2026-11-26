@@ -1222,6 +1222,23 @@
             <div class="previews-grid" id="devicePreviewsGrid" style="margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px;"></div>
           </div>
 
+          <!-- Real-Time AI Valuation Preview Card -->
+          <div class="form-section-card" id="devValuationPreviewCard" style="background: linear-gradient(135deg, rgba(0, 210, 106, 0.08), rgba(6, 182, 212, 0.08)); border: 1.5px solid var(--emerald-border); border-radius: var(--radius-lg); padding: 16px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <span style="font-size: 0.72rem; color: var(--emerald-400); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; display: flex; align-items: center; gap: 4px;">
+                  <span>✨ AI Real-Time Valuation Estimate</span>
+                </span>
+                <h4 id="devLiveValuationModel" style="color: #FFF; font-size: 1.05rem; margin: 4px 0 2px 0;">Select your phone above</h4>
+                <span id="devLiveValuationBreakdown" style="font-size: 0.78rem; color: var(--text-dim);">Live market index across Computer Village & Banex</span>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-size: 0.72rem; color: var(--text-faint); display: block;">Estimated Trade-In Value</span>
+                <div id="devLiveValuationAmount" style="font-size: 1.45rem; font-weight: 900; color: var(--emerald-400); line-height: 1.2;">₦0</div>
+              </div>
+            </div>
+          </div>
+
         </div>
 
         <div class="form-actions-bar" style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
@@ -1474,8 +1491,8 @@
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
                 ${hasTopup ? `
-                  <span class="status-badge" style="font-size: 0.72rem; ${isEscrowSecured ? 'background: rgba(0,210,106,0.15); color: var(--emerald-400); border: 1px solid var(--emerald-border);' : 'background: rgba(245,158,11,0.15); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3);'}">
-                    ${isEscrowSecured ? '🔒 Escrow Paid' : '💳 Escrow Pending'}
+                  <span class="status-badge" style="font-size: 0.72rem; background: rgba(0,210,106,0.15); color: var(--emerald-400); border: 1px solid var(--emerald-border);">
+                    🤝 Direct Hub Top-Up
                   </span>
                 ` : ''}
                 <span class="status-badge ${badgeClass}">${statusLabel}</span>
@@ -1578,29 +1595,24 @@
               </div>
             </div>
 
-            <!-- ESCROW PAYMENT SECTION -->
+            <!-- DIRECT TOP-UP SETTLEMENT NOTICE -->
             ${hasTopup ? `
-              <div class="swap-escrow-box" style="margin-bottom: 18px; padding: 16px 20px; border-radius: var(--radius-lg); border: 1px solid ${isEscrowSecured ? 'var(--emerald-border)' : 'rgba(245, 158, 11, 0.4)'}; background: ${isEscrowSecured ? 'linear-gradient(135deg, rgba(0, 210, 106, 0.12), rgba(6, 182, 212, 0.08))' : 'linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(16, 26, 37, 0.6))'};">
+              <div class="swap-escrow-box" style="margin-bottom: 18px; padding: 16px 20px; border-radius: var(--radius-lg); border: 1px solid var(--emerald-border); background: linear-gradient(135deg, rgba(0, 210, 106, 0.08), rgba(16, 26, 37, 0.6));">
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                   <div style="flex: 1; min-width: 240px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                      <span style="font-size: 1.2rem;">${isEscrowSecured ? '🔒' : '💳'}</span>
-                      <strong style="color: ${isEscrowSecured ? 'var(--emerald-400)' : 'var(--amber-400)'}; font-size: 0.95rem;">
-                        ${isEscrowSecured ? 'Escrow Secured via Paystack' : 'Top-Up Escrow Deposit Required'}
+                      <span style="font-size: 1.2rem;">🤝</span>
+                      <strong style="color: var(--emerald-400); font-size: 0.95rem;">
+                        Top-Up Difference: ₦${rawTopupVal.toLocaleString()}
                       </strong>
                     </div>
                     <p style="margin: 6px 0 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.45;">
-                      ${isEscrowSecured 
-                        ? `₦${rawTopupVal.toLocaleString()} is safely locked in NaijaSwap Escrow. (Ref: <span style="font-family: monospace; color: #FFF;">${escapeHtml(req.paymentReference || 'SECURED')}</span>). Funds will be released to dealer ONLY after 10-Point Hub Inspection is certified.`
-                        : `Deposit your top-up cash difference (₦${rawTopupVal.toLocaleString()}) into Paystack Escrow before visiting the hub to confirm and lock in your deal.`}
+                      Settled directly in person at the hub (via instant bank transfer, POS, or cash) strictly after both phones pass the certified 32-point inspection. Zero online swap payments are collected by NaijaSwap.
                     </p>
                   </div>
-                  ${(!isEscrowSecured && !['cancelled', 'rejected', 'completed'].includes(req.status)) ? `
-                    <button type="button" class="btn-primary-action btn-pay-escrow" data-id="${escapeHtml(req.id)}" data-amount="${rawTopupVal}" data-model="${escapeHtml(req.targetPhoneModel || 'Phone')}" style="padding: 10px 22px; font-size: 0.86rem; font-weight: 800; border-radius: var(--radius-md); background: linear-gradient(135deg, #00d26a, #06b6d4); color: #05080b; border: none; cursor: pointer; box-shadow: 0 4px 18px rgba(0,210,106,0.35); display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-                      <span>Pay ₦${rawTopupVal.toLocaleString()} via Paystack</span>
-                    </button>
-                  ` : ''}
+                  <div style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-full); background: rgba(0,210,106,0.12); color: var(--emerald-400); border: 1px solid var(--emerald-border); display: inline-flex; align-items: center; gap: 6px;">
+                    <span>✓ In-Person Hub Settlement</span>
+                  </div>
                 </div>
               </div>
             ` : ''}
@@ -1658,8 +1670,13 @@
 
             <!-- Card Actions Footer -->
             <div class="swap-actions-footer">
+              <a href="support.html?swapId=${encodeURIComponent(req.firestoreId || req.id)}&topic=Swap%20Valuation%20%26%20Top-up%20Dispute" class="btn-action-sm" style="display: inline-flex; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--emerald-400); padding: 8px 14px; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; font-size: 0.8rem; margin-right: auto;" title="Contact 24/7 Support about this swap">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Support</span>
+              </a>
+
               ${!['cancelled', 'rejected', 'completed'].includes(req.status) ? `
-                <button type="button" class="btn-action-sm btn-open-dispute" data-id="${escapeHtml(req.id)}" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted); padding: 8px 16px; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; margin-right: auto;">
+                <button type="button" class="btn-action-sm btn-open-dispute" data-id="${escapeHtml(req.id)}" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted); padding: 8px 16px; border-radius: var(--radius-md); font-weight: 600; cursor: pointer;">
                   Open Dispute
                 </button>
               ` : ''}
@@ -1753,7 +1770,7 @@
                     amountInNaira: amount,
                     channel: 'paystack'
                   });
-                  alert(`🎉 Payment Successful!\n\nReference: ${response.reference}\nAmount: ₦${amount.toLocaleString()} is now safely secured in NaijaSwap Escrow.\n\nYou can now proceed to book and attend your physical hub inspection.`);
+                  alert(`🎉 Payment Verified!\n\nReference: ${response.reference}\n\nYou can now proceed to attend your physical hub inspection.`);
                   renderSwaps();
                 } catch (err) {
                   console.error('[Payment] Error recording payment:', err);
@@ -2392,6 +2409,7 @@
         const photos = Array.isArray(dev.deviceMedia) ? dev.deviceMedia : [];
         const mainPhoto = photos[0]?.dataUrl || '';
         const createdDate = dev.createdAt ? new Date(dev.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recently';
+        const estVal = dev.estimatedValue || (NaijaSwapData.calculateTopUp(null, dev).userTradeInCredit) || 0;
 
         const triage = dev.conditionTriage || {};
         const triagePills = [];
@@ -2429,6 +2447,13 @@
                   <span style="color: var(--emerald-400); font-weight: 700;">🔋 ${escapeHtml(dev.batteryHealth || '90%')} Battery</span>
                   <span style="background: rgba(0,210,106,0.1); border: 1px solid var(--emerald-border); color: var(--emerald-400); padding: 2px 8px; border-radius: 6px; font-weight: 600; font-size: 0.76rem;">${escapeHtml(dev.carrierLock || 'Factory Unlocked')}</span>
                   <span style="color: var(--cyan-400); font-weight: 600;">• ${escapeHtml(dev.condition || 'Excellent')}</span>
+                </div>
+                <div style="margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 210, 106, 0.1); border: 1.5px solid var(--emerald-border); border-radius: var(--radius-md); padding: 6px 12px;">
+                  <span style="font-size: 0.95rem;">✨</span>
+                  <div>
+                    <span style="font-size: 0.70rem; color: var(--text-dim); display: block; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">AI Market Trade-In Value</span>
+                    <strong style="font-size: 1.05rem; color: var(--emerald-400); font-weight: 800;">₦${Number(estVal).toLocaleString()}</strong>
+                  </div>
                 </div>
                 ${dev.imeiNumber ? `
                   <div style="font-size: 0.76rem; color: var(--text-faint); margin-top: 6px; font-family: monospace;">
@@ -2535,6 +2560,75 @@
       if (addDeviceModal) {
         addDeviceModal.style.display = 'flex';
         addDeviceModal.classList.add('active');
+        updateLiveDevValuation();
+      }
+    }
+
+    function updateLiveDevValuation() {
+      const brand = (deviceBrand?.value === 'Other' && deviceCustomBrand?.value.trim()) 
+        ? deviceCustomBrand.value.trim() 
+        : (deviceBrand?.value || 'Apple');
+      const isCustomModel = deviceModel?.value === 'Other Model' || deviceModel?.value === 'Other Smartphone';
+      const model = (isCustomModel && deviceCustomModel?.value.trim()) 
+        ? deviceCustomModel.value.trim() 
+        : (deviceModel?.value || '');
+      const storage = (deviceStorage?.value === 'Other' && deviceCustomStorage?.value.trim())
+        ? deviceCustomStorage.value.trim()
+        : (deviceStorage?.value || '128GB');
+      const batVal = parseInt(document.getElementById('deviceBatteryHealth')?.value, 10) || 90;
+      const carrierLock = document.getElementById('deviceCarrierLock')?.value || 'Factory Unlocked';
+
+      const modelLabel = document.getElementById('devLiveValuationModel');
+      const amountLabel = document.getElementById('devLiveValuationAmount');
+      const breakdownLabel = document.getElementById('devLiveValuationBreakdown');
+
+      if (!model || model.includes('--')) {
+        if (modelLabel) modelLabel.textContent = 'Select brand & model above';
+        if (amountLabel) amountLabel.textContent = '₦0';
+        if (breakdownLabel) {
+          breakdownLabel.textContent = 'Live market index across Computer Village & Banex';
+          breakdownLabel.style.color = 'var(--text-dim)';
+        }
+        return;
+      }
+
+      const triagePayload = {
+        powerAndScreen: devTriage.powerAndScreen,
+        screenGlass: devTriage.screenGlass,
+        bodyAndHousing: devTriage.bodyAndHousing,
+        hardwareFunctionality: devTriage.hardwareFunctionality,
+        batteryHealth: batVal,
+        carrierLock
+      };
+
+      const cond = !triagePayload.powerAndScreen || !triagePayload.hardwareFunctionality
+        ? 'Damaged'
+        : triagePayload.screenGlass || triagePayload.bodyAndHousing
+          ? 'Fair'
+          : 'Excellent';
+
+      const calc = NaijaSwapData.calculateTopUp(null, {
+        brand,
+        model,
+        storage,
+        condition: cond,
+        batteryHealth: `${batVal}%`,
+        carrierLock,
+        conditionTriage: triagePayload
+      });
+
+      const estVal = calc.userTradeInCredit || 0;
+      if (modelLabel) modelLabel.textContent = `${brand} ${model} (${storage})`;
+      if (amountLabel) amountLabel.textContent = '₦' + estVal.toLocaleString();
+      if (breakdownLabel) {
+        const deductions = calc.deductionsApplied || [];
+        if (deductions.length > 0) {
+          breakdownLabel.textContent = `Applied factors: ${deductions.join(' • ')}`;
+          breakdownLabel.style.color = 'var(--amber-400)';
+        } else {
+          breakdownLabel.textContent = `Clean Grade A market value in Computer Village & Banex hubs (${carrierLock})`;
+          breakdownLabel.style.color = 'var(--text-dim)';
+        }
       }
     }
 
@@ -2613,6 +2707,7 @@
         } else {
           if (deviceCustomModelGroup) deviceCustomModelGroup.style.display = 'none';
         }
+        updateLiveDevValuation();
       });
 
       if (deviceStorage) {
@@ -2622,8 +2717,16 @@
           } else {
             if (deviceCustomStorageGroup) deviceCustomStorageGroup.style.display = 'none';
           }
+          updateLiveDevValuation();
         });
       }
+
+      deviceBrand.addEventListener('change', updateLiveDevValuation);
+      document.getElementById('deviceBatteryHealth')?.addEventListener('input', updateLiveDevValuation);
+      document.getElementById('deviceCarrierLock')?.addEventListener('change', updateLiveDevValuation);
+      deviceCustomBrand?.addEventListener('input', updateLiveDevValuation);
+      deviceCustomModel?.addEventListener('input', updateLiveDevValuation);
+      deviceCustomStorage?.addEventListener('input', updateLiveDevValuation);
 
       // Segmented Triage Switches
       setupDevSegmentedSwitch('switchDevPowerScreen', 'powerAndScreen', true);
@@ -2748,6 +2851,7 @@
           } else {
             btn.classList.add(val ? 'active-no' : 'active-yes');
           }
+          updateLiveDevValuation();
         });
       });
     }

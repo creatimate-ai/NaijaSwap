@@ -16,11 +16,11 @@ import {
   sendEmailVerification,
   onAuthStateChanged
 } from './firebase-config.js';
-import { db, doc, getDoc, setDoc } from './firebase-config.js';
+import { db, doc, getDoc, setDoc, increment } from './firebase-config.js';
 import { resolveMedia } from './media-storage.js';
 import { renderAvatarElement, getEffectiveUserPhoto } from './profile.js';
 import { dispatchVerificationEmail } from './email-dispatcher.js';
-import { sendLoginAlertEmail, syncContactToBrevo, sendPasswordResetBrevo } from './brevo-client.js';
+import { sendLoginAlertEmail, syncContactToBrevo, sendPasswordResetBrevo, sendWelcomeEmailBrevo } from './brevo-client.js';
 
 export { auth };
 
@@ -167,6 +167,17 @@ export async function saveUserRole(user, role, shopName = "") {
 
   // Persist to Firestore
   try {
+    const providerId = (user.providerData && user.providerData.length > 0)
+      ? user.providerData[0].providerId
+      : (user.phoneNumber ? 'phone' : 'password');
+    let authProvider = 'Email & Password';
+    if (providerId === 'google.com') authProvider = 'Google';
+    else if (providerId === 'phone') authProvider = 'Phone (SMS)';
+    else if (providerId === 'password') authProvider = 'Email & Password';
+
+    const creationTime = user.metadata?.creationTime ? new Date(user.metadata.creationTime).toISOString() : new Date().toISOString();
+    const lastSignInTime = user.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).toISOString() : new Date().toISOString();
+
     const userDocRef = doc(db, "users", user.uid);
     const userPayload = {
       uid: user.uid,
@@ -176,6 +187,12 @@ export async function saveUserRole(user, role, shopName = "") {
       email: user.email || "",
       displayName: user.displayName || (isDealerRole ? (sName || "Dealer") : ""),
       phoneNumber: user.phoneNumber || "",
+      authProvider,
+      providerId,
+      createdAt: creationTime,
+      creationTime,
+      lastSignInTime,
+      emailVerified: user.emailVerified || false,
       ...(isDealerRole ? {
         storeName: sName || "My Phone Store",
         shopName: sName || "My Phone Store",
@@ -802,10 +819,12 @@ export function initSignupForm() {
           })
         }).catch(() => {});
 
-        // Dispatch verification email (Google Firebase native email + 6-digit Firestore code)
+        // Dispatch verification email (Brevo 6-digit verification code email + Firestore code + Google fallback)
         try {
+          const emailPrefix = email.split('@')[0] || '';
+          const effectiveFirstName = shopName || emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1);
           await dispatchVerificationEmail(user, {
-            firstName: shopName || '',
+            firstName: effectiveFirstName,
             role: selectedRole
           });
         } catch (vErr) {
@@ -848,6 +867,31 @@ export function initSignupForm() {
         // Persist role
         await saveUserRole(user, selectedRole, shopName);
         localStorage.removeItem("naijaswap_role_pending");
+
+        const targetEmail = user?.email || '';
+        const emailPrefix = targetEmail ? targetEmail.split('@')[0] : '';
+        const firstName = user?.displayName ? user.displayName.split(' ')[0] : (emailPrefix ? emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1) : '');
+
+        // Dispatch Welcome Email & Sync contact to Brevo audience for new Google signups
+        if (targetEmail) {
+          try {
+            syncContactToBrevo({
+              email: targetEmail,
+              firstName,
+              role: selectedRole,
+              storeName: shopName,
+              isVerified: true
+            }).catch(() => {});
+            sendWelcomeEmailBrevo({
+              email: targetEmail,
+              firstName,
+              role: selectedRole
+            }).catch(() => {});
+            console.log('[Auth] Google signup welcome email and Brevo sync dispatched for', targetEmail);
+          } catch (mErr) {
+            console.warn('[Auth] Google signup email note:', mErr);
+          }
+        }
 
         // Redirect based on role
         if (selectedRole === "dealer") {
@@ -1081,6 +1125,49 @@ export function initDashboard() {
 }
 
 /* ==========================================================================
+   ACTIVE APP USAGE & SCREEN TIME HEARTBEAT
+   Accurately tracks active screen time and increments usageMinutes in Firestore
+   users/{uid} every 60 seconds while the app tab is visible and active.
+   ========================================================================== */
+let usageHeartbeatInterval = null;
+let activeSecondsInCurrentSession = 0;
+
+function startAppUsageTracker(user) {
+  if (!user || !user.uid) return;
+  if (usageHeartbeatInterval) return;
+
+  usageHeartbeatInterval = setInterval(async () => {
+    if (typeof document !== "undefined" && document.visibilityState === 'visible') {
+      activeSecondsInCurrentSession += 10;
+
+      if (activeSecondsInCurrentSession >= 60) {
+        activeSecondsInCurrentSession = 0;
+        try {
+          const userDocRef = doc(db, "users", user.uid);
+          await setDoc(userDocRef, {
+            usageMinutes: increment(1),
+            lastActiveTime: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          
+          logNaijaSwap("debug", "Session", `App usage heartbeat: +1 minute logged for ${user.uid}`);
+        } catch (err) {
+          // Silent catch for network hiccups
+        }
+      }
+    }
+  }, 10000);
+}
+
+function stopAppUsageTracker() {
+  if (usageHeartbeatInterval) {
+    clearInterval(usageHeartbeatInterval);
+    usageHeartbeatInterval = null;
+  }
+  activeSecondsInCurrentSession = 0;
+}
+
+/* ==========================================================================
    8. ROUTE PROTECTION & STATE OBSERVER
    ========================================================================== */
 export function initRouteProtection() {
@@ -1121,6 +1208,7 @@ export function initRouteProtection() {
 
   onAuthStateChanged(auth, async (user) => {
     if (user) {
+      startAppUsageTracker(user);
       localStorage.setItem("naijaswap_last_uid", user.uid);
       const userRole = await getUserRole(user);
       logNaijaSwap("info", "Auth", `Authenticated route state: UID=${user.uid}, Role="${userRole}", Path=${window.location.pathname}`);
@@ -1129,6 +1217,29 @@ export function initRouteProtection() {
       const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "User");
       const storedShop = localStorage.getItem("naijaswap_shop_" + user.uid);
       const effectiveName = (userRole === "dealer" && storedShop) ? storedShop : displayName;
+
+      // Silently sync user creation and auth provider metadata to Firestore if missing
+      try {
+        const providerId = (user.providerData && user.providerData.length > 0)
+          ? user.providerData[0].providerId
+          : (user.phoneNumber ? 'phone' : 'password');
+        let authProvider = 'Email & Password';
+        if (providerId === 'google.com') authProvider = 'Google';
+        else if (providerId === 'phone') authProvider = 'Phone (SMS)';
+        else if (providerId === 'password') authProvider = 'Email & Password';
+
+        const syncPayload = {
+          authProvider,
+          providerId,
+          lastSignInTime: user.metadata?.lastSignInTime ? new Date(user.metadata.lastSignInTime).toISOString() : new Date().toISOString(),
+          emailVerified: user.emailVerified || false,
+          updatedAt: new Date().toISOString()
+        };
+        if (user.metadata?.creationTime) {
+          syncPayload.creationTime = new Date(user.metadata.creationTime).toISOString();
+        }
+        setDoc(doc(db, "users", user.uid), syncPayload, { merge: true }).catch(() => {});
+      } catch (_) {}
 
       getEffectiveUserPhoto(user.uid, user).then(photo => {
         try {
@@ -1210,6 +1321,7 @@ export function initRouteProtection() {
       updateLandingNavbar(user);
     } else {
       // Unauthenticated
+      stopAppUsageTracker();
       try {
         localStorage.removeItem("naijaswap_user");
       } catch (e) {}

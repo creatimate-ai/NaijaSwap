@@ -8,6 +8,7 @@ const { emailService } = require('./services/email-service');
 const { verificationService } = require('./services/verification-service');
 const { automationService } = require('./services/automation-service');
 const { brevoService } = require('./services/brevo-service');
+const aiValuationService = require('./services/ai-valuation-service');
 
 const router = express.Router();
 const MAX_SWAP_AMOUNT_NAIRA = 5000000;
@@ -197,6 +198,13 @@ router.get('/health', (request, response) => {
     cloudinaryConfigured: Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET),
     firebaseConfigured: Boolean(process.env.FIREBASE_SERVICE_ACCOUNT),
     paystackConfigured: Boolean(process.env.PAYSTACK_SECRET_KEY)
+  });
+});
+
+router.get('/api/config/paystack', (request, response) => {
+  response.json({
+    publicKey: process.env.PAYSTACK_PUBLIC_KEY || null,
+    configured: Boolean(process.env.PAYSTACK_SECRET_KEY)
   });
 });
 
@@ -1521,7 +1529,7 @@ router.post('/api/swap/inspection', authenticate, async (request, response) => {
 });
 
 // POST /api/listing/create
-const ALLOWED_BRANDS = ['Apple', 'Samsung'];
+const ALLOWED_BRANDS = ['Apple', 'Samsung', 'Google Pixel', 'Google', 'Tecno', 'Infinix', 'Xiaomi', 'OnePlus', 'Oppo', 'Vivo', 'Huawei', 'Realme', 'Other'];
 router.post('/api/listing/create', authenticate, async (request, response) => {
   try {
     const uid = request.user.uid;
@@ -1533,9 +1541,10 @@ router.post('/api/listing/create', authenticate, async (request, response) => {
     }
     const brand = String(request.body.brand || '').trim();
     const model = String(request.body.model || '').trim();
-    const marketValue = Number(request.body.marketValue || 0);
-    if (!model || !ALLOWED_BRANDS.includes(brand) || !Number.isFinite(marketValue) || marketValue <= 0) {
-      return response.status(400).json({ error: 'A valid brand, model name, and positive price are required.' });
+    const rawVal = request.body.marketValue !== undefined ? Number(request.body.marketValue) : Number(request.body.price || 0);
+    const marketValue = Number.isFinite(rawVal) && rawVal >= 0 ? rawVal : 0;
+    if (!model || !brand) {
+      return response.status(400).json({ error: 'A valid brand and model name are required.' });
     }
 
     // Check dealer subscription and enforce 5-active-listing limit for Starter plan
@@ -1561,20 +1570,89 @@ router.post('/api/listing/create', authenticate, async (request, response) => {
       storeId: String(request.body.storeId || uid),
       storeName: String(request.body.storeName || ''),
       brand, model,
+      modelVariant: String(request.body.modelVariant || '').slice(0, 50),
       storage: String(request.body.storage || ''),
+      storageCapacity: String(request.body.storage || request.body.storageCapacity || ''),
+      ram: String(request.body.ram || '').slice(0, 30),
       condition: String(request.body.condition || ''),
       conditionGrade: String(request.body.conditionGrade || ''),
+      deviceStatus: String(request.body.deviceStatus || ''),
       color: String(request.body.color || ''),
-      battery: String(request.body.battery || ''),
+      battery: String(request.body.battery || (request.body.batteryHealth ? `${request.body.batteryHealth}% Battery` : '')),
+      batteryHealth: Number.isFinite(Number(request.body.batteryHealth)) ? Number(request.body.batteryHealth) : null,
+      price: marketValue,
+      cashOutrightPrice: marketValue,
       marketValue,
       quantityInStock: Math.max(0, Number(request.body.quantityInStock || 0)),
+      quantity: Math.max(0, Number(request.body.quantityInStock || request.body.quantity || 0)),
       isSwapAllowed: request.body.isSwapAllowed !== false,
+      minTradeInTier: String(request.body.minTradeInTier || '').slice(0, 150),
       image: String(request.body.image || ''),
-      mediaFiles: Array.isArray(request.body.mediaFiles) ? request.body.mediaFiles.slice(0, 5) : [],
-      description: String(request.body.description || '').trim().slice(0, 2000),
+      heroImage: String(request.body.heroImage || request.body.image || ''),
+      photos: typeof request.body.photos === 'object' && request.body.photos !== null ? request.body.photos : {},
+      mediaFiles: Array.isArray(request.body.mediaFiles) ? request.body.mediaFiles.slice(0, 8) : [],
+      allMedia: Array.isArray(request.body.mediaFiles) ? request.body.mediaFiles.slice(0, 8) : [],
+      uploadedImage: String(request.body.uploadedImage || request.body.image || ''),
+      uploadedVideo: String(request.body.uploadedVideo || request.body.video || ''),
+      description: String(request.body.description || '').trim().slice(0, 3000),
       location: String(request.body.location || '').trim().slice(0, 200),
       hubAddress: String(request.body.hubAddress || '').trim().slice(0, 240),
       whatsappNumber: String(request.body.whatsappNumber || '').replace(/[^\d+]/g, '').slice(0, 16),
+      // Technical Verification Specifications & Tests
+      screenType: String(request.body.screenType || '').slice(0, 120),
+      screenStatus: String(request.body.screenStatus || '').slice(0, 120),
+      screenOriginal: String(request.body.screenOriginal || '').slice(0, 60),
+      screenReplaced: String(request.body.screenReplaced || '').slice(0, 20),
+      screenReplacementDetails: String(request.body.screenReplacementDetails || '').slice(0, 250),
+      screenTouch: String(request.body.screenTouch || '').slice(0, 50),
+      displayCondition: String(request.body.displayCondition || '').slice(0, 80),
+      trueToneStatus: String(request.body.trueToneStatus || '').slice(0, 50),
+      screenDefects: String(request.body.screenDefects || '').slice(0, 120),
+      batteryOriginal: String(request.body.batteryOriginal || '').slice(0, 50),
+      batteryReplaced: String(request.body.batteryReplaced || '').slice(0, 20),
+      batteryPerformance: String(request.body.batteryPerformance || '').slice(0, 60),
+      batteryNotes: String(request.body.batteryNotes || '').slice(0, 250),
+      biometrics: String(request.body.biometrics || '').slice(0, 100),
+      faceIdStatus: String(request.body.faceIdStatus || '').slice(0, 50),
+      touchIdStatus: String(request.body.touchIdStatus || '').slice(0, 50),
+      fingerprintStatus: String(request.body.fingerprintStatus || '').slice(0, 50),
+      securityNotes: String(request.body.securityNotes || '').slice(0, 250),
+      testFrontCamera: String(request.body.testFrontCamera || '').slice(0, 40),
+      testRearCamera: String(request.body.testRearCamera || '').slice(0, 40),
+      testFlash: String(request.body.testFlash || '').slice(0, 40),
+      testLoudspeaker: String(request.body.testLoudspeaker || '').slice(0, 40),
+      testMicrophone: String(request.body.testMicrophone || '').slice(0, 40),
+      testEarpiece: String(request.body.testEarpiece || '').slice(0, 40),
+      testChargingPort: String(request.body.testChargingPort || '').slice(0, 40),
+      testButtons: String(request.body.testButtons || '').slice(0, 40),
+      testVibration: String(request.body.testVibration || '').slice(0, 40),
+      testWifi: String(request.body.testWifi || '').slice(0, 40),
+      testBluetooth: String(request.body.testBluetooth || '').slice(0, 40),
+      testMobileNetwork: String(request.body.testMobileNetwork || '').slice(0, 40),
+      camera: String(request.body.camera || '').slice(0, 120),
+      hardwareSummary: String(request.body.hardwareSummary || '').slice(0, 300),
+      carrierLock: String(request.body.carrierLock || '').slice(0, 80),
+      carrierName: String(request.body.carrierName || '').slice(0, 80),
+      simType: String(request.body.simType || '').slice(0, 80),
+      physicalSimSupport: String(request.body.physicalSimSupport || '').slice(0, 30),
+      esimSupport: String(request.body.esimSupport || '').slice(0, 30),
+      dualSimSupport: String(request.body.dualSimSupport || '').slice(0, 30),
+      chipset: String(request.body.chipset || '').slice(0, 120),
+      specSource: String(request.body.specSource || 'dealer').slice(0, 40),
+      repairHistory: String(request.body.repairHistory || '').slice(0, 80),
+      partsReplaced: String(request.body.partsReplaced || '').slice(0, 100),
+      partsAuthenticity: String(request.body.partsAuthenticity || '').slice(0, 100),
+      repairNotes: String(request.body.repairNotes || '').slice(0, 300),
+      inclusions: Array.isArray(request.body.inclusions) ? request.body.inclusions : [],
+      boxIncludes: String(request.body.boxIncludes || (Array.isArray(request.body.inclusions) ? request.body.inclusions.join(', ') : '')).slice(0, 200),
+      accessoriesNotes: String(request.body.accessoriesNotes || '').slice(0, 250),
+      hasWarranty: Boolean(request.body.hasWarranty !== false),
+      warranty: String(request.body.warranty || request.body.storeWarranty || '30 Days Full Hub Guarantee').slice(0, 100),
+      storeWarranty: String(request.body.storeWarranty || request.body.warranty || '30 Days Full Hub Guarantee').slice(0, 100),
+      warrantyTerms: String(request.body.warrantyTerms || '').slice(0, 500),
+      physicallyInspected: Boolean(request.body.physicallyInspected),
+      inspectionNotes: String(request.body.inspectionNotes || '').slice(0, 500),
+      verifiedStatus: 'dealer_reported',
       status: 'active',
       isPremiumDealer: sub.isPremium,
       createdAt: FieldValue.serverTimestamp(),
@@ -1620,6 +1698,59 @@ router.post('/api/listing/create', authenticate, async (request, response) => {
   } catch (error) {
     console.error('[API] Listing create failed:', error);
     return response.status(error.statusCode || 503).json({ error: error.message });
+  }
+});
+
+// POST /api/listing/update - Edit an existing listing
+router.post('/api/listing/update', authenticate, async (request, response) => {
+  try {
+    const uid = request.user.uid;
+    const listingId = String(request.body.listingId || '').trim();
+    if (!listingId) {
+      return response.status(400).json({ error: 'Listing ID is required for updating.' });
+    }
+    const firebase = getFirebaseAdmin();
+    const db = getFirestore(firebase);
+    const listingRef = db.collection('listings').doc(listingId);
+    const docSnap = await listingRef.get();
+    if (!docSnap.exists) {
+      return response.status(404).json({ error: 'Listing not found.' });
+    }
+    if (docSnap.data().storeOwnerUid !== uid) {
+      return response.status(403).json({ error: 'You are not authorized to edit this listing.' });
+    }
+
+    const updates = { updatedAt: FieldValue.serverTimestamp() };
+    const allowedFields = [
+      'brand', 'model', 'modelVariant', 'storage', 'storageCapacity', 'ram',
+      'condition', 'conditionGrade', 'deviceStatus', 'color', 'battery', 'batteryHealth',
+      'price', 'cashOutrightPrice', 'marketValue', 'quantityInStock', 'quantity', 'isSwapAllowed',
+      'minTradeInTier', 'image', 'heroImage', 'photos', 'mediaFiles', 'allMedia',
+      'uploadedImage', 'uploadedVideo', 'description', 'location', 'hubAddress', 'whatsappNumber',
+      'screenType', 'screenStatus', 'screenOriginal', 'screenReplaced', 'screenReplacementDetails',
+      'screenTouch', 'displayCondition', 'trueToneStatus', 'screenDefects',
+      'batteryOriginal', 'batteryReplaced', 'batteryPerformance', 'batteryNotes',
+      'biometrics', 'faceIdStatus', 'touchIdStatus', 'fingerprintStatus', 'securityNotes',
+      'testFrontCamera', 'testRearCamera', 'testFlash', 'testLoudspeaker', 'testMicrophone',
+      'testEarpiece', 'testChargingPort', 'testButtons', 'testVibration', 'testWifi',
+      'testBluetooth', 'testMobileNetwork', 'camera', 'hardwareSummary',
+      'carrierLock', 'carrierName', 'simType', 'physicalSimSupport', 'esimSupport', 'dualSimSupport',
+      'chipset', 'specSource', 'repairHistory', 'partsReplaced', 'partsAuthenticity', 'repairNotes',
+      'inclusions', 'boxIncludes', 'accessoriesNotes', 'hasWarranty', 'warranty', 'storeWarranty',
+      'warrantyTerms', 'physicallyInspected', 'inspectionNotes', 'status'
+    ];
+
+    allowedFields.forEach(field => {
+      if (request.body[field] !== undefined) {
+        updates[field] = request.body[field];
+      }
+    });
+
+    await listingRef.update(updates);
+    return response.json({ ok: true, listingId, message: 'Listing updated successfully.' });
+  } catch (error) {
+    console.error('[API] Listing update failed:', error);
+    return response.status(error.statusCode || 500).json({ error: error.message });
   }
 });
 
@@ -2269,14 +2400,33 @@ router.post('/api/auth/log-login', async (request, response) => {
         lastActiveAt: FieldValue.serverTimestamp()
       }, { merge: true });
 
-      // Sync user login timestamp into Brevo
+      // Sync user login timestamp & enroll into Brevo audience lists
       if (brevoService.isConfigured() && effectiveEmail) {
+        const isDealer = userData.role === 'dealer' || userData.isDealer === true;
+        const targetListIds = isDealer ? [3, 4, 5] : [3, 5];
+        const nameParts = (userData.displayName || '').trim().split(/\s+/);
+        const firstName = nameParts[0] || undefined;
+        const lastName = nameParts.slice(1).join(' ') || undefined;
+
+        const customAttributes = {
+          ROLE: isDealer ? 'dealer' : 'customer',
+          LAST_LOGIN: new Date().toISOString()
+        };
+        if (firstName) customAttributes.FIRSTNAME = firstName;
+        if (lastName) customAttributes.LASTNAME = lastName;
+        if (userData.storeName) customAttributes.STORE_NAME = userData.storeName;
+        if (userData.phoneNumber && userData.phoneNumber.startsWith('+')) {
+          customAttributes.SMS = userData.phoneNumber;
+          customAttributes.WHATSAPP = userData.phoneNumber;
+        }
+
         brevoService.syncContact({
           email: effectiveEmail,
-          firstName: userData.displayName ? userData.displayName.split(' ')[0] : undefined,
-          customAttributes: {
-            LAST_LOGIN: new Date().toISOString()
-          }
+          firstName: firstName || '',
+          lastName: lastName || '',
+          role: customAttributes.ROLE,
+          listIds: targetListIds,
+          customAttributes
         }).catch(err => console.warn('[API Email] Brevo login sync note:', err.message));
       }
     }
@@ -2399,6 +2549,110 @@ router.post('/api/marketing/record-consent', async (request, response) => {
     return response.json({ ok: true, consent: consentRecord });
   } catch (error) {
     console.error('[API] Record marketing consent failed:', error.message);
+    return response.status(500).json({ error: error.message });
+  }
+});
+
+// 9b. POST /api/newsletter/subscribe (Public Deal & Inventory Alerts Opt-In)
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+router.post('/api/newsletter/subscribe', async (request, response) => {
+  try {
+    const email = String(request.body.email || '').trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email || !emailRegex.test(email)) {
+      return response.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    const source = String(request.body.source || 'home_newsletter_section').slice(0, 80);
+    const clientIp = request.ip || request.headers['x-forwarded-for'] || 'Unknown';
+
+    // 1. Record in Firestore
+    try {
+      const firebase = getFirebaseAdmin();
+      const db = getFirestore(firebase);
+      await db.collection('marketingConsent').doc(email).set({
+        email,
+        consentStatus: 'opted_in',
+        consentTimestamp: new Date(),
+        consentSource: source,
+        clientIp
+      }, { merge: true });
+      await db.collection('marketingSuppression').doc(email).delete().catch(() => {});
+    } catch (dbErr) {
+      console.warn('[Newsletter] Firestore save note:', dbErr.message);
+    }
+
+    // 2. Direct Sync into Brevo Audience Lists:
+    // List 5 = NigerSwap - New Inventory Alerts
+    // List 3 = NigerSwap - Swappers
+    if (brevoService.isConfigured()) {
+      await brevoService.syncContact({
+        email,
+        role: 'customer',
+        listIds: [3, 5],
+        customAttributes: {
+          ROLE: 'customer',
+          LEAD_SOURCE: source
+        }
+      }).catch(bErr => console.warn('[Newsletter] Brevo sync note:', bErr.message));
+
+      // 3. If valuation payload is attached, deliver instant saved valuation email
+      if (request.body.valuation) {
+        const v = request.body.valuation;
+        const htmlContent = `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+            <div style="background: linear-gradient(135deg, #064e3b 0%, #059669 100%); padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 20px;">
+              <h2 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800;">NaijaSwap Trade-In Valuation</h2>
+              <p style="color: #a7f3d0; margin: 4px 0 0; font-size: 13px;">Your Live Estimate is Saved</p>
+            </div>
+            <p style="font-size: 15px; color: #334155; line-height: 1.6;">
+              Hello Swapper,
+            </p>
+            <p style="font-size: 15px; color: #334155; line-height: 1.6;">
+              Here are the valuation details you calculated on NaijaSwap:
+            </p>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; margin: 20px 0;">
+              <div style="font-size: 13px; color: #64748b; margin-bottom: 2px;">Your Current Device:</div>
+              <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 14px;">${escapeHtml(v.fromPhone || 'Your iPhone')}</div>
+              <div style="font-size: 13px; color: #64748b; margin-bottom: 2px;">Target Upgrade:</div>
+              <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 14px;">${escapeHtml(v.toPhone || 'Target iPhone')}</div>
+              <div style="font-size: 13px; color: #047857; font-weight: 600; margin-bottom: 2px;">Estimated Top-Up Range:</div>
+              <div style="font-size: 22px; font-weight: 800; color: #059669;">${escapeHtml(v.topUp || '₦0')}</div>
+            </div>
+            <div style="text-align: center; margin: 28px 0 16px;">
+              <a href="https://naijaswap.web.app/store.html" style="display: inline-block; background: #059669; color: #ffffff; padding: 14px 28px; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 15px;">
+                Browse Verified Dealers Offering This Swap &rarr;
+              </a>
+            </div>
+            <div style="background: #f1f5f9; padding: 12px 16px; border-radius: 6px; font-size: 12px; color: #64748b; text-align: center;">
+              🛡️ Physical in-store inspection guaranteed at verified hubs in Computer Village (Lagos), Banex (Abuja) & Garrison (PH).
+            </div>
+          </div>
+        `;
+        brevoService.sendEmail({
+          to: email,
+          subject: `📱 Saved Valuation: ${v.fromPhone || 'iPhone'} to ${v.toPhone || 'Upgrade'} (NaijaSwap)`,
+          htmlContent
+        }).catch(mErr => console.warn('[Valuation Email] Send note:', mErr.message));
+      }
+    }
+
+    return response.json({
+      ok: true,
+      message: request.body.valuation 
+        ? '🎉 Valuation saved! We have also emailed a copy to your inbox.' 
+        : '🎉 You are now subscribed to NigerSwap Inventory & Deal Alerts!'
+    });
+  } catch (error) {
+    console.error('[Newsletter] Subscribe failed:', error.message);
     return response.status(500).json({ error: error.message });
   }
 });
@@ -2785,6 +3039,31 @@ router.post('/api/admin/trigger-automations', authenticate, async (request, resp
     return response.json({ ok: true, ...runResult });
   } catch (error) {
     console.error('[API] Trigger automations failed:', error.message);
+    return response.status(500).json({ error: error.message });
+  }
+});
+
+// 18. POST /api/ai/evaluate-phone (Intelligent Gemini / Algorithmic phone valuation)
+router.post('/api/ai/evaluate-phone', async (request, response) => {
+  try {
+    const specs = request.body || {};
+    const valuation = await aiValuationService.evaluatePhoneWithAI(specs);
+    return response.json({ ok: true, source: valuation.source, data: valuation });
+  } catch (error) {
+    console.error('[API] AI Phone valuation failed:', error.message);
+    const fallback = aiValuationService.calculateAlgorithmicValuation(request.body || {});
+    return response.json({ ok: true, source: 'algorithmic_fallback', data: fallback });
+  }
+});
+
+// 19. POST /api/ai/evaluate-topup (Calculate intelligent swap top-up difference)
+router.post('/api/ai/evaluate-topup', async (request, response) => {
+  try {
+    const { targetPhone = {}, swapperPhone = {} } = request.body || {};
+    const topup = aiValuationService.calculateTopUpDifference(targetPhone, swapperPhone);
+    return response.json({ ok: true, data: topup });
+  } catch (error) {
+    console.error('[API] Top-up evaluation failed:', error.message);
     return response.status(500).json({ error: error.message });
   }
 });

@@ -479,7 +479,7 @@ function getDealerStepsHTML() {
           <div class="check-num">4</div>
           <div class="check-content">
             <strong>Settlement Bank Account</strong>
-            <span>Nigerian bank account for receiving top-up escrow balances</span>
+            <span>Nigerian bank account for receiving direct customer trade-in settlements</span>
           </div>
         </div>
       </div>

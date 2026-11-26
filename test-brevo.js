@@ -33,6 +33,15 @@ async function main() {
     console.log('\n❌ Connection failed:');
     console.log(res.error);
     if (res.details) {
+      if ((res.details.message || '').includes('unrecognised IP address')) {
+        console.log('\n------------------------------------------------------');
+        console.log('⚠️  BREVO IP RESTRICTION IS ACTIVE:');
+        console.log('Brevo is blocking API calls from this IP address.');
+        console.log('To fix this permanently so all user emails work:');
+        console.log('1. Go to: https://app.brevo.com/security/authorised_ips');
+        console.log('2. Click "Deactivate blocking" under Authorized IPs');
+        console.log('------------------------------------------------------\n');
+      }
       console.log('Details:', JSON.stringify(res.details, null, 2));
     }
   }

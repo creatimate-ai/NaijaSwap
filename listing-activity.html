@@ -561,8 +561,16 @@
       document.getElementById('proposeSwapCtaBtn').href = `phone-details.html?id=${encodeURIComponent(listing.id)}`;
       document.getElementById('directDetailsBtn').href = `phone-details.html?id=${encodeURIComponent(listing.id)}`;
       
-      const whatsapp = listing.whatsappNumber || '2348000000000';
-      document.getElementById('whatsappDealerBtn').href = `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello! I am viewing your listing for ${title} on NaijaSwap and would like to propose a swap.`)}`;
+      const whatsappBtn = document.getElementById('whatsappDealerBtn');
+      const whatsapp = listing.whatsappNumber;
+      if (whatsappBtn) {
+        if (!whatsapp || whatsapp === '2348000000000' || whatsapp.includes('123456789') || whatsapp.length < 10) {
+          whatsappBtn.style.display = 'none';
+        } else {
+          whatsappBtn.href = `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello! I am viewing your listing for ${title} on NaijaSwap and would like to propose a swap.`)}`;
+          whatsappBtn.style.display = 'inline-flex';
+        }
+      }
     }
 
     window.selectThumb = function(src, el) {

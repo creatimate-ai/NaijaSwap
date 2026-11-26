@@ -657,6 +657,10 @@
       </div>
 
       <div class="chat-topbar-actions">
+        <a href="#" id="btnChatSupport" class="btn-deal-pill" style="border-color: rgba(16, 185, 129, 0.4); color: #34d399; text-decoration: none;" title="Request Support for this Swap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Support</span>
+        </a>
         <button type="button" class="btn-deal-pill" id="btnOpenDealModal">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 16L3 12M3 12L7 8M3 12L17 12"/><path d="M17 8L21 12M21 12L17 16M21 12L7 12"/></svg>
           <span>View Deal</span>
@@ -984,6 +988,10 @@
       }
 
       currentSwapData = req;
+      const btnSupport = document.getElementById('btnChatSupport');
+      if (btnSupport && (req?.id || activeRequestId)) {
+        btnSupport.href = `support.html?swapId=${encodeURIComponent(req?.id || activeRequestId)}&topic=Swap%20Valuation%20%26%20Top-up%20Dispute`;
+      }
       renderSwapHeaderAndBanner(req);
       initRealtimeMessages();
     }
@@ -1097,30 +1105,44 @@
             }
           }
 
-          chatMessagesContainer.innerHTML = snapshot.docs.map(d => {
-            const m = d.data();
-            const isMe = m.senderUid === (auth.currentUser ? auth.currentUser.uid : currentUserId);
-            const timeStr = m.createdAt ? new Date(m.createdAt.seconds ? m.createdAt.seconds * 1000 : m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-            const senderLabel = isMe ? 'You' : escapeHtml(m.senderName || (m.senderRole === 'dealer' ? 'Partner Store' : 'Swapper'));
+          chatMessagesContainer.innerHTML = snapshot.docs
+            .filter(d => {
+              const m = d.data();
+              // Hide internal staff notes from public chat
+              if (m.isInternal === true || m.type === 'internal_note' || m.senderRole === 'internal_staff_note') {
+                return false;
+              }
+              return true;
+            })
+            .map(d => {
+              const m = d.data();
+              const isMe = m.senderUid === (auth.currentUser ? auth.currentUser.uid : currentUserId);
+              const isSupport = (m.senderRole === 'support' || m.senderRole === 'support_agent' || m.senderRole === 'admin');
+              const timeStr = m.createdAt ? new Date(m.createdAt.seconds ? m.createdAt.seconds * 1000 : m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+              let senderLabel = isMe ? 'You' : escapeHtml(m.senderName || (m.senderRole === 'dealer' ? 'Partner Store' : 'Swapper'));
+              if (isSupport) {
+                senderLabel = '🛡️ NaijaSwap Official Support';
+              }
 
-            const imageHtml = m.imageUrl ? `
-              <div class="chat-image-wrapper" data-img="${escapeHtml(m.imageUrl)}">
-                <img class="chat-image-preview" src="${escapeHtml(m.imageUrl)}" alt="Attached photo" loading="lazy">
-              </div>
-            ` : '';
-
-            const textHtml = m.text ? `<div>${escapeHtml(m.text)}</div>` : '';
-
-            return `
-              <div class="chat-bubble-row ${isMe ? 'me' : 'them'}">
-                <span class="chat-bubble-header">${senderLabel} • ${timeStr}</span>
-                <div class="chat-bubble">
-                  ${textHtml}
-                  ${imageHtml}
+              const imageHtml = m.imageUrl ? `
+                <div class="chat-image-wrapper" data-img="${escapeHtml(m.imageUrl)}">
+                  <img class="chat-image-preview" src="${escapeHtml(m.imageUrl)}" alt="Attached photo" loading="lazy">
                 </div>
-              </div>
-            `;
-          }).join('');
+              ` : '';
+
+              const textHtml = m.text ? `<div>${escapeHtml(m.text)}</div>` : '';
+              const supportBubbleStyle = isSupport ? 'style="border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08);"' : '';
+
+              return `
+                <div class="chat-bubble-row ${isMe ? 'me' : 'them'}">
+                  <span class="chat-bubble-header" style="${isSupport ? 'color: var(--emerald-400); font-weight: 700;' : ''}">${senderLabel} • ${timeStr}</span>
+                  <div class="chat-bubble" ${supportBubbleStyle}>
+                    ${textHtml}
+                    ${imageHtml}
+                  </div>
+                </div>
+              `;
+            }).join('');
 
           // Bind lightbox click to chat images
           chatMessagesContainer.querySelectorAll('.chat-image-wrapper').forEach(wrap => {

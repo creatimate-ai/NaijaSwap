@@ -13,3 +13,4 @@ node_modules/
 .env
 .env.local
 .env.*.local
+all_dealer_audit_logs.json

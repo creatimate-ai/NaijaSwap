@@ -923,7 +923,7 @@
     // Purge legacy mock activities if present
     try {
       const rawLogs = JSON.parse(localStorage.getItem('naijaswap_activity_log')) || [];
-      const cleanLogs = rawLogs.filter(l => l && !String(l.id || '').startsWith('act_10') && l.title !== 'Galaxy S24 Ultra Listed');
+      const cleanLogs = rawLogs.filter(l => l && !String(l.id || '').startsWith('act_10') && l.title !== 'Galaxy S24 Ultra Listed' && !String(l.id || '').includes('swap_inquiry') && !String(l.id || '').includes('inspection'));
       if (cleanLogs.length !== rawLogs.length) {
         localStorage.setItem('naijaswap_activity_log', JSON.stringify(cleanLogs));
       }
@@ -1403,9 +1403,20 @@
       document.addEventListener('click', () => storeDropdown.classList.remove('active'));
     }
 
-    function renderAll() {
+    async function renderAll() {
       updateStatsAndCounts();
       renderTimeline();
+
+      const targetId = currentStoreId || dealerAuthUser?.uid || localStorage.getItem('naijaswap_last_uid');
+      if (targetId) {
+        try {
+          await NaijaSwapData.getStoreActivityRemote(targetId);
+          updateStatsAndCounts();
+          renderTimeline();
+        } catch (e) {
+          console.warn('[NaijaSwap Activity] Remote sync note:', e);
+        }
+      }
     }
 
     // Initial render

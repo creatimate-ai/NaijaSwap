@@ -195,7 +195,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber-400)" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
             <span>Settlement & Payout Account</span>
           </div>
-          <span class="more-badge-pill badge-amber">Escrow Payout</span>
+          <span class="more-badge-pill badge-amber">Store Account</span>
         </div>
         <div class="account-details-list">
           <div class="account-detail-row">
@@ -626,6 +626,7 @@
       getUserRole
     } from './js/auth.js';
     import { sendPasswordResetBrevo } from './js/brevo-client.js';
+    import { NaijaSwapData } from './js/dashboard-data.js';
 
     import {
       getStoredProfile,
@@ -897,20 +898,29 @@
       const phone = user?.phoneNumber || (uid ? (localStorage.getItem('naijaswap_user_whatsapp_' + uid) || localStorage.getItem('naijaswap_phone_' + uid)) : '') || '';
       detailPhone.textContent = phone || 'Not linked';
 
-      // Current Trade-in Device from onboarding or profile
+      // Current Trade-in Device from registered inventory, onboarding or profile
+      const userDevices = (typeof NaijaSwapData !== 'undefined' && uid) ? NaijaSwapData.getUserDevices(uid) : [];
       const savedDeviceRaw = uid ? (localStorage.getItem('naijaswap_user_device_' + uid) || localStorage.getItem('naijaswap_user_device')) : null;
       let deviceText = 'None registered';
-      if (savedDeviceRaw) {
+
+      if (userDevices && userDevices.length > 0) {
+        const topDev = userDevices[0];
+        const val = topDev.estimatedValue || (NaijaSwapData ? NaijaSwapData.calculateTopUp(null, topDev).userTradeInCredit : 0);
+        const valStr = val ? ` (~₦${Number(val).toLocaleString()})` : '';
+        deviceText = `${topDev.brand || ''} ${topDev.model} (${topDev.storageCapacity || topDev.storage || '128GB'})${valStr}${userDevices.length > 1 ? ` (+${userDevices.length - 1} more listed)` : ''}`;
+      } else if (savedDeviceRaw) {
         try {
           const dev = JSON.parse(savedDeviceRaw);
           if (dev.model) {
-            const valStr = dev.estimatedValue ? ` (~₦${Number(dev.estimatedValue).toLocaleString()})` : '';
+            const val = dev.estimatedValue || (NaijaSwapData ? NaijaSwapData.calculateTopUp(null, dev).userTradeInCredit : 0);
+            const valStr = val ? ` (~₦${Number(val).toLocaleString()})` : '';
             deviceText = `${dev.brand || ''} ${dev.model} (${dev.storage || '128GB'})${valStr}`;
           }
         } catch (_) {}
       } else if (profile.currentDevice && profile.currentDevice.model) {
         const d = profile.currentDevice;
-        const valStr = d.estimatedValue ? ` (~₦${Number(d.estimatedValue).toLocaleString()})` : '';
+        const val = d.estimatedValue || (NaijaSwapData ? NaijaSwapData.calculateTopUp(null, d).userTradeInCredit : 0);
+        const valStr = val ? ` (~₦${Number(val).toLocaleString()})` : '';
         deviceText = `${d.brand || ''} ${d.model} (${d.storage || '128GB'})${valStr}`;
       }
       if (detailCurrentDevice) {

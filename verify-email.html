@@ -441,8 +441,10 @@
       resendBtn.disabled = true;
       try {
         const cachedRole = await determineUserRole(targetUid);
+        const emailPrefix = email.split('@')[0] || '';
+        const firstName = auth.currentUser?.displayName ? auth.currentUser.displayName.split(' ')[0] : (emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1));
         await dispatchVerificationEmail(auth.currentUser, {
-          firstName: '',
+          firstName,
           role: cachedRole
         });
         showAlert('✓ A fresh verification email and code have been sent to ' + email + '. Please check your inbox and spam folder.', true);

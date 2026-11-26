@@ -1,5 +1,5 @@
 /**
- * NaijaSwap - Paystack Payment & Escrow Configuration
+ * NaijaSwap - Paystack Dealer Subscription Billing Configuration
  * Test Mode Keys & Inline Checkout Helper
  */
 
@@ -9,9 +9,27 @@ export const PAYSTACK_CONFIG = {
 };
 
 /**
+ * Attempts to sync the public key from the backend environment
+ */
+async function syncPublicKeyFromBackend() {
+  try {
+    const res = await fetch('/api/config/paystack');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.publicKey) {
+        PAYSTACK_CONFIG.publicKey = data.publicKey;
+      }
+    }
+  } catch (_) {
+    // Silently fall back to default key
+  }
+}
+
+/**
  * Loads the Paystack Inline SDK script if it is not already loaded
  */
 export function loadPaystackInlineScript() {
+  syncPublicKeyFromBackend();
   return new Promise((resolve, reject) => {
     if (window.PaystackPop) {
       resolve(window.PaystackPop);

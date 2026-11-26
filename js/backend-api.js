@@ -23,9 +23,10 @@ export const API_BASE_URL = (() => {
   if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
     return '';
   }
-  return window.NAIJASWAP_API_URL || (window.location.hostname.endsWith('.web.app') || window.location.hostname.endsWith('.firebaseapp.com')
-    ? 'https://naijaswap.onrender.com'
-    : '');
+  // Returns Render URL only if explicitly overridden via window.NAIJASWAP_API_URL.
+  // Left empty by default so the app uses Firestore exclusively and avoids CORS
+  // errors from the sleeping Render free-tier instance.
+  return window.NAIJASWAP_API_URL || '';
 })();
 
 function requireUser() {
@@ -90,13 +91,14 @@ async function requireAdmin() {
 
 export async function createListingBackend(payload = {}) {
   const user = requireUser();
-  const brand = cleanString(payload.brand, 40);
+  const brand = cleanString(payload.brand, 60);
   const model = cleanString(payload.model, 100);
-  const marketValue = amountAsNumber(payload.marketValue);
-  if (!['Apple', 'Samsung'].includes(brand) || !model || marketValue <= 0) {
-    throw new Error('Enter a valid phone brand, model, and price.');
+  const rawVal = payload.marketValue !== undefined ? amountAsNumber(payload.marketValue) : (payload.price !== undefined ? amountAsNumber(payload.price) : 0);
+  const marketValue = Number.isFinite(rawVal) && rawVal >= 0 ? rawVal : 0;
+  if (!brand || !model) {
+    throw new Error('Enter a valid phone brand and model.');
   }
-  const mediaFiles = Array.isArray(payload.mediaFiles) ? payload.mediaFiles.slice(0, 5) : [];
+  const mediaFiles = Array.isArray(payload.mediaFiles) ? payload.mediaFiles.slice(0, 8) : [];
   if (mediaFiles.some(media => !media || typeof media.dataUrl !== 'string' || !media.dataUrl.startsWith('https://'))) {
     throw new Error('All listing photos and videos must finish uploading before publishing.');
   }
@@ -155,20 +157,89 @@ export async function createListingBackend(payload = {}) {
     storeName: cleanString(payload.storeName, 120),
     brand,
     model,
-    storage: cleanString(payload.storage, 30),
-    condition: cleanString(payload.condition, 60),
-    conditionGrade: cleanString(payload.conditionGrade, 60),
+    modelVariant: cleanString(payload.modelVariant, 50),
+    storage: cleanString(payload.storage || payload.storageCapacity, 30),
+    storageCapacity: cleanString(payload.storage || payload.storageCapacity, 30),
+    ram: cleanString(payload.ram, 30),
+    condition: cleanString(payload.condition || payload.conditionGrade, 60),
+    conditionGrade: cleanString(payload.conditionGrade || payload.condition, 60),
+    deviceStatus: cleanString(payload.deviceStatus, 60),
     color: cleanString(payload.color, 50),
-    battery: cleanString(payload.battery, 30),
+    battery: cleanString(payload.battery || (payload.batteryHealth ? `${payload.batteryHealth}% Battery` : ''), 40),
+    batteryHealth: Number.isFinite(Number(payload.batteryHealth)) ? Number(payload.batteryHealth) : null,
+    price: marketValue,
+    cashOutrightPrice: marketValue,
     marketValue,
-    quantityInStock: Math.max(0, Math.floor(Number(payload.quantityInStock) || 0)),
+    quantityInStock: Math.max(0, Math.floor(Number(payload.quantityInStock || payload.quantity) || 0)),
+    quantity: Math.max(0, Math.floor(Number(payload.quantityInStock || payload.quantity) || 0)),
     isSwapAllowed: payload.isSwapAllowed !== false,
+    minTradeInTier: cleanString(payload.minTradeInTier, 150),
     image: cleanString(payload.image, 2048),
+    heroImage: cleanString(payload.heroImage || payload.image, 2048),
+    photos: typeof payload.photos === 'object' && payload.photos !== null ? payload.photos : {},
     mediaFiles,
-    description: cleanString(payload.description, 2000),
+    allMedia: mediaFiles,
+    uploadedImage: cleanString(payload.uploadedImage || payload.image, 2048),
+    uploadedVideo: cleanString(payload.uploadedVideo, 2048),
+    description: cleanString(payload.description, 3000),
     location: cleanString(payload.location, 200),
     hubAddress: cleanString(payload.hubAddress, 240),
     whatsappNumber: cleanString(payload.whatsappNumber, 16),
+    // Technical verification & inspection details
+    screenType: cleanString(payload.screenType, 120),
+    screenStatus: cleanString(payload.screenStatus, 120),
+    screenOriginal: cleanString(payload.screenOriginal, 60),
+    screenReplaced: cleanString(payload.screenReplaced, 20),
+    screenReplacementDetails: cleanString(payload.screenReplacementDetails, 250),
+    screenTouch: cleanString(payload.screenTouch, 50),
+    displayCondition: cleanString(payload.displayCondition, 80),
+    trueToneStatus: cleanString(payload.trueToneStatus, 50),
+    screenDefects: cleanString(payload.screenDefects, 120),
+    batteryOriginal: cleanString(payload.batteryOriginal, 50),
+    batteryReplaced: cleanString(payload.batteryReplaced, 20),
+    batteryPerformance: cleanString(payload.batteryPerformance, 60),
+    batteryNotes: cleanString(payload.batteryNotes, 250),
+    biometrics: cleanString(payload.biometrics, 100),
+    faceIdStatus: cleanString(payload.faceIdStatus, 50),
+    touchIdStatus: cleanString(payload.touchIdStatus, 50),
+    fingerprintStatus: cleanString(payload.fingerprintStatus, 50),
+    securityNotes: cleanString(payload.securityNotes, 250),
+    testFrontCamera: cleanString(payload.testFrontCamera, 40),
+    testRearCamera: cleanString(payload.testRearCamera, 40),
+    testFlash: cleanString(payload.testFlash, 40),
+    testLoudspeaker: cleanString(payload.testLoudspeaker, 40),
+    testMicrophone: cleanString(payload.testMicrophone, 40),
+    testEarpiece: cleanString(payload.testEarpiece, 40),
+    testChargingPort: cleanString(payload.testChargingPort, 40),
+    testButtons: cleanString(payload.testButtons, 40),
+    testVibration: cleanString(payload.testVibration, 40),
+    testWifi: cleanString(payload.testWifi, 40),
+    testBluetooth: cleanString(payload.testBluetooth, 40),
+    testMobileNetwork: cleanString(payload.testMobileNetwork, 40),
+    camera: cleanString(payload.camera, 120),
+    hardwareSummary: cleanString(payload.hardwareSummary, 300),
+    carrierLock: cleanString(payload.carrierLock, 80),
+    carrierName: cleanString(payload.carrierName, 80),
+    simType: cleanString(payload.simType, 80),
+    physicalSimSupport: cleanString(payload.physicalSimSupport, 30),
+    esimSupport: cleanString(payload.esimSupport, 30),
+    dualSimSupport: cleanString(payload.dualSimSupport, 30),
+    chipset: cleanString(payload.chipset, 120),
+    specSource: cleanString(payload.specSource || 'dealer', 40),
+    repairHistory: cleanString(payload.repairHistory, 80),
+    partsReplaced: cleanString(payload.partsReplaced, 100),
+    partsAuthenticity: cleanString(payload.partsAuthenticity, 100),
+    repairNotes: cleanString(payload.repairNotes, 300),
+    inclusions: Array.isArray(payload.inclusions) ? payload.inclusions : [],
+    boxIncludes: cleanString(payload.boxIncludes || (Array.isArray(payload.inclusions) ? payload.inclusions.join(', ') : ''), 200),
+    accessoriesNotes: cleanString(payload.accessoriesNotes, 250),
+    hasWarranty: Boolean(payload.hasWarranty !== false),
+    warranty: cleanString(payload.warranty || payload.storeWarranty || '30 Days Full Hub Guarantee', 100),
+    storeWarranty: cleanString(payload.storeWarranty || payload.warranty || '30 Days Full Hub Guarantee', 100),
+    warrantyTerms: cleanString(payload.warrantyTerms, 500),
+    physicallyInspected: Boolean(payload.physicallyInspected),
+    inspectionNotes: cleanString(payload.inspectionNotes, 500),
+    verifiedStatus: 'dealer_reported',
     status: 'active',
     isPremiumDealer: isPremium,
     createdAt: serverTimestamp(),
@@ -176,6 +247,44 @@ export async function createListingBackend(payload = {}) {
   };
   const reference = await addDoc(collection(db, 'listings'), listing);
   return { ok: true, listingId: reference.id, status: listing.status };
+}
+
+export async function updateListingBackend(listingId, payload = {}) {
+  const user = requireUser();
+  const ref = doc(db, 'listings', cleanString(listingId, 128));
+  const listingSnap = await getDoc(ref);
+  if (!listingSnap.exists() || listingSnap.data().storeOwnerUid !== user.uid) {
+    throw new Error('This listing is not available in your inventory or you do not have permission to edit it.');
+  }
+
+  const updates = { updatedAt: serverTimestamp() };
+  const allowedFields = [
+    'brand', 'model', 'modelVariant', 'storage', 'storageCapacity', 'ram',
+    'condition', 'conditionGrade', 'deviceStatus', 'color', 'battery', 'batteryHealth',
+    'price', 'cashOutrightPrice', 'marketValue', 'quantityInStock', 'quantity', 'isSwapAllowed',
+    'minTradeInTier', 'image', 'heroImage', 'photos', 'mediaFiles', 'allMedia',
+    'uploadedImage', 'uploadedVideo', 'description', 'location', 'hubAddress', 'whatsappNumber',
+    'screenType', 'screenStatus', 'screenOriginal', 'screenReplaced', 'screenReplacementDetails',
+    'screenTouch', 'displayCondition', 'trueToneStatus', 'screenDefects',
+    'batteryOriginal', 'batteryReplaced', 'batteryPerformance', 'batteryNotes',
+    'biometrics', 'faceIdStatus', 'touchIdStatus', 'fingerprintStatus', 'securityNotes',
+    'testFrontCamera', 'testRearCamera', 'testFlash', 'testLoudspeaker', 'testMicrophone',
+    'testEarpiece', 'testChargingPort', 'testButtons', 'testVibration', 'testWifi',
+    'testBluetooth', 'testMobileNetwork', 'camera', 'hardwareSummary',
+    'carrierLock', 'carrierName', 'simType', 'physicalSimSupport', 'esimSupport', 'dualSimSupport',
+    'chipset', 'specSource', 'repairHistory', 'partsReplaced', 'partsAuthenticity', 'repairNotes',
+    'inclusions', 'boxIncludes', 'accessoriesNotes', 'hasWarranty', 'warranty', 'storeWarranty',
+    'warrantyTerms', 'physicallyInspected', 'inspectionNotes', 'status'
+  ];
+
+  allowedFields.forEach(field => {
+    if (payload[field] !== undefined) {
+      updates[field] = payload[field];
+    }
+  });
+
+  await updateDoc(ref, updates);
+  return { ok: true, listingId, message: 'Listing updated successfully.' };
 }
 
 export async function deleteListingBackend(listingId) {
@@ -960,26 +1069,52 @@ function updateLocalSubscriptionCache(uid, plan, billingCycle, paymentReference)
  * --- DEALER SUBSCRIPTION API INTEGRATION ---
  */
 
+// Backend health cache — avoids CORS spam when Render is sleeping
+let _backendAlive = null;
+let _backendLastCheck = 0;
+async function isBackendAlive() {
+  const now = Date.now();
+  if (now - _backendLastCheck < 60000) return _backendAlive; // cache 60s
+  _backendLastCheck = now;
+  try {
+    const r = await fetch(`${API_BASE_URL}/health`, {
+      method: 'GET',
+      signal: AbortSignal.timeout(2500)
+    });
+    _backendAlive = r.ok;
+  } catch {
+    _backendAlive = false;
+  }
+  return _backendAlive;
+}
+
 export async function getDealerSubscriptionStatusBackend(dealerUid = null) {
   const user = requireUser();
   const uid = dealerUid || user.uid;
-  try {
-    const token = await user.getIdToken();
-    const res = await fetch(`${API_BASE_URL}/api/subscription/status`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({})
-    });
-    const contentType = res.headers.get('content-type') || '';
-    if (res.ok && contentType.includes('application/json')) {
-      const data = await res.json();
-      if (data && data.ok) return data;
+  if (API_BASE_URL && await isBackendAlive()) {
+    const controller = new AbortController();
+    const timeoutTimer = setTimeout(() => controller.abort(), 3500);
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch(`${API_BASE_URL}/api/subscription/status`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({}),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutTimer);
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const data = await res.json();
+        if (data && data.ok) return data;
+      }
+    } catch (e) {
+      clearTimeout(timeoutTimer);
+      console.log('[BackendAPI] Checking Firestore subscription directly:', e.message);
     }
-  } catch (e) {
-    console.warn('[BackendAPI] API /api/subscription/status error, checking Firestore directly:', e.message);
   }
 
   // Direct Firestore lookup

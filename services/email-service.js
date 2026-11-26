@@ -38,7 +38,7 @@ try {
 } catch (_) {}
 
 // Configuration
-const DEFAULT_FROM = process.env.EMAIL_FROM || 'NaijaSwap <noreply@naijaswap.ng>';
+const DEFAULT_FROM = process.env.EMAIL_FROM || (process.env.BREVO_SENDER_EMAIL ? `${process.env.BREVO_SENDER_NAME || 'NigerSwap'} <${process.env.BREVO_SENDER_EMAIL}>` : 'NigerSwap <naijaswap.app@gmail.com>');
 const MAX_RETRIES = 3;
 const INITIAL_RETRY_DELAY_MS = 2000;
 
@@ -76,13 +76,26 @@ class EmailService {
       this.transporter = {
         sendMail: async (mailOptions) => {
           let sender = undefined;
+          const defaultSenderEmail = process.env.BREVO_SENDER_EMAIL || 'naijaswap.app@gmail.com';
+          const defaultSenderName = process.env.BREVO_SENDER_NAME || 'NigerSwap';
           if (mailOptions.from) {
             const match = mailOptions.from.match(/(.*)<([^>]+)>/);
             if (match) {
-              sender = { name: match[1].trim(), email: match[2].trim() };
+              const parsedEmail = match[2].trim();
+              sender = {
+                name: match[1].trim() || defaultSenderName,
+                email: (parsedEmail.endsWith('@naijaswap.ng') || parsedEmail.endsWith('@example.com')) ? defaultSenderEmail : parsedEmail
+              };
             } else if (mailOptions.from.includes('@')) {
-              sender = { name: 'NigerSwap', email: mailOptions.from.trim() };
+              const raw = mailOptions.from.trim();
+              sender = {
+                name: defaultSenderName,
+                email: (raw.endsWith('@naijaswap.ng') || raw.endsWith('@example.com')) ? defaultSenderEmail : raw
+              };
             }
+          }
+          if (!sender || !sender.email || sender.email.endsWith('@naijaswap.ng')) {
+            sender = { name: defaultSenderName, email: defaultSenderEmail };
           }
           const res = await brevoService.sendEmail({
             to: mailOptions.to,
@@ -94,7 +107,7 @@ class EmailService {
           return {
             messageId: res.messageId,
             response: '250 OK: Sent via Brevo REST API v3',
-            envelope: { from: mailOptions.from, to: mailOptions.to }
+            envelope: { from: `${sender.name} <${sender.email}>`, to: mailOptions.to }
           };
         }
       };

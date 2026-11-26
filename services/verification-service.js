@@ -283,7 +283,7 @@ class VerificationService {
 
     // Sync verified user to Brevo Marketing Audience (if Brevo is configured)
     if (brevoService.isConfigured()) {
-      const targetListIds = userRole === 'dealer' ? [4] : [3, 5];
+      const targetListIds = userRole === 'dealer' ? [3, 4, 5] : [3, 5];
       brevoService.syncContact({
         email: normalizedEmail,
         firstName,
