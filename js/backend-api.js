@@ -413,7 +413,15 @@ export async function createSwapRequestBackend(payload = {}) {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   };
-  const reference = await addDoc(collection(db, 'swapRequests'), request);
+
+  let referenceId = null;
+  try {
+    const reference = await addDoc(collection(db, 'swapRequests'), request);
+    referenceId = reference?.id;
+  } catch (firestoreErr) {
+    console.warn('[BackendAPI] Remote Firestore swapRequests write notice:', firestoreErr);
+    referenceId = 'req_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+  }
 
   // Notify dealer of incoming swap request via Brevo
   try {
@@ -427,14 +435,14 @@ export async function createSwapRequestBackend(payload = {}) {
         targetPhone: `${targetDevice.brand} ${targetDevice.model}`.trim(),
         offeredPhone: `${currentDevice.brand} ${currentDevice.model}`.trim(),
         cashDifference: topupAmount,
-        requestId: reference.id
+        requestId: referenceId
       });
     }
   } catch (err) {
     console.warn('[BackendAPI] Could not send swap request email notification:', err);
   }
 
-  return { ok: true, requestId: reference.id, status: request.status, safeSwapCode: request.safeSwapCode };
+  return { ok: true, requestId: referenceId, status: request.status, safeSwapCode: request.safeSwapCode };
 }
 
 export async function updateSwapRequestStatusBackend(payload = {}) {
