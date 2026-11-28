@@ -6,6 +6,7 @@ const mockFirestore = {
   collection: jest.fn().mockReturnThis(),
   doc: jest.fn().mockReturnThis(),
   where: jest.fn().mockReturnThis(),
+  orderBy: jest.fn().mockReturnThis(),
   limit: jest.fn().mockReturnThis(),
   get: jest.fn().mockResolvedValue({
     empty: true,
@@ -13,6 +14,7 @@ const mockFirestore = {
     docs: []
   }),
   set: jest.fn().mockResolvedValue(true),
+  delete: jest.fn().mockResolvedValue(true),
   add: jest.fn().mockResolvedValue({ id: 'test-doc-id' })
 };
 
@@ -326,6 +328,56 @@ describe('NaijaSwap API Server Test Suite', () => {
       const res = await request(app).get('/api/certificate');
       expect(res.statusCode).toBe(400);
       expect(res.body.error).toMatch(/ID is required/i);
+    });
+  });
+
+  describe('Swapper Devices Endpoints', () => {
+    it('POST /api/swapper/device should save swapper trade-in device', async () => {
+      const res = await request(app)
+        .post('/api/swapper/device')
+        .send({
+          userId: 'swapper_test_uid',
+          brand: 'Apple',
+          model: 'iPhone 12 Pro',
+          storageCapacity: '128GB',
+          condition: 'Excellent',
+          contactPhone: '08012345678'
+        });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.ok).toBe(true);
+      expect(res.body.device.brand).toBe('Apple');
+      expect(res.body.device.model).toBe('iPhone 12 Pro');
+      expect(res.body.device.status).toBe('available_for_swap');
+    });
+
+    it('POST /api/swapper/device should reject request if brand or model is missing', async () => {
+      const res = await request(app)
+        .post('/api/swapper/device')
+        .send({
+          brand: '',
+          model: ''
+        });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body.error).toMatch(/Brand and Model are required/i);
+    });
+
+    it('GET /api/swapper/devices should return swapper devices list', async () => {
+      const res = await request(app)
+        .get('/api/swapper/devices?userId=swapper_test_uid');
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.ok).toBe(true);
+      expect(Array.isArray(res.body.devices)).toBe(true);
+    });
+
+    it('DELETE /api/swapper/device/:id should delete device successfully', async () => {
+      const res = await request(app)
+        .delete('/api/swapper/device/dev_12345?userId=swapper_test_uid');
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.ok).toBe(true);
     });
   });
 });

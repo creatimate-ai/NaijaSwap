@@ -2102,7 +2102,7 @@
     }
 
     // Hook from auth.js when Firebase user is ready
-    window.onNaijaSwapUserReady = (user, role) => {
+    window.onNaijaSwapUserReady = async (user, role) => {
       if (user) {
         currentUserId = user.uid;
         currentUserName = user.displayName || (user.email ? user.email.split('@')[0] : 'Swapper');
@@ -2123,10 +2123,18 @@
             const pendingDev = JSON.parse(pendingDevRaw);
             sessionStorage.removeItem('pending_swap_device');
             if (pendingDev && typeof pendingDev === 'object') {
-              NaijaSwapData.addUserDevice(currentUserId, pendingDev);
+              await NaijaSwapData.addUserDevice(currentUserId, pendingDev);
               selectedDeviceIndex = 0;
             }
           }
+        } catch (_) {}
+
+        // Migrate and back up any locally stored devices to Cloud Firestore
+        try {
+          if (NaijaSwapData.syncLocalDevicesToCloud) {
+            await NaijaSwapData.syncLocalDevicesToCloud(user.uid);
+          }
+          await NaijaSwapData.getUserDevicesRemote(user.uid);
         } catch (_) {}
 
         updateMySwapsBadge();
@@ -3008,10 +3016,32 @@
               : 'Excellent';
 
           const submitBtn = document.getElementById('submitConsumerSwapBtn');
-          setButtonLoading(submitBtn, true, 'Listing Phone...');
+          setButtonLoading(submitBtn, true, 'Listing Phone to Cloud Database...');
           try {
-            // Save device to user's private trade-in devices inventory
-            NaijaSwapData.addUserDevice(currentUserId, {
+            // Upload any local base64 images to Cloudinary so permanent HTTPS URLs persist in Firestore
+            let uploadedMedia = [];
+            if (consumerUploadedFiles && consumerUploadedFiles.length > 0) {
+              for (const f of consumerUploadedFiles) {
+                if (f.dataUrl && (f.dataUrl.startsWith('https://') || f.dataUrl.startsWith('http://'))) {
+                  uploadedMedia.push(f);
+                } else if (f.dataUrl && f.dataUrl.startsWith('data:')) {
+                  try {
+                    const cloudUrl = await uploadToCloudinary(f.dataUrl, `naijaswap/${currentUserId || 'swapper'}/devices`);
+                    uploadedMedia.push({ ...f, dataUrl: cloudUrl || f.dataUrl });
+                  } catch (upErr) {
+                    console.warn('[PhoneDetails] Cloudinary upload notice:', upErr);
+                    uploadedMedia.push(f);
+                  }
+                } else {
+                  uploadedMedia.push(f);
+                }
+              }
+            }
+
+            const activeUid = (typeof auth !== 'undefined' && auth.currentUser ? auth.currentUser.uid : null) || currentUserId;
+
+            // Save device to user's private trade-in devices inventory and Cloud Firestore
+            await NaijaSwapData.addUserDevice(activeUid, {
               brand,
               model,
               storageCapacity,
@@ -3025,7 +3055,7 @@
               accountCleanCheck,
               imeiNumber,
               conditionTriage: triagePayload,
-              deviceMedia: consumerUploadedFiles,
+              deviceMedia: uploadedMedia,
               contactPhone
             });
 
@@ -3038,8 +3068,8 @@
             updateConsumerMediaCounter();
             consumerSwapModal.classList.remove('active');
 
-            // Select this newly added device
-            const allDevs = NaijaSwapData.getUserDevices(currentUserId);
+            // Fetch latest devices including Cloud Firestore
+            await NaijaSwapData.getUserDevicesRemote(activeUid);
             selectedDeviceIndex = 0;
             renderSwapSelection();
           } catch (error) {

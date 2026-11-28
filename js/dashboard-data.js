@@ -2,8 +2,9 @@
  * NaijaSwap - Centralized Data & Marketplace Controller
  * Handles persistent state for Swapper browsing and Store/Dealer inventory management.
  */
-import { db, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit } from './firebase-config.js';
-import { createReviewBackend } from './backend-api.js';
+import { auth, db, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit } from './firebase-config.js';
+import { createReviewBackend, saveSwapperDeviceBackend } from './backend-api.js';
+import { uploadToCloudinary } from './cloudinary-config.js';
 import { BRANDS_AND_MODELS as IMPORTED_BRANDS_AND_MODELS, lookupDeviceSpecs } from './device-specs.js';
 
 const STORAGE_KEYS = {
@@ -2059,7 +2060,60 @@ export const NaijaSwapData = {
     return userDevs;
   },
 
-  addUserDevice(userId = 'user_guest', deviceData = {}) {
+  async _saveDeviceToFirestore(device, uid = null) {
+    const activeUid = (uid && uid !== 'user_guest') ? uid : (device.userId && device.userId !== 'user_guest' ? device.userId : 'user_guest');
+    const now = new Date().toISOString();
+    const firestoreDevice = {
+      ...device,
+      userId: activeUid,
+      status: device.status || 'available_for_swap',
+      updatedAt: now,
+      createdAt: device.createdAt || now
+    };
+
+    // Clean device media so no base64 string blows up Firestore document limits
+    if (Array.isArray(firestoreDevice.deviceMedia)) {
+      firestoreDevice.deviceMedia = firestoreDevice.deviceMedia.map(m => ({
+        name: m.name || '',
+        size: m.size || '',
+        type: m.type || '',
+        dataUrl: (typeof m.dataUrl === 'string' && (m.dataUrl.startsWith('https://') || m.dataUrl.startsWith('http://'))) ? m.dataUrl : ''
+      }));
+    }
+
+    // 1. Direct Firestore write to swapperDevices (for dealer marketplace trade-in demand)
+    try {
+      await setDoc(doc(db, 'swapperDevices', device.id), firestoreDevice, { merge: true });
+    } catch (fsErr) {
+      console.warn('[NaijaSwapData] swapperDevices Firestore write note:', fsErr);
+    }
+
+    // 2. Direct Firestore write to users/{uid}/devices if authenticated
+    if (activeUid && activeUid !== 'user_guest') {
+      try {
+        await setDoc(doc(db, 'users', activeUid, 'devices', device.id), firestoreDevice, { merge: true });
+      } catch (userErr) {
+        console.warn('[NaijaSwapData] users/{uid}/devices Firestore write note:', userErr);
+      }
+    }
+
+    // 3. Fallback via backend endpoint (Firebase Admin SDK)
+    try {
+      if (typeof saveSwapperDeviceBackend === 'function') {
+        saveSwapperDeviceBackend(firestoreDevice).catch(() => {});
+      } else {
+        fetch('/api/swapper/device', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(firestoreDevice)
+        }).catch(() => {});
+      }
+    } catch (_) {}
+
+    return firestoreDevice;
+  },
+
+  async addUserDevice(userId = 'user_guest', deviceData = {}) {
     let devices = [];
     try {
       devices = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_DEVICES)) || [];
@@ -2067,10 +2121,29 @@ export const NaijaSwapData = {
       devices = [];
     }
 
+    // Resolve true authenticated UID across sessions
+    let activeUid = (userId && userId !== 'user_guest') ? userId : null;
+    if (!activeUid) {
+      try {
+        if (typeof auth !== 'undefined' && auth.currentUser?.uid) {
+          activeUid = auth.currentUser.uid;
+        } else {
+          const stored = localStorage.getItem('naijaswap_user');
+          if (stored) {
+            const u = JSON.parse(stored);
+            if (u && u.uid) activeUid = u.uid;
+          }
+        }
+      } catch (_) {}
+    }
+    if (!activeUid) {
+      activeUid = localStorage.getItem('naijaswap_last_uid') || 'user_guest';
+    }
+
     const model = deviceData.model || 'Smartphone';
     const storageCapacity = deviceData.storageCapacity || deviceData.storage || '128GB';
     const imei = deviceData.imeiNumber || '';
-    const devId = 'dev_' + Date.now();
+    const devId = deviceData.id || ('dev_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6));
 
     // Calculate intelligent trade-in value for this newly added/updated device
     let estTradeInValue = 0;
@@ -2089,27 +2162,34 @@ export const NaijaSwapData = {
       estTradeInValue = calcRes?.userTradeInCredit || 0;
     } catch (_) {}
 
-    // Sanitize media to prevent localStorage QuotaExceededError
-    let cleanMedia = (Array.isArray(deviceData.deviceMedia) ? deviceData.deviceMedia : []).slice(0, 5).map((m, idx) => {
-      if (m?.dataUrl && m.dataUrl.startsWith('data:')) {
-        const idbKey = `dev_${devId}_m_${idx}`;
-        if (typeof window !== 'undefined' && window.indexedDB) {
-          try {
-            const req = indexedDB.open('naijaswap_media_db', 1);
-            req.onsuccess = (e) => {
-              const tx = e.target.result.transaction('media_store', 'readwrite');
-              tx.objectStore('media_store').put(m.dataUrl, idbKey);
-            };
-          } catch (_) {}
+    // Process media: upload base64 images to Cloudinary if needed, and store secure URLs
+    let cleanMedia = [];
+    const rawMedia = Array.isArray(deviceData.deviceMedia) ? deviceData.deviceMedia.slice(0, 5) : [];
+    for (let idx = 0; idx < rawMedia.length; idx++) {
+      const m = rawMedia[idx];
+      if (!m) continue;
+      let url = m.dataUrl || m.url || '';
+      if (typeof url === 'string' && url.startsWith('data:')) {
+        try {
+          if (typeof uploadToCloudinary === 'function') {
+            const uploadedUrl = await uploadToCloudinary(url, `naijaswap/${activeUid || 'swappers'}/devices`);
+            if (uploadedUrl) url = uploadedUrl;
+          }
+        } catch (cErr) {
+          console.warn('[NaijaSwapData] Cloudinary media upload note:', cErr);
         }
-        return { ...m, dataUrl: `idb:${idbKey}` };
       }
-      return m;
-    });
+      cleanMedia.push({
+        name: m.name || `Photo ${idx + 1}`,
+        size: m.size || '',
+        type: m.type || 'image/jpeg',
+        dataUrl: url
+      });
+    }
 
     // Check if duplicate already exists for this user
     const existing = devices.find(d => 
-      (d.userId === userId || !d.userId) && 
+      (d.userId === activeUid || d.userId === userId || !d.userId) && 
       d.model.toLowerCase() === model.toLowerCase() && 
       d.storageCapacity.toLowerCase() === storageCapacity.toLowerCase() &&
       (!imei || !d.imeiNumber || d.imeiNumber === imei)
@@ -2117,6 +2197,7 @@ export const NaijaSwapData = {
 
     if (existing) {
       // Update existing device
+      existing.userId = activeUid;
       existing.condition = deviceData.condition || existing.condition;
       existing.color = deviceData.color || existing.color;
       existing.batteryHealth = deviceData.batteryHealth || existing.batteryHealth;
@@ -2128,13 +2209,17 @@ export const NaijaSwapData = {
       if (cleanMedia && cleanMedia.length > 0) {
         existing.deviceMedia = cleanMedia;
       }
+      existing.updatedAt = new Date().toISOString();
       safeSetItem(STORAGE_KEYS.USER_DEVICES, devices);
+
+      // Save to Cloud Firestore
+      await this._saveDeviceToFirestore(existing, activeUid);
       return existing;
     }
 
     const newDevice = {
       id: devId,
-      userId: userId || 'user_guest',
+      userId: activeUid,
       brand: deviceData.brand || 'Apple',
       model,
       storageCapacity,
@@ -2151,60 +2236,106 @@ export const NaijaSwapData = {
       conditionTriage: deviceData.conditionTriage || null,
       deviceMedia: cleanMedia,
       contactPhone: deviceData.contactPhone || '',
-      createdAt: new Date().toISOString()
+      status: 'available_for_swap',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
 
     devices.unshift(newDevice);
     safeSetItem(STORAGE_KEYS.USER_DEVICES, devices);
 
-    // Asynchronously back up to Firestore so device persists across sessions and browsers
-    if (userId && userId !== 'user_guest') {
-      try {
-        const firestoreDevice = {
-          ...newDevice,
-          userId,
-          status: 'available_for_swap',
-          updatedAt: new Date().toISOString()
-        };
-        if (Array.isArray(firestoreDevice.deviceMedia)) {
-          firestoreDevice.deviceMedia = firestoreDevice.deviceMedia.map(m => ({
-            name: m.name || '',
-            size: m.size || '',
-            type: m.type || '',
-            dataUrl: (typeof m.dataUrl === 'string' && m.dataUrl.startsWith('https://')) ? m.dataUrl : ''
-          }));
-        }
-        setDoc(doc(db, 'users', userId, 'devices', newDevice.id), firestoreDevice, { merge: true }).catch(() => {});
-        setDoc(doc(db, 'swapperDevices', newDevice.id), firestoreDevice, { merge: true }).catch(() => {});
-      } catch (syncErr) {
-        console.warn('[NaijaSwapData] Cloud device sync note:', syncErr);
-      }
-    }
+    // Primary cloud persistence to Firestore
+    await this._saveDeviceToFirestore(newDevice, activeUid);
 
     return newDevice;
   },
 
-  async getUserDevicesRemote(userId = 'user_guest') {
-    if (!userId || userId === 'user_guest') return this.getUserDevices(userId);
+  async syncLocalDevicesToCloud(userId) {
+    if (!userId || userId === 'user_guest') return;
     try {
-      const snap = await getDocs(collection(db, 'users', userId, 'devices'));
-      if (!snap.empty) {
-        const remoteDevs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const localDevs = this.getUserDevices(userId);
-        const map = new Map();
-        localDevs.forEach(d => map.set(d.id, d));
-        remoteDevs.forEach(d => map.set(d.id, { ...(map.get(d.id) || {}), ...d }));
-        const combined = Array.from(map.values());
-        safeSetItem(STORAGE_KEYS.USER_DEVICES, combined);
-        return combined;
+      let devices = [];
+      try {
+        devices = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_DEVICES)) || [];
+      } catch {
+        devices = [];
       }
+      if (devices.length === 0) return;
+
+      for (const dev of devices) {
+        if (!dev.userId || dev.userId === 'user_guest') {
+          dev.userId = userId;
+        }
+        await this._saveDeviceToFirestore(dev, userId);
+      }
+      safeSetItem(STORAGE_KEYS.USER_DEVICES, devices);
+      console.log(`[NaijaSwapData] Synced ${devices.length} local devices to Firestore for user ${userId}`);
     } catch (e) {
-      console.warn('[NaijaSwapData] getUserDevicesRemote error:', e);
+      console.warn('[NaijaSwapData] syncLocalDevicesToCloud note:', e);
     }
-    return this.getUserDevices(userId);
   },
 
-  deleteUserDevice(deviceId, userId = null) {
+  async getUserDevicesRemote(userId = 'user_guest') {
+    let effectiveUid = (userId && userId !== 'user_guest') ? userId : null;
+    if (!effectiveUid) {
+      try {
+        if (typeof auth !== 'undefined' && auth.currentUser?.uid) {
+          effectiveUid = auth.currentUser.uid;
+        } else {
+          const stored = localStorage.getItem('naijaswap_user');
+          if (stored) {
+            const u = JSON.parse(stored);
+            if (u && u.uid) effectiveUid = u.uid;
+          }
+        }
+      } catch (_) {}
+    }
+
+    const localDevs = this.getUserDevices(effectiveUid || userId);
+    const map = new Map();
+    localDevs.forEach(d => map.set(d.id, d));
+
+    if (effectiveUid && effectiveUid !== 'user_guest') {
+      try {
+        // Query users/{effectiveUid}/devices
+        const snap = await getDocs(collection(db, 'users', effectiveUid, 'devices'));
+        if (!snap.empty) {
+          snap.docs.forEach(d => {
+            const data = { id: d.id, ...d.data() };
+            map.set(d.id, { ...(map.get(d.id) || {}), ...data });
+          });
+        }
+        // Also query swapperDevices for this user
+        try {
+          const q = query(collection(db, 'swapperDevices'), where('userId', '==', effectiveUid));
+          const swapperSnap = await getDocs(q);
+          if (!swapperSnap.empty) {
+            swapperSnap.docs.forEach(d => {
+              const data = { id: d.id, ...d.data() };
+              map.set(d.id, { ...(map.get(d.id) || {}), ...data });
+            });
+          }
+        } catch (_) {}
+      } catch (e) {
+        console.warn('[NaijaSwapData] getUserDevicesRemote Firestore error:', e);
+        // Try backend API fallback
+        try {
+          const res = await fetch(`/api/swapper/devices?userId=${encodeURIComponent(effectiveUid)}`);
+          if (res.ok) {
+            const json = await res.json();
+            if (Array.isArray(json.devices)) {
+              json.devices.forEach(d => map.set(d.id, { ...(map.get(d.id) || {}), ...d }));
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    const combined = Array.from(map.values());
+    safeSetItem(STORAGE_KEYS.USER_DEVICES, combined);
+    return combined;
+  },
+
+  async deleteUserDevice(deviceId, userId = null) {
     let devices = [];
     try {
       devices = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_DEVICES)) || [];
@@ -2212,29 +2343,54 @@ export const NaijaSwapData = {
       devices = [];
     }
     devices = devices.filter(d => d.id !== deviceId);
-    localStorage.setItem(STORAGE_KEYS.USER_DEVICES, JSON.stringify(devices));
-    if (userId && userId !== 'user_guest') {
-      try {
-        deleteDoc(doc(db, 'users', userId, 'devices', deviceId)).catch(() => {});
-        deleteDoc(doc(db, 'swapperDevices', deviceId)).catch(() => {});
-      } catch (_) {}
+    safeSetItem(STORAGE_KEYS.USER_DEVICES, devices);
+
+    let effectiveUid = (userId && userId !== 'user_guest') ? userId : null;
+    if (!effectiveUid && typeof auth !== 'undefined' && auth.currentUser?.uid) {
+      effectiveUid = auth.currentUser.uid;
     }
+
+    try {
+      await deleteDoc(doc(db, 'swapperDevices', deviceId)).catch(() => {});
+      if (effectiveUid && effectiveUid !== 'user_guest') {
+        await deleteDoc(doc(db, 'users', effectiveUid, 'devices', deviceId)).catch(() => {});
+      }
+      fetch(`/api/swapper/device/${encodeURIComponent(deviceId)}?userId=${encodeURIComponent(effectiveUid || '')}`, {
+        method: 'DELETE'
+      }).catch(() => {});
+    } catch (_) {}
     return true;
   },
 
   async getLiveSwapperLeads(limitCount = 6) {
     try {
-      const q = query(
-        collection(db, 'swapperDevices'),
-        orderBy('createdAt', 'desc'),
-        limit(limitCount)
-      );
-      const snap = await getDocs(q);
+      let snap;
+      try {
+        const q = query(
+          collection(db, 'swapperDevices'),
+          orderBy('createdAt', 'desc'),
+          limit(limitCount)
+        );
+        snap = await getDocs(q);
+      } catch (_) {
+        snap = await getDocs(query(collection(db, 'swapperDevices'), limit(limitCount)));
+      }
       const list = [];
       snap.forEach(d => {
         list.push({ id: d.id, ...d.data() });
       });
       if (list.length > 0) return list;
+    } catch (_) {}
+
+    // Fallback to backend API endpoint
+    try {
+      const res = await fetch(`/api/swapper/devices?limit=${limitCount}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.devices) && json.devices.length > 0) {
+          return json.devices;
+        }
+      }
     } catch (_) {}
 
     // Fallback to locally stored swapper devices

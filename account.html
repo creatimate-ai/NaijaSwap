@@ -927,6 +927,18 @@
         detailCurrentDevice.textContent = deviceText;
       }
 
+      // Asynchronously fetch latest devices from Cloud Firestore so cross-browser sync displays
+      if (typeof NaijaSwapData !== 'undefined' && uid && NaijaSwapData.getUserDevicesRemote) {
+        NaijaSwapData.getUserDevicesRemote(uid).then(devs => {
+          if (devs && devs.length > 0 && detailCurrentDevice) {
+            const topDev = devs[0];
+            const val = topDev.estimatedValue || (NaijaSwapData ? NaijaSwapData.calculateTopUp(null, topDev).userTradeInCredit : 0);
+            const valStr = val ? ` (~₦${Number(val).toLocaleString()})` : '';
+            detailCurrentDevice.textContent = `${topDev.brand || ''} ${topDev.model} (${topDev.storageCapacity || topDev.storage || '128GB'})${valStr}${devs.length > 1 ? ` (+${devs.length - 1} more listed)` : ''}`;
+          }
+        }).catch(() => {});
+      }
+
       const hub = (uid ? localStorage.getItem('naijaswap_default_location') : '') || profile.preferredHub || 'Computer Village, Ikeja, Lagos';
       if (detailPreferredHub) detailPreferredHub.textContent = hub;
 

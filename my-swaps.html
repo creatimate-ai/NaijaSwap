@@ -1275,6 +1275,7 @@
     } from './js/backend-api.js';
     import { payWithPaystack } from './js/paystack-config.js';
     import { setButtonLoading } from './js/auth.js';
+    import { uploadToCloudinary } from './js/cloudinary-config.js';
     import { getUserPhone, getUserLocation, autofillField } from './js/user-autofill.js';
     import { renderAvatarElement } from './js/profile.js';
 
@@ -1324,7 +1325,7 @@
     } catch (e) {}
 
     // Hook from auth.js when Firebase user is confirmed/ready
-    window.onNaijaSwapUserReady = (user, role) => {
+    window.onNaijaSwapUserReady = async (user, role) => {
       if (user) {
         userReady = true;
         currentUserId = user.uid;
@@ -1333,8 +1334,18 @@
 
         updateHeaderUserUI(currentUserName, user.uid, user);
 
-        // Re-render user swap requests with the authenticated user ID
+        // Migrate and back up any locally listed devices to Cloud Firestore under user's account
+        try {
+          if (NaijaSwapData.syncLocalDevicesToCloud) {
+            NaijaSwapData.syncLocalDevicesToCloud(user.uid).then(() => {
+              renderMyDevices();
+            }).catch(() => {});
+          }
+        } catch (_) {}
+
+        // Re-render user swap requests and devices with the authenticated user ID
         renderSwaps();
+        renderMyDevices();
         
         const params = new URLSearchParams(window.location.search);
         if (params.has('reference')) {
@@ -2794,88 +2805,121 @@
 
       // Add Device Form Submit
       if (addDeviceForm) {
-        addDeviceForm.addEventListener('submit', (e) => {
+        addDeviceForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const brand = (deviceBrand.value === 'Other' && deviceCustomBrand?.value.trim()) 
-            ? deviceCustomBrand.value.trim() 
-            : deviceBrand.value;
-          const isCustomModel = deviceModel.value === 'Other Model' || deviceModel.value === 'Other Smartphone';
-          const model = (isCustomModel && deviceCustomModel?.value.trim()) 
-            ? deviceCustomModel.value.trim() 
-            : deviceModel.value;
+          const submitBtn = document.getElementById('btnSubmitAddDevice');
+          if (submitBtn) setButtonLoading(submitBtn, true, 'Saving Phone to Cloud Database...');
 
-          if (!brand || !model || model.includes('--')) {
-            alert('Please select or specify your phone Brand and Model.');
-            return;
+          try {
+            const brand = (deviceBrand.value === 'Other' && deviceCustomBrand?.value.trim()) 
+              ? deviceCustomBrand.value.trim() 
+              : deviceBrand.value;
+            const isCustomModel = deviceModel.value === 'Other Model' || deviceModel.value === 'Other Smartphone';
+            const model = (isCustomModel && deviceCustomModel?.value.trim()) 
+              ? deviceCustomModel.value.trim() 
+              : deviceModel.value;
+
+            if (!brand || !model || model.includes('--')) {
+              alert('Please select or specify your phone Brand and Model.');
+              if (submitBtn) setButtonLoading(submitBtn, false);
+              return;
+            }
+
+            const storageCapacity = (deviceStorage.value === 'Other' && deviceCustomStorage?.value.trim())
+              ? deviceCustomStorage.value.trim()
+              : deviceStorage.value;
+            const color = document.getElementById('deviceColor')?.value.trim() || 'Standard';
+            const ram = (NaijaSwapData.isAndroid(brand) && document.getElementById('deviceRam')) 
+              ? document.getElementById('deviceRam').value 
+              : '';
+            const imeiNumber = document.getElementById('deviceImei')?.value.trim() || '';
+            const contactPhone = document.getElementById('deviceContactPhone')?.value.trim() || '';
+            if (contactPhone && currentUserId && currentUserId !== 'user_guest') {
+              try {
+                localStorage.setItem('naijaswap_user_whatsapp_' + currentUserId, contactPhone);
+                localStorage.setItem('naijaswap_phone_' + currentUserId, contactPhone);
+              } catch (_) {}
+            }
+            const batteryHealth = parseInt(document.getElementById('deviceBatteryHealth')?.value) || 90;
+            const carrierLock = document.getElementById('deviceCarrierLock')?.value || 'Factory Unlocked';
+            const repairHistory = document.getElementById('deviceRepairHistory')?.value || 'All Original (Never Repaired)';
+            const inclusions = document.getElementById('deviceInclusions')?.value || 'Device Only';
+            const accountCleanCheck = document.getElementById('deviceAccountCleanCheck')?.checked !== false;
+
+            const triagePayload = {
+              powerAndScreen: devTriage.powerAndScreen,
+              screenGlass: devTriage.screenGlass,
+              bodyAndHousing: devTriage.bodyAndHousing,
+              hardwareFunctionality: devTriage.hardwareFunctionality,
+              batteryHealth,
+              carrierLock,
+              repairHistory,
+              inclusions,
+              accountCleanCheck
+            };
+
+            const condition = !triagePayload.powerAndScreen || !triagePayload.hardwareFunctionality
+              ? 'Damaged'
+              : triagePayload.screenGlass || triagePayload.bodyAndHousing
+                ? 'Fair'
+                : 'Excellent';
+
+            // Upload any local base64 images to Cloudinary so permanent HTTPS URLs persist in Firestore
+            let uploadedMedia = [];
+            if (devUploadedFiles && devUploadedFiles.length > 0) {
+              for (const f of devUploadedFiles) {
+                if (f.dataUrl && (f.dataUrl.startsWith('https://') || f.dataUrl.startsWith('http://'))) {
+                  uploadedMedia.push(f);
+                } else if (f.dataUrl && f.dataUrl.startsWith('data:')) {
+                  try {
+                    const cloudUrl = await uploadToCloudinary(f.dataUrl, `naijaswap/${currentUserId || 'swapper'}/devices`);
+                    uploadedMedia.push({ ...f, dataUrl: cloudUrl || f.dataUrl });
+                  } catch (upErr) {
+                    console.warn('[MySwaps] Cloudinary upload notice:', upErr);
+                    uploadedMedia.push(f);
+                  }
+                } else {
+                  uploadedMedia.push(f);
+                }
+              }
+            }
+
+            const activeUid = (typeof auth !== 'undefined' && auth.currentUser ? auth.currentUser.uid : null) || currentUserId;
+            await NaijaSwapData.addUserDevice(activeUid, {
+              brand,
+              model,
+              storageCapacity,
+              color,
+              ram,
+              condition,
+              batteryHealth: `${batteryHealth}%`,
+              carrierLock,
+              repairHistory,
+              inclusions,
+              accountCleanCheck,
+              imeiNumber,
+              conditionTriage: triagePayload,
+              deviceMedia: uploadedMedia,
+              contactPhone
+            });
+
+            addDeviceForm.reset();
+            devUploadedFiles = [];
+            if (devicePreviewsGrid) devicePreviewsGrid.innerHTML = '';
+            if (deviceCustomBrandGroup) deviceCustomBrandGroup.style.display = 'none';
+            if (deviceCustomModelGroup) deviceCustomModelGroup.style.display = 'none';
+            if (deviceCustomStorageGroup) deviceCustomStorageGroup.style.display = 'none';
+            updateDevMediaCounter();
+
+            closeAddDeviceModalFn();
+            switchViewTab('devices');
+            await renderMyDevices();
+          } catch (err) {
+            console.error('[MySwaps] Failed to list phone:', err);
+            alert(err.message || 'Could not list phone. Please try again.');
+          } finally {
+            if (submitBtn) setButtonLoading(submitBtn, false);
           }
-
-          const storageCapacity = (deviceStorage.value === 'Other' && deviceCustomStorage?.value.trim())
-            ? deviceCustomStorage.value.trim()
-            : deviceStorage.value;
-          const color = document.getElementById('deviceColor')?.value.trim() || 'Standard';
-          const ram = (NaijaSwapData.isAndroid(brand) && document.getElementById('deviceRam')) 
-            ? document.getElementById('deviceRam').value 
-            : '';
-          const imeiNumber = document.getElementById('deviceImei')?.value.trim() || '';
-          const contactPhone = document.getElementById('deviceContactPhone')?.value.trim() || '';
-          if (contactPhone && currentUserId && currentUserId !== 'user_guest') {
-            try {
-              localStorage.setItem('naijaswap_user_whatsapp_' + currentUserId, contactPhone);
-              localStorage.setItem('naijaswap_phone_' + currentUserId, contactPhone);
-            } catch (_) {}
-          }
-          const batteryHealth = parseInt(document.getElementById('deviceBatteryHealth')?.value) || 90;
-          const carrierLock = document.getElementById('deviceCarrierLock')?.value || 'Factory Unlocked';
-          const repairHistory = document.getElementById('deviceRepairHistory')?.value || 'All Original (Never Repaired)';
-          const inclusions = document.getElementById('deviceInclusions')?.value || 'Device Only';
-          const accountCleanCheck = document.getElementById('deviceAccountCleanCheck')?.checked !== false;
-
-          const triagePayload = {
-            powerAndScreen: devTriage.powerAndScreen,
-            screenGlass: devTriage.screenGlass,
-            bodyAndHousing: devTriage.bodyAndHousing,
-            hardwareFunctionality: devTriage.hardwareFunctionality,
-            batteryHealth,
-            carrierLock,
-            repairHistory,
-            inclusions,
-            accountCleanCheck
-          };
-
-          const condition = !triagePayload.powerAndScreen || !triagePayload.hardwareFunctionality
-            ? 'Damaged'
-            : triagePayload.screenGlass || triagePayload.bodyAndHousing
-              ? 'Fair'
-              : 'Excellent';
-
-          NaijaSwapData.addUserDevice(currentUserId, {
-            brand,
-            model,
-            storageCapacity,
-            color,
-            ram,
-            condition,
-            batteryHealth: `${batteryHealth}%`,
-            carrierLock,
-            repairHistory,
-            inclusions,
-            accountCleanCheck,
-            imeiNumber,
-            conditionTriage: triagePayload,
-            deviceMedia: devUploadedFiles,
-            contactPhone
-          });
-
-          addDeviceForm.reset();
-          devUploadedFiles = [];
-          if (devicePreviewsGrid) devicePreviewsGrid.innerHTML = '';
-          if (deviceCustomBrandGroup) deviceCustomBrandGroup.style.display = 'none';
-          if (deviceCustomModelGroup) deviceCustomModelGroup.style.display = 'none';
-          if (deviceCustomStorageGroup) deviceCustomStorageGroup.style.display = 'none';
-          updateDevMediaCounter();
-
-          closeAddDeviceModalFn();
-          switchViewTab('devices');
         });
       }
     }
@@ -3022,8 +3066,7 @@
     // Initial load
     initAddDeviceForm();
     renderSwaps();
-    const initDevs = NaijaSwapData.getUserDevices(currentUserId) || [];
-    if (tabCountDevices) tabCountDevices.textContent = initDevs.length;
+    renderMyDevices();
   </script>
 </body>
 </html>

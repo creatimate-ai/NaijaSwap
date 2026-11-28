@@ -1488,3 +1488,98 @@ export async function adminGetSubscriptionsBackend() {
   const snap = await getDocs(collection(db, 'dealerSubscriptions'));
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
+
+export async function saveSwapperDeviceBackend(deviceData) {
+  const deviceId = deviceData.id || `dev_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  const uid = deviceData.userId || (auth.currentUser ? auth.currentUser.uid : 'user_guest');
+  const now = new Date().toISOString();
+
+  const firestoreDevice = {
+    ...deviceData,
+    id: deviceId,
+    userId: uid,
+    status: deviceData.status || 'available_for_swap',
+    updatedAt: now,
+    createdAt: deviceData.createdAt || now
+  };
+
+  // Strip massive data URLs (base64) so Firestore 1MB document limit is never exceeded
+  if (Array.isArray(firestoreDevice.deviceMedia)) {
+    firestoreDevice.deviceMedia = firestoreDevice.deviceMedia.map(m => ({
+      name: m.name || '',
+      size: m.size || '',
+      type: m.type || '',
+      dataUrl: (typeof m.dataUrl === 'string' && (m.dataUrl.startsWith('https://') || m.dataUrl.startsWith('http://'))) ? m.dataUrl : ''
+    }));
+  }
+
+  // 1. Direct Firestore modular write (primary)
+  try {
+    await setDoc(doc(db, 'swapperDevices', deviceId), firestoreDevice, { merge: true });
+    if (uid && uid !== 'user_guest') {
+      await setDoc(doc(db, 'users', uid, 'devices', deviceId), firestoreDevice, { merge: true });
+    }
+  } catch (fsErr) {
+    console.warn('[BackendAPI] Direct Firestore save swapper device error:', fsErr);
+  }
+
+  // 2. Dual fallback via backend endpoint
+  try {
+    let headers = { 'Content-Type': 'application/json' };
+    if (auth.currentUser) {
+      try {
+        const token = await auth.currentUser.getIdToken();
+        headers['Authorization'] = `Bearer ${token}`;
+      } catch (_) {}
+    }
+    await fetch(`${API_BASE_URL}/api/swapper/device`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(firestoreDevice)
+    });
+  } catch (_) {}
+
+  return firestoreDevice;
+}
+
+export async function fetchSwapperDevicesBackend(userId = 'user_guest') {
+  const map = new Map();
+
+  // Try direct Firestore first
+  try {
+    if (userId && userId !== 'user_guest') {
+      const snap = await getDocs(collection(db, 'users', userId, 'devices'));
+      if (!snap.empty) {
+        snap.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+      }
+    }
+    const q = query(collection(db, 'swapperDevices'), orderBy('createdAt', 'desc'), limit(30));
+    const swapperSnap = await getDocs(q);
+    if (!swapperSnap.empty) {
+      swapperSnap.docs.forEach(d => {
+        const dev = { id: d.id, ...d.data() };
+        if (userId === 'user_guest' || dev.userId === userId) {
+          map.set(d.id, { ...(map.get(d.id) || {}), ...dev });
+        }
+      });
+    }
+  } catch (err) {
+    console.warn('[BackendAPI] fetchSwapperDevices direct Firestore error:', err);
+  }
+
+  // Fallback to backend API
+  if (map.size === 0 && userId && userId !== 'user_guest') {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/swapper/devices?userId=${encodeURIComponent(userId)}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.devices)) {
+          json.devices.forEach(d => map.set(d.id, d));
+        }
+      }
+    } catch (_) {}
+  }
+
+  return Array.from(map.values());
+}
+

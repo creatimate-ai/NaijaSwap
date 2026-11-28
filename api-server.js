@@ -1765,6 +1765,147 @@ router.post('/api/swapper/listing/create', (request, response) => {
   return response.status(410).json({ error: 'Only dealers can list phones. Browse dealer listings to request a swap.' });
 });
 
+// POST /api/swapper/device - Save swapper trade-in device to Firestore (swapperDevices + users/{uid}/devices)
+router.post('/api/swapper/device', async (request, response) => {
+  try {
+    const firebase = getFirebaseAdmin();
+    const db = getFirestore(firebase);
+
+    // Optional user token
+    let uid = 'user_guest';
+    const authHeader = request.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const decoded = await firebase.auth().verifyIdToken(authHeader.split('Bearer ')[1]);
+        if (decoded && decoded.uid) uid = decoded.uid;
+      } catch (_) {}
+    }
+    if (uid === 'user_guest' && request.body.userId && request.body.userId !== 'user_guest') {
+      uid = String(request.body.userId).trim();
+    }
+
+    const {
+      brand,
+      model,
+      storageCapacity,
+      color,
+      ram,
+      condition,
+      batteryHealth,
+      carrierLock,
+      repairHistory,
+      inclusions,
+      accountCleanCheck,
+      imeiNumber,
+      estimatedValue,
+      conditionTriage,
+      deviceMedia,
+      contactPhone
+    } = request.body;
+
+    if (!brand || !model) {
+      return response.status(400).json({ error: 'Brand and Model are required.' });
+    }
+
+    const deviceId = request.body.id || `dev_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const now = new Date().toISOString();
+
+    const devicePayload = {
+      id: deviceId,
+      userId: uid,
+      brand: String(brand).trim(),
+      model: String(model).trim(),
+      storageCapacity: String(storageCapacity || '128GB').trim(),
+      color: String(color || 'Standard').trim(),
+      ram: String(ram || '').trim(),
+      condition: String(condition || 'Excellent').trim(),
+      batteryHealth: String(batteryHealth || '90%').trim(),
+      carrierLock: String(carrierLock || 'Factory Unlocked').trim(),
+      repairHistory: String(repairHistory || 'All Original (Never Repaired)').trim(),
+      inclusions: String(inclusions || 'Device Only').trim(),
+      accountCleanCheck: accountCleanCheck !== false,
+      imeiNumber: String(imeiNumber || '').trim(),
+      estimatedValue: Number(estimatedValue) || 0,
+      conditionTriage: conditionTriage && typeof conditionTriage === 'object' ? conditionTriage : null,
+      deviceMedia: Array.isArray(deviceMedia) ? deviceMedia : [],
+      contactPhone: String(contactPhone || '').trim(),
+      status: 'available_for_swap',
+      createdAt: request.body.createdAt || now,
+      updatedAt: now
+    };
+
+    // Save to swapperDevices collection (global pool for dealer trade-in leads)
+    await db.collection('swapperDevices').doc(deviceId).set(devicePayload, { merge: true });
+
+    // If linked to an authentic user, save under their user devices subcollection
+    if (uid && uid !== 'user_guest') {
+      await db.collection('users').doc(uid).collection('devices').doc(deviceId).set(devicePayload, { merge: true });
+    }
+
+    return response.json({ ok: true, device: devicePayload });
+  } catch (err) {
+    console.error('[API] Save swapper device failed:', err);
+    return response.status(500).json({ error: err.message || 'Failed to save swapper device.' });
+  }
+});
+
+// GET /api/swapper/devices - Retrieve devices for a swapper or all active swapper trade-in leads
+router.get('/api/swapper/devices', async (request, response) => {
+  try {
+    const firebase = getFirebaseAdmin();
+    const db = getFirestore(firebase);
+
+    const userId = request.query.userId;
+    if (userId && userId !== 'user_guest') {
+      const snap = await db.collection('users').doc(userId).collection('devices').get();
+      if (!snap.empty) {
+        const devices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        return response.json({ ok: true, devices });
+      }
+    }
+
+    // Fallback to swapperDevices query
+    let q = db.collection('swapperDevices');
+    if (userId && userId !== 'user_guest') {
+      const userSnap = await q.where('userId', '==', userId).get();
+      const devs = userSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return response.json({ ok: true, devices: devs });
+    }
+
+    const limitCount = parseInt(request.query.limit, 10) || 20;
+    const allSnap = await q.orderBy('createdAt', 'desc').limit(limitCount).get();
+    const devices = allSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    return response.json({ ok: true, devices });
+  } catch (err) {
+    console.error('[API] Get swapper devices failed:', err);
+    return response.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/swapper/device/:id - Remove a swapper device
+router.delete('/api/swapper/device/:id', async (request, response) => {
+  try {
+    const firebase = getFirebaseAdmin();
+    const db = getFirestore(firebase);
+    const deviceId = request.params.id;
+    const userId = request.query.userId || request.body?.userId;
+
+    if (db.collection('swapperDevices').doc(deviceId).delete) {
+      await db.collection('swapperDevices').doc(deviceId).delete().catch(() => {});
+    }
+    if (userId && userId !== 'user_guest') {
+      const userDoc = db.collection('users').doc(userId).collection('devices').doc(deviceId);
+      if (userDoc.delete) {
+        await userDoc.delete().catch(() => {});
+      }
+    }
+    return response.json({ ok: true, message: 'Device deleted successfully.' });
+  } catch (err) {
+    console.error('[API] Delete swapper device failed:', err);
+    return response.status(500).json({ error: err.message });
+  }
+});
+
 // POST /api/admin/verification-status  (admin only - open in testing mode)
 router.post('/api/admin/verification-status', authenticate, async (request, response) => {
   try {
