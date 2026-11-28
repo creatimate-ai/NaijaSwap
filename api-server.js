@@ -1068,9 +1068,14 @@ router.post('/api/swap/create', authenticate, async (request, response) => {
       return response.status(400).json({ error: 'Device details must be objects.' });
     }
     const targetListingId = requireString(payload.targetListingId, 'targetListingId', 128);
-    const imeiNumber = String(currentDevice.imeiNumber || '').replace(/[\s-]/g, '').toUpperCase();
-    if (!/^[0-9A-Z]{8,32}$/.test(imeiNumber) || (/^\d{15}$/.test(imeiNumber) && !verifyLuhnChecksum(imeiNumber))) {
-      return response.status(400).json({ error: 'A valid device IMEI or serial number is required.' });
+    const rawImei = String(currentDevice.imeiNumber || '').replace(/[\s-]/g, '').toUpperCase();
+    let imeiNumber = rawImei;
+    if (rawImei && rawImei !== 'PENDING_HUB_VERIFICATION') {
+      if (!/^[0-9A-Z]{8,32}$/.test(rawImei) || (/^\d{15}$/.test(rawImei) && !verifyLuhnChecksum(rawImei))) {
+        return response.status(400).json({ error: 'A valid device IMEI or serial number is required if provided.' });
+      }
+    } else {
+      imeiNumber = 'PENDING_HUB_VERIFICATION';
     }
     const firebase = getFirebaseAdmin();
     const db = getFirestore(firebase);
@@ -1115,13 +1120,15 @@ router.post('/api/swap/create', authenticate, async (request, response) => {
         : {},
       imeiNumber
     };
-    // Check IMEI uniqueness
-    const dupe = await db.collection('swapRequests')
-      .where('currentDevice.imeiNumber', '==', imeiNumber)
-      .where('status', 'in', ['pending', 'reviewed', 'countered', 'accepted', 'under_inspection'])
-      .limit(1).get();
-    if (!dupe.empty) {
-      return response.status(409).json({ error: 'This device is already part of an active swap.' });
+    // Check IMEI uniqueness if a real IMEI was provided
+    if (imeiNumber && imeiNumber !== 'PENDING_HUB_VERIFICATION') {
+      const dupe = await db.collection('swapRequests')
+        .where('currentDevice.imeiNumber', '==', imeiNumber)
+        .where('status', 'in', ['pending', 'reviewed', 'countered', 'accepted', 'under_inspection'])
+        .limit(1).get();
+      if (!dupe.empty) {
+        return response.status(409).json({ error: 'This device is already part of an active swap.' });
+      }
     }
     const topupAmount = validateAmount(payload.topupAmount || 0);
     const offeredPrice = validateAmount(payload.offeredPrice || 0);

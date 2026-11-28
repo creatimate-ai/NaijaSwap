@@ -751,6 +751,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       <span>Home</span>
     </a>
+    <a href="javascript:void(0)" id="mobileNavSwapCta" class="bottom-nav-item" title="List & Swap Phone" style="color: var(--emerald-400); font-weight: 700;">
+      <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--emerald-400), var(--cyan-400)); color: #000; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 900; margin: 0 auto 2px auto; box-shadow: 0 2px 10px rgba(0, 210, 106, 0.45);">+</div>
+      <span>Swap</span>
+    </a>
     <a href="my-swaps.html" class="bottom-nav-item active" id="navMySwapsBtn" title="My Swaps" aria-current="page">
       <span class="bottom-nav-badge" id="mobileSwapsBadge" style="display: none;">0</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 16L3 12M3 12L7 8M3 12L17 12"></path><path d="M17 8L21 12M21 12L17 16M21 12L7 12"></path></svg>
@@ -1057,8 +1061,8 @@
                 </div>
               </div>
               <div class="form-group">
-                <label class="form-label" for="deviceColor">Color</label>
-                <input type="text" id="deviceColor" class="form-input" placeholder="e.g. Space Gray, Sierra Blue, Gold" required>
+                <label class="form-label" for="deviceColor">Color (Optional)</label>
+                <input type="text" id="deviceColor" class="form-input" placeholder="e.g. Space Gray, Sierra Blue, Black, Gold">
               </div>
             </div>
 
@@ -1083,10 +1087,17 @@
               </div>
             </div>
 
-            <div class="form-group" style="margin-top: 10px;">
-              <label class="form-label" for="deviceImei">IMEI Number (Optional)</label>
-              <input type="text" id="deviceImei" class="form-input" placeholder="Dial *#06# on your call keypad to view" maxlength="18">
-              <span class="form-helper-text">Helps verified dealers run pre-inspection valuation faster</span>
+            <div class="form-row-2" style="margin-top: 10px;">
+              <div class="form-group">
+                <label class="form-label" for="deviceImei">IMEI Number (Optional)</label>
+                <input type="text" id="deviceImei" class="form-input" placeholder="Dial *#06# on call keypad to view" maxlength="18">
+                <span class="form-helper-text">Optional — verify now or later at the hub</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="deviceContactPhone">Your WhatsApp Phone Number</label>
+                <input type="tel" id="deviceContactPhone" class="form-input" placeholder="e.g. 08012345678" maxlength="14">
+                <span class="form-helper-text">Dealers and hub technicians will message you here</span>
+              </div>
             </div>
           </div>
 
@@ -1153,8 +1164,8 @@
             <!-- Battery Health & Repair History -->
             <div class="form-row-2" style="margin-top: 14px;">
               <div class="form-group">
-                <label class="form-label" for="deviceBatteryHealth">Battery Health (%)</label>
-                <input type="number" id="deviceBatteryHealth" class="form-input" min="40" max="100" value="90" required>
+                <label class="form-label" for="deviceBatteryHealth">Battery Health (%) <span style="font-size:0.75rem;color:var(--text-faint);">(Optional for Android)</span></label>
+                <input type="number" id="deviceBatteryHealth" class="form-input" min="40" max="100" value="90">
                 <span class="form-helper-text" id="deviceBatteryHint">Settings &gt; Battery &gt; Battery Health (Maximum Capacity %)</span>
               </div>
               <div class="form-group">
@@ -1197,7 +1208,7 @@
               <span class="form-section-num">3</span>
               <div>
                 <h3>Photos of Your Phone (Up to 5)</h3>
-                <p>Upload clear photos of front, back, and sides</p>
+                <p style="margin-top: 4px; color: var(--emerald-400); font-size: 0.82rem;">💡 Photos are optional! You can upload now or bring your phone to our verified hub for a free 5-minute physical inspection.</p>
               </div>
             </div>
 
@@ -1329,6 +1340,12 @@
         if (params.has('reference')) {
           alert('Online top-up payments are temporarily unavailable. Please contact support before arranging payment.');
           window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        if (params.get('action') === 'list-phone' || params.get('tab') === 'devices' || params.get('action') === 'new-device') {
+          switchViewTab('devices');
+          setTimeout(() => {
+            openAddDeviceModal();
+          }, 350);
         }
       }
     };
@@ -1706,6 +1723,11 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                 <span>In-App Chat</span>
               </button>
+
+              <a href="https://wa.me/${(req.storeWhatsApp || req.dealerPhone || '2348000000000').replace(/[^0-9]/g, '').startsWith('0') ? '234' + (req.storeWhatsApp || req.dealerPhone || '2348000000000').replace(/[^0-9]/g, '').substring(1) : (req.storeWhatsApp || req.dealerPhone || '2348000000000').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello! Following up on my NaijaSwap proposal for ${req.targetPhoneModel || 'your listing'} (Code: ${req.safeSwapCode || req.id}).`)}" target="_blank" rel="noopener noreferrer" class="btn-action-sm" style="text-decoration: none; padding: 8px 14px; border-radius: var(--radius-md); font-weight: 700; background: rgba(37,211,102,0.15); border: 1px solid rgba(37,211,102,0.4); color: #25D366; display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.11 6.84C8.95 6.84 8.7 6.9 8.5 7.12C8.3 7.34 7.73 7.87 7.73 8.95C7.73 10.03 8.52 11.07 8.63 11.22C8.74 11.37 10.19 13.61 12.41 14.56C14.25 15.36 14.63 15.2 15.03 15.16C15.43 15.12 16.32 14.63 16.51 14.1C16.7 13.57 16.7 13.12 16.64 13.02C16.58 12.92 16.42 12.86 16.17 12.74C15.92 12.62 14.69 12.01 14.46 11.93C14.23 11.85 14.07 11.81 13.91 12.05C13.75 12.29 13.28 12.86 13.14 13.02C13 13.18 12.86 13.2 12.61 13.08C12.36 12.96 11.55 12.7 10.59 11.84C9.84 11.17 9.34 10.35 9.19 10.1C9.04 9.85 9.18 9.71 9.3 9.59C9.41 9.48 9.55 9.3 9.67 9.16C9.79 9.02 9.83 8.92 9.91 8.76C9.99 8.6 9.95 8.46 9.89 8.34C9.83 8.22 9.37 7.08 9.18 6.62C8.99 6.17 8.8 6.23 8.66 6.22C8.53 6.22 8.37 6.22 8.21 6.22"/></svg>
+                <span>WhatsApp</span>
+              </a>
 
               ${(req.status === 'completed' || req.status === 'inspection_passed' || stage >= 4) ? `
                 <a href="certificate.html?id=${escapeHtml(req.id)}" target="_blank" class="btn-action-sm" style="text-decoration: none; padding: 8px 16px; border-radius: var(--radius-md); font-weight: 700; background: rgba(0,210,106,0.15); border: 1px solid var(--emerald-border); color: var(--emerald-400); display: inline-flex; align-items: center; gap: 6px;">
@@ -2376,8 +2398,13 @@
     // =========================================================================
     const userDevicesListContainer = document.getElementById('userDevicesListContainer');
 
-    function renderMyDevices() {
-      const devices = NaijaSwapData.getUserDevices(currentUserId) || [];
+    async function renderMyDevices() {
+      let devices = [];
+      try {
+        devices = await NaijaSwapData.getUserDevicesRemote(currentUserId);
+      } catch (_) {
+        devices = NaijaSwapData.getUserDevices(currentUserId) || [];
+      }
       if (tabCountDevices) tabCountDevices.textContent = devices.length;
 
       if (!userDevicesListContainer) return;
@@ -2513,7 +2540,7 @@
         btn.addEventListener('click', (e) => {
           const devId = e.currentTarget.dataset.id;
           if (confirm('Are you sure you want to remove this listed phone?')) {
-            NaijaSwapData.deleteUserDevice(devId);
+            NaijaSwapData.deleteUserDevice(devId, currentUserId);
             renderMyDevices();
           }
         });
@@ -2558,6 +2585,14 @@
 
     function openAddDeviceModal() {
       if (addDeviceModal) {
+        const phoneInput = document.getElementById('deviceContactPhone');
+        if (phoneInput && !phoneInput.value) {
+          const cachedUser = (() => {
+            try { return JSON.parse(localStorage.getItem('naijaswap_user') || '{}'); } catch (_) { return {}; }
+          })();
+          const p = getUserPhone(auth.currentUser || cachedUser) || localStorage.getItem('naijaswap_user_whatsapp_' + currentUserId) || '';
+          if (p) phoneInput.value = p;
+        }
         addDeviceModal.style.display = 'flex';
         addDeviceModal.classList.add('active');
         updateLiveDevValuation();
@@ -2641,6 +2676,10 @@
 
     if (btnAddDeviceHeaderBtn) {
       btnAddDeviceHeaderBtn.addEventListener('click', openAddDeviceModal);
+    }
+    const mobileNavSwapCta = document.getElementById('mobileNavSwapCta');
+    if (mobileNavSwapCta) {
+      mobileNavSwapCta.addEventListener('click', openAddDeviceModal);
     }
     if (closeAddDeviceModal) {
       closeAddDeviceModal.addEventListener('click', closeAddDeviceModalFn);
@@ -2778,6 +2817,13 @@
             ? document.getElementById('deviceRam').value 
             : '';
           const imeiNumber = document.getElementById('deviceImei')?.value.trim() || '';
+          const contactPhone = document.getElementById('deviceContactPhone')?.value.trim() || '';
+          if (contactPhone && currentUserId && currentUserId !== 'user_guest') {
+            try {
+              localStorage.setItem('naijaswap_user_whatsapp_' + currentUserId, contactPhone);
+              localStorage.setItem('naijaswap_phone_' + currentUserId, contactPhone);
+            } catch (_) {}
+          }
           const batteryHealth = parseInt(document.getElementById('deviceBatteryHealth')?.value) || 90;
           const carrierLock = document.getElementById('deviceCarrierLock')?.value || 'Factory Unlocked';
           const repairHistory = document.getElementById('deviceRepairHistory')?.value || 'All Original (Never Repaired)';
@@ -2817,7 +2863,7 @@
             imeiNumber,
             conditionTriage: triagePayload,
             deviceMedia: devUploadedFiles,
-            contactPhone: ''
+            contactPhone
           });
 
           addDeviceForm.reset();

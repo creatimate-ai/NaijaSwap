@@ -2,7 +2,7 @@
  * NaijaSwap - Centralized Data & Marketplace Controller
  * Handles persistent state for Swapper browsing and Store/Dealer inventory management.
  */
-import { db, doc, getDoc, collection, getDocs, query, where, orderBy, limit } from './firebase-config.js';
+import { db, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit } from './firebase-config.js';
 import { createReviewBackend } from './backend-api.js';
 import { BRANDS_AND_MODELS as IMPORTED_BRANDS_AND_MODELS, lookupDeviceSpecs } from './device-specs.js';
 
@@ -2156,10 +2156,55 @@ export const NaijaSwapData = {
 
     devices.unshift(newDevice);
     safeSetItem(STORAGE_KEYS.USER_DEVICES, devices);
+
+    // Asynchronously back up to Firestore so device persists across sessions and browsers
+    if (userId && userId !== 'user_guest') {
+      try {
+        const firestoreDevice = {
+          ...newDevice,
+          userId,
+          status: 'available_for_swap',
+          updatedAt: new Date().toISOString()
+        };
+        if (Array.isArray(firestoreDevice.deviceMedia)) {
+          firestoreDevice.deviceMedia = firestoreDevice.deviceMedia.map(m => ({
+            name: m.name || '',
+            size: m.size || '',
+            type: m.type || '',
+            dataUrl: (typeof m.dataUrl === 'string' && m.dataUrl.startsWith('https://')) ? m.dataUrl : ''
+          }));
+        }
+        setDoc(doc(db, 'users', userId, 'devices', newDevice.id), firestoreDevice, { merge: true }).catch(() => {});
+        setDoc(doc(db, 'swapperDevices', newDevice.id), firestoreDevice, { merge: true }).catch(() => {});
+      } catch (syncErr) {
+        console.warn('[NaijaSwapData] Cloud device sync note:', syncErr);
+      }
+    }
+
     return newDevice;
   },
 
-  deleteUserDevice(deviceId) {
+  async getUserDevicesRemote(userId = 'user_guest') {
+    if (!userId || userId === 'user_guest') return this.getUserDevices(userId);
+    try {
+      const snap = await getDocs(collection(db, 'users', userId, 'devices'));
+      if (!snap.empty) {
+        const remoteDevs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const localDevs = this.getUserDevices(userId);
+        const map = new Map();
+        localDevs.forEach(d => map.set(d.id, d));
+        remoteDevs.forEach(d => map.set(d.id, { ...(map.get(d.id) || {}), ...d }));
+        const combined = Array.from(map.values());
+        safeSetItem(STORAGE_KEYS.USER_DEVICES, combined);
+        return combined;
+      }
+    } catch (e) {
+      console.warn('[NaijaSwapData] getUserDevicesRemote error:', e);
+    }
+    return this.getUserDevices(userId);
+  },
+
+  deleteUserDevice(deviceId, userId = null) {
     let devices = [];
     try {
       devices = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_DEVICES)) || [];
@@ -2168,7 +2213,40 @@ export const NaijaSwapData = {
     }
     devices = devices.filter(d => d.id !== deviceId);
     localStorage.setItem(STORAGE_KEYS.USER_DEVICES, JSON.stringify(devices));
+    if (userId && userId !== 'user_guest') {
+      try {
+        deleteDoc(doc(db, 'users', userId, 'devices', deviceId)).catch(() => {});
+        deleteDoc(doc(db, 'swapperDevices', deviceId)).catch(() => {});
+      } catch (_) {}
+    }
     return true;
+  },
+
+  async getLiveSwapperLeads(limitCount = 6) {
+    try {
+      const q = query(
+        collection(db, 'swapperDevices'),
+        orderBy('createdAt', 'desc'),
+        limit(limitCount)
+      );
+      const snap = await getDocs(q);
+      const list = [];
+      snap.forEach(d => {
+        list.push({ id: d.id, ...d.data() });
+      });
+      if (list.length > 0) return list;
+    } catch (_) {}
+
+    // Fallback to locally stored swapper devices
+    const local = this.getUserDevices();
+    if (local && local.length > 0) return local.slice(0, limitCount);
+
+    // Starter sample swapper demand leads for new stores
+    return [
+      { id: 'lead-1', brand: 'Apple', model: 'iPhone 11', storageCapacity: '128GB', condition: 'Grade A - Excellent', estimatedValue: 285000, targetSwap: 'iPhone 13 Pro', whatsappNumber: '2348000000000', location: 'Ikeja Hub, Lagos' },
+      { id: 'lead-2', brand: 'Samsung', model: 'Galaxy S21 5G', storageCapacity: '256GB', condition: 'Grade A - Pristine', estimatedValue: 340000, targetSwap: 'iPhone 14 / S23', whatsappNumber: '2348000000000', location: 'Computer Village' },
+      { id: 'lead-3', brand: 'Apple', model: 'iPhone 12 Pro', storageCapacity: '128GB', condition: 'Grade A', estimatedValue: 480000, targetSwap: 'iPhone 15 Pro Max', whatsappNumber: '2348000000000', location: 'Lekki Hub, Lagos' }
+    ];
   },
 
   calculateTopUpForDevice(targetListingId, userDevice) {

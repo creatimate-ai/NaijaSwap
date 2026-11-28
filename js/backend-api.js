@@ -132,21 +132,21 @@ export async function createListingBackend(payload = {}) {
       where('status', '==', 'active')
     );
     const activeListingsSnap = await getDocs(activeListingsQuery);
-    if (activeListingsSnap.size >= 5) {
+    if (activeListingsSnap.size >= 25) {
       try {
         if (user.email) {
           sendDealerStarterLimitReachedBrevo({
             email: user.email,
             dealerName: cleanString(payload.storeName, 120) || 'Dealer',
             currentCount: activeListingsSnap.size,
-            maxLimit: 5
+            maxLimit: 25
           });
         }
       } catch (_) {}
-      const error = new Error("You've reached your Starter plan listing limit. Upgrade to Premium to unlock unlimited phone listings and additional dealer benefits.");
+      const error = new Error("You've reached your Starter plan listing limit (25 phones). Upgrade to Premium to unlock unlimited phone listings and additional dealer benefits.");
       error.limitReached = true;
       error.activeCount = activeListingsSnap.size;
-      error.limit = 5;
+      error.limit = 25;
       throw error;
     }
   }
@@ -320,9 +320,18 @@ export async function createSwapRequestBackend(payload = {}) {
   if (!targetListingId || !storeUid || !currentDevice || typeof currentDevice !== 'object') {
     throw new Error('Select a valid dealer listing and enter your phone details.');
   }
-  const imeiNumber = normalizeImei(currentDevice.imeiNumber);
-  if (!isValidImei(imeiNumber)) {
-    throw new Error('Enter a valid 8–32 character IMEI or serial number.');
+  const rawImei = currentDevice.imeiNumber ? normalizeImei(currentDevice.imeiNumber) : '';
+  let imeiNumber = rawImei;
+  if (rawImei && rawImei !== 'PENDING_HUB_VERIFICATION') {
+    if (!isValidImei(rawImei)) {
+      throw new Error('Enter a valid 8–32 character IMEI or serial number.');
+    }
+    const blacklist = await getDoc(doc(db, 'stolenDevices', rawImei));
+    if (blacklist.exists() && blacklist.data().status === 'blacklisted') {
+      throw new Error('This device has been reported as stolen and cannot be submitted.');
+    }
+  } else {
+    imeiNumber = 'PENDING_HUB_VERIFICATION';
   }
   const listingSnap = await getDoc(doc(db, 'listings', targetListingId));
   let listing = null;
@@ -353,9 +362,11 @@ export async function createSwapRequestBackend(payload = {}) {
   } else {
     throw new Error('This dealer listing is no longer available.');
   }
-  const blacklist = await getDoc(doc(db, 'stolenDevices', imeiNumber));
-  if (blacklist.exists() && blacklist.data().status === 'blacklisted') {
-    throw new Error('This device has been reported as stolen and cannot be submitted.');
+  if (imeiNumber && imeiNumber !== 'PENDING_HUB_VERIFICATION') {
+    const blacklist = await getDoc(doc(db, 'stolenDevices', imeiNumber));
+    if (blacklist.exists() && blacklist.data().status === 'blacklisted') {
+      throw new Error('This device has been reported as stolen and cannot be submitted.');
+    }
   }
   const targetDevice = {
     listingId: targetListingId,

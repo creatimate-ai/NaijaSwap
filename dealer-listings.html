@@ -846,6 +846,22 @@
               <label class="form-label" for="dealerDescription">Phone Description</label>
               <textarea id="dealerDescription" class="form-input" style="min-height: 80px;" placeholder="Provide details about the phone's origin, casing condition, screen protector, and any extra highlights..."></textarea>
             </div>
+
+            <!-- Fast 30-Second Quick Publish Callout -->
+            <div style="margin-top: 18px; padding: 14px 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.08)); border: 1.5px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 220px;">
+                <div style="color: #FFF; font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; gap: 6px;">
+                  <span>⚡ 30-Second Quick Publish</span>
+                  <span style="font-size: 0.72rem; padding: 2px 7px; background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 9999px; color: var(--emerald-400);">Grade A Defaults</span>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; line-height: 1.4;">
+                  Brand, Model, and Storage specified? Click Quick Publish to auto-apply certified factory defaults (Factory Screen, 100% Battery, Tested Biometrics &amp; 30 Days Hub Guarantee) without clicking through 10 wizard steps!
+                </p>
+              </div>
+              <button type="button" id="btnQuickPublishStep1" class="btn-primary-action" style="padding: 10px 18px; font-size: 0.84rem; font-weight: 700; background: linear-gradient(135deg, #10b981, #06b6d4); border: none; white-space: nowrap; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);">
+                ⚡ Quick Publish Now
+              </button>
+            </div>
           </div>
 
           <!-- ============================================================
@@ -1468,9 +1484,12 @@
           <button type="button" class="btn-wizard-outline" id="wizardPrevBtn" style="visibility: hidden;">
             <span>&larr; Back</span>
           </button>
-          <div style="display: flex; gap: 10px; align-items: center;">
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
             <button type="button" class="btn-wizard-outline" id="wizardSaveDraftBtn" title="Save draft in this browser">
               <span>💾 Save Draft</span>
+            </button>
+            <button type="button" id="wizardQuickPublishBtn" class="btn-primary-action" style="padding: 10px 18px; font-weight: 700; background: linear-gradient(135deg, #10b981, #06b6d4); border: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);" title="Publish instantly with certified Grade A defaults">
+              <span>⚡ Quick Publish</span>
             </button>
             <button type="button" class="btn-primary-action" id="wizardNextBtn" style="padding: 10px 22px; font-weight: 700; background: linear-gradient(135deg, var(--cyan-500), var(--emerald-400)); border: none;">
               <span>Continue &rarr;</span>
@@ -1504,21 +1523,21 @@
       </div>
 
       <h2 class="modal-title" id="dealerVerificationTitle" style="font-size: 1.35rem; font-weight: 800; color: #FFF; margin-bottom: 12px; line-height: 1.3;">
-        You Cannot List Phones Yet
+        Mandatory National ID (NIN) Required
       </h2>
 
       <p style="color: var(--text-dim, #cbd5e1); font-size: 0.92rem; line-height: 1.6; margin-bottom: 20px;">
-        You cannot list phones for swap or sale on NaijaSwap yet because you are <strong style="color: #FFF; font-weight: 700;">yet to complete your business verification</strong>.
+        To protect Nigerian swappers and activate your verified store status, partner stores must submit their <strong style="color: #FFF; font-weight: 700;">11-digit NIN and shop location</strong> before publishing inventory.
       </p>
 
       <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 24px; text-align: left; font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 12px; align-items: flex-start; line-height: 1.5;">
         <span style="font-size: 1.2rem; flex-shrink: 0; line-height: 1;">🏬</span>
-        <span>To protect buyers, ensure trust, and activate your <strong>Verified Store</strong> status on the marketplace, all partner stores must submit their National ID (NIN), BVN, and Physical Shop Address before publishing inventory.</span>
+        <span>Once your <strong>National ID (NIN)</strong> is registered, your store can immediately start listing phone inventory without waiting days for manual review.</span>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <a href="dealer-verification.html?required=create%20a%20listing" class="btn-primary-action" id="proceedToVerificationBtn" style="justify-content: center; padding: 15px 20px; font-size: 0.98rem; text-decoration: none; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--cyan-500, #06b6d4), var(--emerald-400)); border: none; box-shadow: 0 4px 18px rgba(6, 182, 212, 0.35);">
-          <span>Complete Business Verification &rarr;</span>
+          <span>Enter Mandatory NIN (Takes 60s) &rarr;</span>
         </a>
         <button type="button" class="btn-cancel" id="dismissVerificationModalBtn" style="justify-content: center; padding: 12px 18px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.02); color: var(--text-muted); font-size: 0.88rem; cursor: pointer; transition: all var(--spring-fast);">
           <span>Maybe Later</span>
@@ -2210,6 +2229,67 @@
       if (wizardSaveDraftBtn) {
         wizardSaveDraftBtn.addEventListener('click', saveDraft);
       }
+
+      const btnQuickPublishStep1 = document.getElementById('btnQuickPublishStep1');
+      if (btnQuickPublishStep1) {
+        btnQuickPublishStep1.addEventListener('click', quickPublishPhone);
+      }
+      const wizardQuickPublishBtn = document.getElementById('wizardQuickPublishBtn');
+      if (wizardQuickPublishBtn) {
+        wizardQuickPublishBtn.addEventListener('click', quickPublishPhone);
+      }
+    }
+
+    function quickPublishPhone() {
+      // 1. Validate essentials on Step 1
+      const { brand, model, storage } = getEffectiveDealerSpecs();
+      if (!brand) {
+        goToWizardStep(1);
+        alert('Please select the phone brand.');
+        dealerDeviceBrand?.focus();
+        return;
+      }
+      if (!model) {
+        goToWizardStep(1);
+        alert('Please select the phone model.');
+        dealerDeviceModel?.focus();
+        return;
+      }
+      if (!storage) {
+        if (dealerStorage) dealerStorage.value = '128GB';
+      }
+      if (!dealerColor?.value?.trim()) {
+        if (dealerColor) dealerColor.value = 'Standard Color';
+      }
+      const bh = parseInt(dealerBatteryHealth?.value, 10);
+      if (isNaN(bh) || bh < 50 || bh > 100) {
+        if (dealerBatteryHealth) dealerBatteryHealth.value = 100;
+      }
+      if (!dealerLocation?.value?.trim()) {
+        if (dealerLocation) dealerLocation.value = 'Lagos Hub / Store';
+      }
+
+      // If outright price is empty, attempt AI price lookup or 0
+      if (!dealerPrice?.value || parseInt(dealerPrice.value, 10) <= 0) {
+        try {
+          const suggested = NaijaSwapData.getSuggestedPhoneValue(brand, model, storage || '128GB');
+          if (suggested && suggested > 0 && dealerPrice) {
+            dealerPrice.value = suggested;
+          }
+        } catch (_) {}
+      }
+
+      // Jump to review step
+      goToWizardStep(TOTAL_WIZARD_STEPS);
+
+      // Submit immediately
+      setTimeout(() => {
+        if (typeof addPhoneForm?.requestSubmit === 'function') {
+          addPhoneForm.requestSubmit();
+        } else if (submitAddPhoneBtn) {
+          submitAddPhoneBtn.click();
+        }
+      }, 50);
     }
 
     // Wizard Navigation & Step Validation
@@ -2286,26 +2366,20 @@
           dealerStorage?.focus();
           return false;
         }
-        const color = dealerColor?.value?.trim();
+        let color = dealerColor?.value?.trim();
         if (!color) {
-          goToWizardStep(1);
-          alert('Please specify the device color.');
-          dealerColor?.focus();
-          return false;
+          color = 'Standard Color';
+          if (dealerColor) dealerColor.value = color;
         }
-        const bh = parseInt(dealerBatteryHealth?.value, 10);
+        let bh = parseInt(dealerBatteryHealth?.value, 10);
         if (isNaN(bh) || bh < 50 || bh > 100) {
-          goToWizardStep(1);
-          alert('Please enter a valid battery health percentage between 50% and 100%.');
-          dealerBatteryHealth?.focus();
-          return false;
+          bh = 100;
+          if (dealerBatteryHealth) dealerBatteryHealth.value = 100;
         }
-        const loc = dealerLocation?.value?.trim();
+        let loc = dealerLocation?.value?.trim();
         if (!loc) {
-          goToWizardStep(1);
-          alert('Please provide the listing location / hub address.');
-          dealerLocation?.focus();
-          return false;
+          loc = 'Lagos Hub / Store';
+          if (dealerLocation) dealerLocation.value = loc;
         }
         if (dealerBatteryHealthStep4) dealerBatteryHealthStep4.value = bh;
       } else if (step === 2) {
@@ -3270,13 +3344,13 @@
         return;
       }
 
-      // Check Starter plan 5-active-listing limit
-      if (!currentStoreSubscription.isPremium && currentActiveListingCount >= 5) {
+      // Check Starter plan 25-active-listing limit
+      if (!currentStoreSubscription.isPremium && currentActiveListingCount >= 25) {
         const upgradePlanModal = document.getElementById('upgradePlanModal');
         if (upgradePlanModal) {
           upgradePlanModal.classList.add('active');
         } else {
-          alert("You've reached your Starter plan listing limit. Upgrade to Premium to unlock unlimited phone listings and additional dealer benefits.");
+          alert("You've reached your Starter plan listing limit (25 phones). Upgrade to Premium to unlock unlimited phone listings and additional dealer benefits.");
         }
         return;
       }

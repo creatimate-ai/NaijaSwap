@@ -205,14 +205,19 @@ export function isProfileComplete(user, role = 'customer') {
     } catch (_) {}
   }
 
-  // Check if dealer verification is approved by admin
+  // Check if dealer verification is approved or mandatory NIN has been submitted
   if (role === 'dealer') {
     if (uid) {
       const status = localStorage.getItem('naijaswap_dealer_status_' + uid);
+      const hasNin = Boolean(localStorage.getItem('naijaswap_dealer_nin_' + uid) || getStoredProfile(uid)?.nin);
       if (status === 'approved' || localStorage.getItem('naijaswap_dealer_verified_' + uid) === 'true') {
         return true;
       }
-      if (status === 'pending' || status === 'rejected') {
+      // Dealers who submitted their mandatory 11-digit NIN can publish stock while admin review completes
+      if ((status === 'pending' || !status) && hasNin) {
+        return true;
+      }
+      if (status === 'rejected') {
         return false;
       }
     }

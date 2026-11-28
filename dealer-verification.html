@@ -165,23 +165,23 @@
       <div class="wizard-step-panel settings-group-card dash-form" id="step1" style="padding:22px 20px;">
         <div class="step-panel-header">
           <div class="step-panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="12" y2="13"/></svg></div>
-          <div><div class="step-panel-title">Personal Identity</div><div class="step-panel-sub">Your NIN &amp; BVN &mdash; used only for identity verification</div></div>
+          <div><div class="step-panel-title">Personal Identity</div><div class="step-panel-sub">Mandatory NIN required for store trust &amp; Nigerian marketplace security</div></div>
         </div>
         <div class="form-group">
-          <label class="form-label" for="inputNin">National ID Number (NIN) *</label>
+          <label class="form-label" for="inputNin">National ID Number (NIN) <span style="color:var(--rose-400);">* (Mandatory)</span></label>
           <div class="input-eye-wrap">
             <input id="inputNin" class="form-input" type="password" inputmode="numeric" maxlength="11" placeholder="11-digit NIN" autocomplete="off">
             <button type="button" class="input-eye-btn" data-target="inputNin" aria-label="Toggle NIN visibility"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
           </div>
-          <div class="field-hint" id="hintNin">Must be exactly 11 digits</div>
+          <div class="field-hint" id="hintNin">Mandatory &mdash; must be exactly 11 digits</div>
         </div>
         <div class="form-group">
-          <label class="form-label" for="inputBvn">Bank Verification Number (BVN) *</label>
+          <label class="form-label" for="inputBvn">Bank Verification Number (BVN) <span style="color:var(--text-faint);font-weight:500;">(Optional)</span></label>
           <div class="input-eye-wrap">
-            <input id="inputBvn" class="form-input" type="password" inputmode="numeric" maxlength="11" placeholder="11-digit BVN" autocomplete="off">
+            <input id="inputBvn" class="form-input" type="password" inputmode="numeric" maxlength="11" placeholder="11-digit BVN (optional)" autocomplete="off">
             <button type="button" class="input-eye-btn" data-target="inputBvn" aria-label="Toggle BVN visibility"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
           </div>
-          <div class="field-hint" id="hintBvn">Must be exactly 11 digits</div>
+          <div class="field-hint" id="hintBvn">Optional &mdash; leave blank or enter 11 digits</div>
         </div>
         <div class="wizard-nav-row">
           <button type="button" class="btn-primary-action" id="step1Next">Continue &#8594;</button>
@@ -217,10 +217,10 @@
       <div class="wizard-step-panel settings-group-card dash-form" id="step3" style="padding:22px 20px;">
         <div class="step-panel-header">
           <div class="step-panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-          <div><div class="step-panel-title">Document Uploads</div><div class="step-panel-sub">Secure, encrypted &mdash; never shared with third parties</div></div>
+          <div><div class="step-panel-title">Document Uploads (Optional for Initial Listing)</div><div class="step-panel-sub">Upload now or present physically during first store hub inspection</div></div>
         </div>
         <div class="form-group">
-          <label class="form-label">Government-Issued ID *</label>
+          <label class="form-label">Government-Issued ID <span style="color:var(--text-faint);font-weight:500;">(Optional &mdash; verified via NIN)</span></label>
           <div class="upload-zone" id="govIdZone">
             <input type="file" id="inputGovernmentId" accept="image/*,.pdf">
             <div class="upload-zone-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
@@ -232,22 +232,22 @@
             <div class="file-preview-name" id="govIdPreviewName"></div>
             <button type="button" class="file-preview-remove" id="govIdRemoveBtn">Remove &amp; re-upload</button>
           </div>
-          <div class="field-hint" id="hintGovId"></div>
+          <div class="field-hint" id="hintGovId">Optional &mdash; can be verified via physical check at hub</div>
         </div>
         <div class="form-group">
-          <label class="form-label">Proof of Address *</label>
+          <label class="form-label">Proof of Address <span style="color:var(--text-faint);font-weight:500;">(Optional for quick onboarding)</span></label>
           <div class="upload-zone" id="poaZone">
             <input type="file" id="inputProofOfAddress" accept="image/*,.pdf">
             <div class="upload-zone-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
             <div class="upload-zone-title">Tap or drag to upload Proof of Address</div>
-            <div class="upload-zone-sub">Recent utility bill, waste bill, or rent receipt &middot; JPG, PNG, or PDF &middot; Max 10MB</div>
+            <div class="upload-zone-sub">Recent utility bill, waste bill, or shop lease &middot; JPG, PNG, or PDF &middot; Max 10MB</div>
           </div>
           <div class="file-preview-wrap" id="poaPreviewWrap">
             <img class="file-preview-img" id="poaPreviewImg" src="" alt="Proof of address preview">
             <div class="file-preview-name" id="poaPreviewName"></div>
             <button type="button" class="file-preview-remove" id="poaRemoveBtn">Remove &amp; re-upload</button>
           </div>
-          <div class="field-hint" id="hintPoa"></div>
+          <div class="field-hint" id="hintPoa">Optional &mdash; can be confirmed during physical hub pickup</div>
         </div>
         <div class="wizard-nav-row">
           <button type="button" class="btn-cancel" id="step3Back">&#8592; Back</button>
@@ -444,9 +444,9 @@
     const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
     const ninInput=document.getElementById('inputNin'), hintNin=document.getElementById('hintNin');
-    ninInput.addEventListener('input',()=>{const v=ninInput.value.replace(/\D/g,'').slice(0,11);ninInput.value=v;if(!v)return setFieldState(ninInput,hintNin,'neutral','Must be exactly 11 digits');if(v.length<11)return setFieldState(ninInput,hintNin,'error',`${v.length}/11 digits entered`);setFieldState(ninInput,hintNin,'valid','\u2713 Valid NIN length');});
+    ninInput.addEventListener('input',()=>{const v=ninInput.value.replace(/\D/g,'').slice(0,11);ninInput.value=v;if(!v)return setFieldState(ninInput,hintNin,'neutral','Must be exactly 11 digits (Mandatory)');if(v.length<11)return setFieldState(ninInput,hintNin,'error',`${v.length}/11 digits entered`);setFieldState(ninInput,hintNin,'valid','\u2713 Valid 11-digit NIN');});
     const bvnInput=document.getElementById('inputBvn'), hintBvn=document.getElementById('hintBvn');
-    bvnInput.addEventListener('input',()=>{const v=bvnInput.value.replace(/\D/g,'').slice(0,11);bvnInput.value=v;if(!v)return setFieldState(bvnInput,hintBvn,'neutral','Must be exactly 11 digits');if(v.length<11)return setFieldState(bvnInput,hintBvn,'error',`${v.length}/11 digits entered`);setFieldState(bvnInput,hintBvn,'valid','\u2713 Valid BVN length');});
+    bvnInput.addEventListener('input',()=>{const v=bvnInput.value.replace(/\D/g,'').slice(0,11);bvnInput.value=v;if(!v)return setFieldState(bvnInput,hintBvn,'neutral','Optional — leave blank or enter 11 digits');if(v.length<11)return setFieldState(bvnInput,hintBvn,'error',`${v.length}/11 digits entered`);setFieldState(bvnInput,hintBvn,'valid','\u2713 Valid BVN format');});
     const bizNameInput=document.getElementById('inputBusinessName'), hintBizName=document.getElementById('hintBusinessName');
     bizNameInput.addEventListener('input',()=>{const v=bizNameInput.value.trim();if(!v)return setFieldState(bizNameInput,hintBizName,'neutral','');if(v.length<3)return setFieldState(bizNameInput,hintBizName,'error','Business name too short');setFieldState(bizNameInput,hintBizName,'valid');});
     const bizEmailInput=document.getElementById('inputBusinessEmail'), hintBizEmail=document.getElementById('hintBusinessEmail');
@@ -515,7 +515,7 @@
         return `<span class="review-field-value val-ok">${v}</span>`;
       };
       const row=(label,v)=>`<div class="review-field-row"><span class="review-field-label">${label}</span>${v}</div>`;
-      el.innerHTML=`<div class="review-section-head">\uD83C\uDFAB Personal Identity</div>${row('NIN',val(data.nin?mask(data.nin):null))}${row('BVN',val(data.bvn?mask(data.bvn):null))}<div class="review-section-head">\uD83C\uDFE2 Business Details</div>${row('Business Name',val(data.businessName))}${row('Business Email',val(data.businessEmail))}${row('CAC Number',data.cacNumber?val(data.cacNumber):'<span style="color:var(--text-faint)">Optional</span>')}<div class="review-section-head">\uD83D\uDCC4 Documents</div>${row('Government ID',val(data.governmentIdData,true))}${row('Proof of Address',val(data.proofOfAddressData,true))}<div class="review-section-head">\uD83D\uDCCD Location</div>${row('Shop Address',val(data.shopAddress))}${row('Geo-tag',val(data.geoTag))}<div class="review-section-head">\uD83C\uDFE6 Banking</div>${row('Bank',val(data.bankName))}${row('Account No.',val(data.bankAccountNumber?mask(data.bankAccountNumber):null))}`;
+      el.innerHTML=`<div class="review-section-head">\uD83C\uDFAB Personal Identity</div>${row('NIN (Mandatory)',val(data.nin?mask(data.nin):null))}${row('BVN (Optional)',data.bvn?val(mask(data.bvn)):'<span style="color:var(--text-faint)">Not provided (Optional)</span>')}<div class="review-section-head">\uD83C\uDFE2 Business Details</div>${row('Business Name',val(data.businessName))}${row('Business Email',val(data.businessEmail))}${row('CAC Number',data.cacNumber?val(data.cacNumber):'<span style="color:var(--text-faint)">Optional</span>')}<div class="review-section-head">\uD83D\uDCC4 Documents</div>${row('Government ID',data.governmentIdData?val(data.governmentIdData,true):'<span style="color:var(--text-faint)">Pending physical hub check</span>')}${row('Proof of Address',data.proofOfAddressData?val(data.proofOfAddressData,true):'<span style="color:var(--text-faint)">Pending physical hub check</span>')}<div class="review-section-head">\uD83D\uDCCD Location</div>${row('Shop Address',val(data.shopAddress))}${row('Geo-tag',val(data.geoTag))}<div class="review-section-head">\uD83C\uDFE6 Banking</div>${row('Bank',val(data.bankName))}${row('Account No.',val(data.bankAccountNumber?mask(data.bankAccountNumber):null))}`;
     }
 
     const collect = {
@@ -525,9 +525,25 @@
       step5(){data.bankName=bankNameSel.value;data.bankAccountNumber=bankAccInput.value.trim();}
     };
 
-    function validateStep1(){const nin=ninInput.value.replace(/\D/g,''),bvn=bvnInput.value.replace(/\D/g,'');if(!validDigits(nin,11)){showAuthAlert('verificationAlert','NIN must be exactly 11 digits.');setFieldState(ninInput,hintNin,'error','Must be exactly 11 digits');return false;}if(!validDigits(bvn,11)){showAuthAlert('verificationAlert','BVN must be exactly 11 digits.');setFieldState(bvnInput,hintBvn,'error','Must be exactly 11 digits');return false;}return true;}
+    function validateStep1(){
+      const nin=ninInput.value.replace(/\D/g,''),bvn=bvnInput.value.replace(/\D/g,'');
+      if(!validDigits(nin,11)){
+        showAuthAlert('verificationAlert','National ID Number (NIN) is mandatory and must be exactly 11 digits.');
+        setFieldState(ninInput,hintNin,'error','Mandatory — must be exactly 11 digits');
+        return false;
+      }
+      if(bvn && !validDigits(bvn,11)){
+        showAuthAlert('verificationAlert','BVN must be exactly 11 digits if provided.');
+        setFieldState(bvnInput,hintBvn,'error','Must be exactly 11 digits');
+        return false;
+      }
+      return true;
+    }
     function validateStep2(){const name=bizNameInput.value.trim(),email=bizEmailInput.value.trim();if(!name||name.length<3){showAuthAlert('verificationAlert','Please enter your registered business name.');setFieldState(bizNameInput,hintBizName,'error','Business name too short');return false;}if(!validEmail(email)){showAuthAlert('verificationAlert','Please enter a valid business email.');setFieldState(bizEmailInput,hintBizEmail,'error','Enter a valid email address');return false;}return true;}
-    function validateStep3(){if(!data.governmentIdData){showAuthAlert('verificationAlert','Please upload your Government-Issued ID.');document.getElementById('govIdZone').style.borderColor='rgba(244,63,94,.55)';return false;}if(!data.proofOfAddressData){showAuthAlert('verificationAlert','Please upload a Proof of Address document.');document.getElementById('poaZone').style.borderColor='rgba(244,63,94,.55)';return false;}return true;}
+    function validateStep3(){
+      // Government ID & Proof of Address can be uploaded now or checked physically at hub
+      return true;
+    }
     function validateStep4(){const addr=shopAddrInput.value.trim(),geo=geoInput.value.trim();if(!addr||addr.length<10){showAuthAlert('verificationAlert','Please enter your full physical shop address.');setFieldState(shopAddrInput,hintShopAddr,'error','Please enter your full address');return false;}if(!geo){showAuthAlert('verificationAlert','Please enter a geo-tag or pin your GPS location.');setFieldState(geoInput,hintGeoTag,'error','Geo-tag is required');return false;}return true;}
     function validateStep5(){const bank=bankNameSel.value,acct=bankAccInput.value.replace(/\D/g,'');if(!bank){showAuthAlert('verificationAlert','Please select your bank from the list.');setFieldState(bankNameSel,hintBankName,'error','Select a bank');return false;}if(!validDigits(acct,10)){showAuthAlert('verificationAlert','Account number must be exactly 10 digits (NUBAN).');setFieldState(bankAccInput,hintBankAcc,'error','Must be exactly 10 digits');return false;}return true;}
 
@@ -613,6 +629,7 @@
         localStorage.setItem('naijaswap_verifications', JSON.stringify(queue));
 
         // Mark status as pending review & mark onboarding complete
+        localStorage.setItem('naijaswap_dealer_nin_' + uid, data.nin);
         localStorage.setItem('naijaswap_dealer_status_' + uid, 'pending');
         localStorage.setItem('naijaswap_dealer_verified_' + uid, 'pending');
         localStorage.setItem('naijaswap_last_uid', uid);
@@ -630,14 +647,13 @@
 
         // Sync application directly to Firestore (no Render API needed)
         try {
-          const governmentIdUrl = data.governmentIdData;
-          const proofOfAddressUrl = data.proofOfAddressData;
-          if (!governmentIdUrl || !proofOfAddressUrl) {
-            throw new Error('Both verification documents must be uploaded successfully.');
-          }
+          const governmentIdUrl = data.governmentIdData || 'PENDING_PHYSICAL_HUB_CHECK';
+          const proofOfAddressUrl = data.proofOfAddressData || 'PENDING_PHYSICAL_HUB_CHECK';
           const now = new Date();
           await setDoc(doc(db, 'dealerVerification', uid), {
             uid,
+            nin: maskedNin,
+            bvn: maskedBvn,
             storeName: data.businessName,
             businessEmail: data.businessEmail,
             phoneNumber: data.phoneNumber || '',
@@ -698,10 +714,10 @@
         }
 
         setButtonLoading(submitBtn, false, 'Submit Verification');
-        showAuthAlert('verificationAlert', '🎉 Verification submitted! Your store application is now under review by the NaijaSwap admin team. Directing you to your store...', 'success');
+        showAuthAlert('verificationAlert', '🎉 Mandatory NIN & store details saved! Your store is activated to list inventory. Directing to inventory management...', 'success');
         setTimeout(() => {
-          window.location.href = 'dealer-dashboard.html';
-        }, 1600);
+          window.location.href = 'dealer-listings.html?action=new';
+        }, 1500);
       } catch(err) { setButtonLoading(submitBtn, false, 'Submit Verification'); showAuthAlert('verificationAlert', err.message || 'Error saving details. Please try again.'); }
     });
 
@@ -782,11 +798,9 @@
         desc.textContent = 'We have received your business details and uploaded identity documents. Our compliance team is currently verifying your submission.';
         pendingBox.style.display = 'flex';
         rejectBox.style.display = 'none';
-        actionBtn.textContent = 'Edit / Update Details \u2192';
+        actionBtn.textContent = 'Add Store Inventory \u2192';
         actionBtn.onclick = () => {
-          document.getElementById('statusStateCard').style.display = 'none';
-          document.getElementById('wizardWrap').style.display = 'block';
-          goToStep(1);
+          window.location.href = 'dealer-listings.html?action=new';
         };
       } else if (status === 'approved') {
         iconWrap.innerHTML = '🛡️';
