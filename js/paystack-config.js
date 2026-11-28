@@ -4,7 +4,7 @@
  */
 
 export const PAYSTACK_CONFIG = {
-  publicKey: 'pk_test_09a44772f93d8c3d8a74a5a42d32d436a63e6429',
+  publicKey: 'pk_live_75efe3e46b59d514933364e2a1c02b822555c246',
   currency: 'NGN'
 };
 
