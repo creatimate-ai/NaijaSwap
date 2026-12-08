@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NaijaSwap — Explore Verified Phone Swaps</title>
+  <meta name="description" content="Browse verified smartphones for swap across Nigeria, calculate top-up valuations, and request swaps from trusted stores.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#080C0E">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+
+
+  <!-- Ambient Glows -->
+  <div class="dash-glow dash-glow-1" aria-hidden="true"></div>
+  <div class="dash-glow dash-glow-2" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="dash-header">
+    <div class="dash-header-left">
+      <a href="dashboard.html" class="brand-logo" aria-label="NaijaSwap Home">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M7 16L3 12M3 12L7 8M3 12L17 12"/>
+            <path d="M17 8L21 12M21 12L17 16M21 12L7 12"/>
+          </svg>
+        </div>
+        <span class="brand-name">Naija<span>Swap</span></span>
+      </a>
+      <span class="role-tag role-tag-swapper">
+        <span>🔄</span>
+        <span>Swapper</span>
+      </span>
+    </div>
+
+    <div class="dash-header-right" style="display: flex; align-items: center; gap: 10px;">
+      <!-- Prominent List / Swap My Phone Action Button -->
+      <a href="my-swaps.html?action=list-phone" class="btn-primary-action header-swap-btn" id="headerListPhoneBtn" title="Swap My Phone" aria-label="Swap My Phone">
+        <svg class="header-swap-btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span class="header-swap-btn-text">Swap My Phone</span>
+      </a>
+
+      <!-- Notification Icon Button beside profile picture -->
+      <a href="alerts.html" class="header-notif-btn" id="headerNotifBtn" title="Alerts & Notifications" style="position: relative; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--glass-border); color: #FFF; text-decoration: none;">
+        <span class="header-notif-badge" id="headerNotifBadge" style="display: none; position: absolute; top: -2px; right: -2px; background: #EF4444; color: #FFF; font-size: 0.65rem; font-weight: 800; border-radius: 50%; min-width: 18px; height: 18px; line-height: 18px; text-align: center; border: 2px solid #080C0E; padding: 0 4px;">0</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </a>
+
+      <!-- User Menu -->
+      <div class="user-menu-wrapper">
+        <button type="button" class="user-profile-btn" id="userMenuBtn" aria-expanded="false" aria-haspopup="true">
+          <div class="user-avatar" id="headerAvatarFallback"></div>
+          <span class="user-name-text" id="headerUserName">Swapper</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+
+        <div class="user-dropdown" id="userDropdown">
+          <button type="button" class="dropdown-item" id="openOnboardingTourBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Getting Started Guide</span>
+          </button>
+          <button type="button" class="dropdown-item" id="openQuickSwapModalBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span>Swap &amp; Value Valuation</span>
+          </button>
+          <a href="account.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>Profile</span>
+          </a>
+          <a href="my-swaps.html" class="dropdown-item" id="openMySwapsFromMenu">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16L3 12M3 12L7 8M3 12L17 12"/><path d="M17 8L21 12M21 12L17 16M21 12L7 12"/></svg>
+            <span>My Swap Requests</span>
+          </a>
+          <a href="inbox.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Inbox &amp; Messages</span>
+          </a>
+          <a href="alerts.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Alerts &amp; Notifications</span>
+          </a>
+          <a href="support.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Support &amp; Help Desk</span>
+          </a>
+          <button type="button" class="dropdown-item dropdown-item-danger btn-dash-logout">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Swapper Dashboard Content -->
+  <main class="dash-main" id="main-content">
+    <h1 class="sr-only">Browse Verified Smartphone Swap Deals</h1>
+
+    <!-- Search Area -->
+    <div class="search-container">
+      <div class="search-input-wrap">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          type="text" 
+          id="phoneSearchInput" 
+          class="search-input" 
+          placeholder="Search iPhone models (e.g. iPhone 15 Pro)..."
+          autocomplete="off"
+        >
+        <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear search">&times;</button>
+      </div>
+    </div>
+
+    <!-- Horizontally Scrollable Brand Filters & Filter Trigger -->
+    <div class="brand-chips-row" role="tablist" aria-label="Filter by brand">
+      <button type="button" class="brand-chip active" data-brand="All">Apple & Samsung</button>
+      <button type="button" class="brand-chip" data-brand="iPhone">iPhone</button>
+      <button type="button" class="brand-chip" data-brand="Samsung">Samsung</button>
+      <button type="button" class="brand-chip brand-chip-swap" id="quickSwapChip" title="Show only devices accepting phone swaps">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 16L3 12M3 12L7 8M3 12L17 12"/><path d="M17 8L21 12M21 12L17 16M21 12L7 12"/></svg>
+        <span>Swap Ready</span>
+      </button>
+      <button type="button" class="brand-chip" id="quickSavedChip" title="Show only saved listings">
+        <span>♥ Saved</span>
+      </button>
+
+      <!-- Quick Reset Pill (Shows when non-brand filters are applied) -->
+      <button type="button" class="brand-chip quick-reset-chip" id="quickResetChip" style="display: none;" title="Reset all filters">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <span>Reset</span>
+      </button>
+
+      <!-- Filter Modal Trigger Button -->
+      <button type="button" class="brand-chip brand-chip-filter" id="toggleFilterPanelBtn" aria-label="Open filter settings" style="margin-left: auto; display: flex; align-items: center; gap: 6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+        <span>Filter</span>
+        <span class="filter-count-badge" id="filterCountBadge" style="display: none;">0</span>
+      </button>
+    </div>
+
+    <!-- Featured Deals Header Row -->
+    <div class="featured-deals-header">
+      <div class="featured-deals-title-wrap">
+        <span class="featured-deals-flame" aria-hidden="true">🔥</span>
+        <h2 class="featured-deals-title">Featured Deals</h2>
+        <span class="featured-deals-accent-bar" aria-hidden="true"></span>
+      </div>
+      <div class="featured-deals-sort-wrap">
+        <div class="featured-sort-pill">
+          <select id="sortListingsSelect" class="featured-sort-select" aria-label="Sort phone listings">
+            <option value="featured">Featured Deals</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="battery_desc">Battery: Highest First</option>
+            <option value="newest">Recently Listed</option>
+          </select>
+          <svg class="select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Sub-Toolbar: Live Count -->
+    <div class="listings-results-bar">
+      <div class="results-count-wrap">
+        <span class="results-dot-pulse" aria-hidden="true"></span>
+        <span class="results-count-text" id="listingsCountText" aria-live="polite" role="status">Exploring verified phones...</span>
+      </div>
+    </div>
+
+    <!-- Phone Listings Grid (Main Focus of Swapper Dashboard) -->
+    <div class="phones-grid" id="phonesGrid">
+      <!-- Default Skeleton Placeholders (Cleared when dynamic listings load) -->
+      <article class="skeleton-phone-card" aria-hidden="true">
+        <div class="skeleton-media skeleton-shimmer"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-meta-line skeleton-shimmer"></div>
+          <div class="skeleton-title-line skeleton-shimmer"></div>
+          <div class="skeleton-price-line skeleton-shimmer"></div>
+          <div class="skeleton-specs-line skeleton-shimmer"></div>
+          <div class="skeleton-callout-line skeleton-shimmer"></div>
+        </div>
+        <div class="skeleton-footer"><div class="skeleton-btn skeleton-shimmer"></div></div>
+      </article>
+      <article class="skeleton-phone-card" aria-hidden="true">
+        <div class="skeleton-media skeleton-shimmer"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-meta-line skeleton-shimmer"></div>
+          <div class="skeleton-title-line skeleton-shimmer"></div>
+          <div class="skeleton-price-line skeleton-shimmer"></div>
+          <div class="skeleton-specs-line skeleton-shimmer"></div>
+          <div class="skeleton-callout-line skeleton-shimmer"></div>
+        </div>
+        <div class="skeleton-footer"><div class="skeleton-btn skeleton-shimmer"></div></div>
+      </article>
+      <article class="skeleton-phone-card" aria-hidden="true">
+        <div class="skeleton-media skeleton-shimmer"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-meta-line skeleton-shimmer"></div>
+          <div class="skeleton-title-line skeleton-shimmer"></div>
+          <div class="skeleton-price-line skeleton-shimmer"></div>
+          <div class="skeleton-specs-line skeleton-shimmer"></div>
+          <div class="skeleton-callout-line skeleton-shimmer"></div>
+        </div>
+        <div class="skeleton-footer"><div class="skeleton-btn skeleton-shimmer"></div></div>
+      </article>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state-box" id="emptyState" style="display: none;">
+      <div class="empty-state-icon">📱</div>
+      <h3 class="empty-state-title">No phones found</h3>
+      <p class="empty-state-desc">We couldn't find any available phones matching your current search or filters. Try adjusting your brand, storage, or location options.</p>
+      <button type="button" class="btn-primary-action" id="emptyResetBtn">Reset Filters</button>
+    </div>
+
+  </main>
+
+  <!-- ==========================================================================
+       SWAPPER MOBILE BOTTOM NAVIGATION (HOME | MY SWAPS | INBOX | MORE)
+       ========================================================================== -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a href="dashboard.html" class="bottom-nav-item active" id="navHomeBtn" title="Browse Phones" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>Home</span>
+    </a>
+    <a href="my-swaps.html?action=list-phone" class="bottom-nav-item" id="navSwapBtn" title="List & Swap Phone" style="color: var(--emerald-400); font-weight: 700;">
+      <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--emerald-400), var(--cyan-400)); color: #000; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 900; margin: 0 auto 2px auto; box-shadow: 0 2px 10px rgba(0, 210, 106, 0.45);">+</div>
+      <span>Swap</span>
+    </a>
+    <a href="my-swaps.html" class="bottom-nav-item" id="navMySwapsBtn" title="My Swaps">
+      <span class="bottom-nav-badge" id="mobileSwapsBadge" style="display: none;">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 16L3 12M3 12L7 8M3 12L17 12"></path><path d="M17 8L21 12M21 12L17 16M21 12L7 12"></path></svg>
+      <span>My Swaps</span>
+    </a>
+    <a href="inbox.html" class="bottom-nav-item" id="navInboxBtn" title="Messages &amp; Inbox">
+      <span class="bottom-nav-badge" id="mobileInboxBadge" style="display: none;">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span>Inbox</span>
+    </a>
+    <a href="more.html" class="bottom-nav-item" id="navMoreBtn" title="More">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+      <span>More</span>
+    </a>
+  </nav>
+
+  <!-- ==========================================================================
+       MODAL: NOTIFICATIONS POPUP
+       ========================================================================== -->
+  <div class="modal-backdrop" id="notifModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Notifications</h2>
+        <button type="button" class="modal-close-btn" id="closeNotifModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="notifListContainer" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.85rem;">
+          No unread notifications right now.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: READY TO SWAP OR SELL (QUICK VALUATION POPUP)
+       ========================================================================== -->
+  <div class="modal-backdrop" id="quickSwapModal" role="dialog" aria-modal="true" aria-labelledby="quickSwapModalTitle">
+    <div class="modal-card" style="max-width: 500px; background: linear-gradient(155deg, rgba(14, 25, 21, 0.98), rgba(8, 14, 18, 0.99)); border: 1.5px solid var(--emerald-border); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(0, 210, 106, 0.15); border-radius: var(--radius-xl); padding: 26px 24px;">
+      
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
+        <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 210, 106, 0.15); border: 1px solid var(--emerald-border); padding: 5px 12px; border-radius: 20px; font-size: 0.76rem; font-weight: 800; color: var(--emerald-400);">
+          <span>⚡ Instant AI Valuation</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeQuickSwapModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <h2 id="quickSwapModalTitle" style="font-size: 1.45rem; font-weight: 900; color: #FFF; margin: 0 0 10px 0; line-height: 1.25; letter-spacing: -0.015em;">
+        Ready to Swap or Sell Your Phone?
+      </h2>
+
+      <p style="font-size: 0.92rem; color: var(--text-dim); margin: 0 0 18px 0; line-height: 1.55;">
+        List your current phone in under 60 seconds. Get an instant trade-in credit valuation and upgrade safely at verified hubs in Lagos, Abuja &amp; Port Harcourt.
+      </p>
+
+      <!-- Trust & Speed Highlights -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 22px;">
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 10px 6px; text-align: center;">
+          <div style="font-size: 1.1rem; margin-bottom: 3px;">⚡</div>
+          <div style="font-size: 0.72rem; font-weight: 700; color: #FFF;">Under 60s</div>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 10px 6px; text-align: center;">
+          <div style="font-size: 1.1rem; margin-bottom: 3px;">🛡️</div>
+          <div style="font-size: 0.72rem; font-weight: 700; color: #FFF;">Escrow Safe</div>
+        </div>
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 10px 6px; text-align: center;">
+          <div style="font-size: 1.1rem; margin-bottom: 3px;">🏬</div>
+          <div style="font-size: 0.72rem; font-weight: 700; color: #FFF;">Verified Hubs</div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <a href="my-swaps.html?action=list-phone" class="btn-primary-action" style="text-decoration: none; padding: 13px 20px; font-weight: 800; font-size: 0.94rem; border-radius: var(--radius-lg); box-shadow: 0 4px 20px rgba(0, 210, 106, 0.35); display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>List &amp; Value My Phone</span>
+        </a>
+        <a href="iphone-swap.html" class="header-icon-btn" style="text-decoration: none; width: 100%; padding: 12px 18px; font-weight: 700; font-size: 0.88rem; border-radius: var(--radius-lg); color: #FFF; border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;">
+          <span>Top-Up Calculator &rarr;</span>
+        </a>
+        <button type="button" id="dismissQuickSwapModal" style="background: transparent; border: none; color: var(--text-muted); font-size: 0.82rem; padding: 6px 0 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s ease;">
+          Maybe later
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/app-enhancements.js"></script>
+  <script type="module">
+    import { NaijaSwapData } from './js/dashboard-data.js';
+    import { initOnboarding, openOnboardingModal } from './js/onboarding.js';
+    import { renderAvatarElement } from './js/profile.js';
+
+    let currentUserId = 'user_guest';
+    let currentUserName = 'Swapper';
+    let currentUserEmail = '';
+
+    // Synchronous initial cache read from localStorage
+    try {
+      const stored = localStorage.getItem('naijaswap_user');
+      if (stored) {
+        const u = JSON.parse(stored);
+        currentUserId = u.uid || 'user_guest';
+        currentUserName = u.displayName || (u.email ? u.email.split('@')[0] : 'Swapper');
+        currentUserEmail = u.email || '';
+
+        const nameEl = document.getElementById('headerUserName');
+        const avatarEl = document.getElementById('headerAvatarFallback');
+        if (nameEl) nameEl.textContent = currentUserName;
+        if (avatarEl) {
+          renderAvatarElement(avatarEl, currentUserId, currentUserName, u);
+        }
+      }
+    } catch (e) {}
+
+    // DOM Elements
+    const phonesGrid = document.getElementById('phonesGrid');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('phoneSearchInput');
+    const searchClearBtn = document.getElementById('searchClearBtn');
+    const brandChips = document.querySelectorAll('.brand-chip');
+    const filterBrand = document.getElementById('filterBrand');
+    const filterStorage = document.getElementById('filterStorage');
+    const filterCondition = document.getElementById('filterCondition');
+    const filterLocation = document.getElementById('filterLocation');
+    const resetBtn = document.getElementById('resetFiltersBtn');
+    const emptyResetBtn = document.getElementById('emptyResetBtn');
+
+    // Modals
+    const mySwapsModal = document.getElementById('mySwapsModal');
+    const closeMySwapsModal = document.getElementById('closeMySwapsModal');
+    const notifModal = document.getElementById('notifModal');
+    const closeNotifModal = document.getElementById('closeNotifModal');
+    const notifBtn = document.getElementById('notifBtn');
+    const navNotifBtn = document.getElementById('navNotifBtn');
+    const navMySwapsBtn = document.getElementById('navMySwapsBtn');
+    const openMySwapsFromMenu = document.getElementById('openMySwapsFromMenu');
+    const userMenuBtn = document.getElementById('userMenuBtn');
+    const userDropdown = document.getElementById('userDropdown');
+    const mobileSwapsBadge = document.getElementById('mobileSwapsBadge');
+
+    let activeBrand = 'All';
+    let swapOnlyFilter = false;
+    let savedOnlyFilter = false;
+
+    // Helpers for card rendering
+    function formatPrice(val) {
+      const num = typeof val === 'number' ? val : (parseFloat(String(val || '').replace(/[^0-9.]/g, '')) || 0);
+      return num.toLocaleString();
+    }
+
+    function isRawUid(str) {
+      if (!str || typeof str !== 'string') return true;
+      const s = str.trim();
+      if (s.length >= 18 && !s.includes(' ') && /^[a-zA-Z0-9_-]+$/.test(s)) return true;
+      if (/^(store_|user_|dealer_)[a-zA-Z0-9]+$/i.test(s)) return true;
+      return false;
+    }
+
+    function shortenLocation(loc) {
+      if (!loc) return 'Lagos, Nigeria';
+      const parts = loc.split(',').map(p => p.trim());
+      if (parts.length >= 2) {
+        return `${parts[parts.length - 2]}, ${parts[parts.length - 1]}`;
+      }
+      return loc;
+    }
+
+    function getBrandBadgeHtml(brand) {
+      const b = String(brand || '').toLowerCase();
+      if (b.includes('apple') || b.includes('iphone')) {
+        return `<span class="badge-brand badge-brand-apple"><svg width="11" height="11" viewBox="0 0 170 170" fill="currentColor"><path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.69-7.85-11.97-14.42-5.77-8.87-10.22-19.14-13.35-30.82-3.13-11.68-4.7-22.75-4.7-33.21 0-14.44 3.73-26.68 11.19-36.72 7.46-10.04 16.98-15.19 28.56-15.45 4.35 0 9.29 1.15 14.82 3.45 5.53 2.3 9.4 3.51 11.62 3.63 1.74-.12 5.89-1.4 12.45-3.84 6.56-2.45 11.96-3.48 16.2-3.1 12.01.99 21.6 5.48 28.77 13.48-10.56 6.4-15.74 15.22-15.54 26.47.2 9.04 3.69 16.71 10.47 23.01 6.78 6.3 14.88 9.94 24.31 10.92-2.3 6.96-5.18 14.28-8.65 21.95zm-29.43-108.7c0-7.39 2.64-14.24 7.92-20.55 5.28-6.31 11.75-10.05 19.41-11.23.44 2.87.66 5.43.66 7.68 0 7.39-2.73 14.34-8.19 20.85-5.46 6.51-12.08 10.28-19.86 11.31-.07-2.69.06-5.38.06-8.06z"/></svg>Apple</span>`;
+      }
+      if (b.includes('samsung') || b.includes('galaxy')) {
+        return `<span class="badge-brand badge-brand-samsung">SAMSUNG</span>`;
+      }
+      return `<span class="badge-brand badge-brand-generic">${escapeHtml(brand || 'Device')}</span>`;
+    }
+
+    function getDeviceColorHex(colorName) {
+      const c = String(colorName || '').toLowerCase();
+      if (c.includes('black') || c.includes('midnight') || c.includes('dark')) return '#18181b';
+      if (c.includes('purple') || c.includes('violet') || c.includes('lavender')) return '#8b5cf6';
+      if (c.includes('blue') || c.includes('pacific') || c.includes('sierra')) return '#0ea5e9';
+      if (c.includes('gray') || c.includes('grey') || c.includes('space') || c.includes('titanium')) return '#9ca3af';
+      if (c.includes('gold') || c.includes('yellow')) return '#f59e0b';
+      if (c.includes('white') || c.includes('starlight') || c.includes('silver')) return '#f1f5f9';
+      if (c.includes('green') || c.includes('alpine')) return '#10b981';
+      if (c.includes('red')) return '#ef4444';
+      if (c.includes('pink') || c.includes('rose')) return '#f43f5e';
+      return '#94a3b8';
+    }
+
+    function formatConditionGrade(grade) {
+      const g = String(grade || '').trim();
+      if (!g) return 'Grade A • Pristine';
+      if (g.toLowerCase().includes('grade b')) {
+        return g.includes('•') ? g : 'Grade B • Good';
+      }
+      if (g.toLowerCase().includes('grade a')) {
+        if (g.toLowerCase().includes('pristine')) return 'Grade A • Pristine';
+        if (g.toLowerCase().includes('excellent')) return 'Grade A • Excellent';
+        if (g.toLowerCase().includes('good')) return 'Grade A • Good';
+        if (g.toLowerCase().includes('clean') || g.toLowerCase().includes('like new')) return 'Grade A • Pristine';
+        return g.includes('•') ? g : 'Grade A • Pristine';
+      }
+      if (g.toLowerCase().includes('brand new') || g.toLowerCase().includes('sealed')) return 'Brand New • Sealed';
+      return g;
+    }
+
+    function formatShortWarranty(warranty) {
+      const w = String(warranty || '').trim();
+      if (!w) return '30-Day Warranty';
+      if (w.includes('30')) return '30-Day Warranty';
+      if (w.includes('60')) return '60-Day Warranty';
+      if (w.includes('90')) return '90-Day Warranty';
+      if (w.toLowerCase().includes('1 year') || w.toLowerCase().includes('year')) return '1-Year Warranty';
+      return w;
+    }
+
+    function getSavedListingIds() {
+      try {
+        return JSON.parse(localStorage.getItem('naijaswap_saved_listings') || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveListingIds(ids) {
+      localStorage.setItem('naijaswap_saved_listings', JSON.stringify([...new Set(ids)]));
+    }
+
+    // Render Phone Listings to Grid
+    let allListingsCache = null;
+
+    async function renderPhoneListings() {
+      if (!allListingsCache) {
+        const initialFilters = {
+          brand: 'All',
+          storage: 'All',
+          condition: 'All',
+          location: 'All',
+          query: ''
+        };
+        try {
+          allListingsCache = await NaijaSwapData.getListingsRemote(initialFilters);
+        } catch (error) {
+          console.warn('[NaijaSwap] Remote listings unavailable; using cached listings.', error);
+          allListingsCache = NaijaSwapData.getListings(initialFilters);
+        }
+      }
+
+      let listings = [...allListingsCache];
+
+      // Existing basic filters
+      if (activeBrand !== 'All') {
+        listings = listings.filter(phone => phone.brand.toLowerCase() === activeBrand.toLowerCase() || (activeBrand === 'iPhone' && phone.brand === 'Apple'));
+      }
+      if (filterBrand && filterBrand.value !== 'All') {
+        listings = listings.filter(phone => phone.brand.toLowerCase() === filterBrand.value.toLowerCase() || (filterBrand.value === 'Apple' && phone.brand === 'Apple') || (filterBrand.value === 'Samsung' && phone.brand === 'Samsung'));
+      }
+      if (filterStorage && filterStorage.value !== 'All') {
+        listings = listings.filter(phone => phone.storage === filterStorage.value);
+      }
+      if (filterCondition && filterCondition.value !== 'All') {
+        listings = listings.filter(phone => (phone.condition || '').toLowerCase().includes(filterCondition.value.toLowerCase()));
+      }
+      if (filterLocation && filterLocation.value !== 'All') {
+        listings = listings.filter(phone => (phone.location || '').toLowerCase().includes(filterLocation.value.toLowerCase()));
+      }
+      if (searchInput && searchInput.value.trim()) {
+        const q = searchInput.value.trim().toLowerCase();
+        listings = listings.filter(phone => 
+          (phone.model || '').toLowerCase().includes(q) ||
+          (phone.brand || '').toLowerCase().includes(q) ||
+          (phone.color || '').toLowerCase().includes(q) ||
+          (phone.storage || '').toLowerCase().includes(q) ||
+          (phone.location || '').toLowerCase().includes(q)
+        );
+      }
+
+      // Quick Swap Only Filter or Modal Checkbox
+      const panelSwapAllowed = document.getElementById('panelSwapAllowed');
+      if (swapOnlyFilter || (panelSwapAllowed && panelSwapAllowed.checked)) {
+        listings = listings.filter(phone => phone.isSwapAllowed !== false);
+      }
+
+      if (savedOnlyFilter) {
+        const savedIds = getSavedListingIds();
+        listings = listings.filter(phone => savedIds.includes(String(phone.id)));
+      }
+
+      // Additional Modal Filters (Price Range)
+      const panelMinPrice = document.getElementById('panelMinPrice');
+      const panelMaxPrice = document.getElementById('panelMaxPrice');
+
+      if (panelMinPrice && panelMinPrice.value) {
+        const min = parseInt(panelMinPrice.value);
+        listings = listings.filter(phone => {
+          const price = phone.cashOutrightPrice || phone.marketValue || 0;
+          return price >= min;
+        });
+      }
+      if (panelMaxPrice && panelMaxPrice.value) {
+        const max = parseInt(panelMaxPrice.value);
+        listings = listings.filter(phone => {
+          const price = phone.cashOutrightPrice || phone.marketValue || 0;
+          return price <= max;
+        });
+      }
+
+      // Sorting with Priority Placement for Premium Dealers
+      const sortSelect = document.getElementById('sortListingsSelect');
+      const sortVal = sortSelect ? sortSelect.value : 'featured';
+
+      listings.sort((a, b) => {
+        const aPrem = a.isPremiumDealer ? 1 : 0;
+        const bPrem = b.isPremiumDealer ? 1 : 0;
+        if (aPrem !== bPrem) {
+          return bPrem - aPrem; // Premium dealers receive priority placement
+        }
+        if (sortVal === 'price_asc') {
+          return (a.cashOutrightPrice || a.marketValue || 0) - (b.cashOutrightPrice || b.marketValue || 0);
+        } else if (sortVal === 'price_desc') {
+          return (b.cashOutrightPrice || b.marketValue || 0) - (a.cashOutrightPrice || a.marketValue || 0);
+        } else if (sortVal === 'battery_desc') {
+          const getBatteryNum = p => parseInt(String(p.battery || p.batteryHealth || '0').replace(/\D/g, ''), 10) || 0;
+          return getBatteryNum(b) - getBatteryNum(a);
+        } else if (sortVal === 'newest') {
+          return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+        }
+        return 0;
+      });
+
+      // Live inventory counter update
+      const listingsCountText = document.getElementById('listingsCountText');
+      if (listingsCountText) {
+        if (listings.length === 0) {
+          listingsCountText.innerHTML = 'No phones matching filters';
+        } else {
+          listingsCountText.innerHTML = `Showing <strong>${listings.length}</strong> verified ${listings.length === 1 ? 'phone' : 'phones'} available for swap`;
+        }
+      }
+
+      if (listings.length === 0) {
+        phonesGrid.innerHTML = '';
+        emptyState.style.display = 'flex';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      phonesGrid.innerHTML = '';
+
+      listings.forEach(phone => {
+        const card = document.createElement('article');
+        const isOutOfStock = phone.quantityInStock === 0 || phone.status === 'out_of_stock' || phone.status === 'sold';
+        card.className = `phone-card fade-in-content ${isOutOfStock ? 'phone-card-out-of-stock' : ''}`;
+        card.setAttribute('data-id', phone.id);
+
+        const isSwapAllowed = phone.isSwapAllowed !== false;
+        const brandBadge = getBrandBadgeHtml(phone.brand);
+        const cleanGradeText = formatConditionGrade(phone.conditionGrade || phone.condition || 'Grade A • Pristine');
+
+        let batteryText = '';
+        if (phone.battery) {
+          batteryText = String(phone.battery).includes('%') ? phone.battery : `${phone.battery}%`;
+        } else if (phone.batteryHealth) {
+          batteryText = `${phone.batteryHealth}%`;
+        } else {
+          batteryText = '95%';
+        }
+
+        let storeName = phone.storeName;
+        if (!storeName || isRawUid(storeName)) {
+          storeName = 'Ozzie Gadget';
+        }
+        const shortLoc = shortenLocation(phone.location);
+        const price = phone.cashOutrightPrice || phone.marketValue || 0;
+        const warrantyText = formatShortWarranty(phone.storeWarranty || phone.warranty || '30-Day Warranty');
+        const imageSrc = phone.image || 'assets/iPhone 15 Pro.jpg';
+        const savedListingIds = getSavedListingIds();
+        const isSaved = savedListingIds.includes(String(phone.id));
+
+        card.innerHTML = `
+          <!-- Media Header -->
+          <div class="phone-card-media">
+            <div class="media-top-badges">
+              <div class="badge-brand-wrap">${brandBadge}</div>
+              <div class="badge-swap-wrap">
+                ${isOutOfStock 
+                  ? `<span class="badge-swap badge-stock-swapped">● Swapped</span>`
+                  : isSwapAllowed
+                    ? `<span class="badge-swap badge-swap-avail" title="Direct swap accepted">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 16L3 12M3 12L7 8M3 12L17 12"/><path d="M17 8L21 12M21 12L17 16M21 12L7 12"/></svg>
+                        <span>Swap Available</span>
+                       </span>`
+                    : `<span class="badge-swap badge-cash-only">💵 Cash Only</span>`
+                }
+              </div>
+            </div>
+
+            <img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(phone.brand || '')} ${escapeHtml(phone.model)}" class="phone-card-img" loading="lazy" onerror="this.onerror=null;this.src='assets/iPhone 15 Pro.jpg';" style="${isOutOfStock ? 'filter: grayscale(0.6) opacity(0.8);' : ''}">
+
+            <div class="media-bottom-badges">
+              <span class="badge-grade badge-grade-cyan">${escapeHtml(cleanGradeText)}</span>
+              ${batteryText ? `
+                <span class="badge-battery badge-battery-dark" title="Battery Health">
+                  <span class="bat-icon">🔋</span>
+                  <span>${escapeHtml(batteryText)}</span>
+                </span>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Body -->
+          <div class="phone-card-body">
+            <!-- Dealer & Hub Meta Row -->
+            <div class="card-vendor-row">
+              <div class="vendor-wrap">
+                <span class="vendor-check-circle" title="Verified Hub Dealer">
+                  <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </span>
+                <span class="vendor-name" title="${escapeHtml(storeName)}">${escapeHtml(storeName)}</span>
+              </div>
+              <span class="card-meta-divider">|</span>
+              <div class="location-wrap" title="${escapeHtml(phone.location || 'Nigeria')}">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span class="location-name">${escapeHtml(shortLoc)}</span>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <h3 class="card-title">${escapeHtml(phone.model)}</h3>
+
+            <!-- Price -->
+            <div class="card-price">
+              <span class="price-currency">₦</span><span class="price-val">${formatPrice(price)}</span>
+            </div>
+
+            <!-- Key Specs Chips Row -->
+            <div class="card-specs-row">
+              <span class="spec-chip spec-chip-storage" title="Storage Capacity">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>${escapeHtml(phone.storage || '128GB')}</span>
+              </span>
+
+              <span class="spec-chip spec-chip-color" title="Color Finish">
+                <span class="color-dot" style="background: ${getDeviceColorHex(phone.color)};"></span>
+                <span>${escapeHtml(phone.color || 'Standard')}</span>
+              </span>
+
+              <span class="spec-chip spec-chip-warranty" title="Hub Warranty">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>${escapeHtml(warrantyText)}</span>
+              </span>
+            </div>
+
+            <div class="card-secondary-actions" style="display:flex;gap:8px;margin:10px 0 0;">
+              <button type="button" class="listing-save-btn ${isSaved ? 'is-saved' : ''}" data-listing-id="${escapeHtml(phone.id)}" style="flex:1;height:38px;border-radius:10px;border:1px solid ${isSaved ? 'rgba(16,185,129,.45)' : 'rgba(148,163,184,.18)'};background:${isSaved ? 'rgba(16,185,129,.12)' : 'rgba(255,255,255,.03)'};color:${isSaved ? '#34d399' : '#cbd5e1'};font-weight:700;font-size:.78rem;cursor:pointer;">
+                ${isSaved ? '♥ Saved' : '♡ Save'}
+              </button>
+              <button type="button" class="listing-share-btn" data-listing-id="${escapeHtml(phone.id)}" style="flex:1;height:38px;border-radius:10px;border:1px solid rgba(148,163,184,.18);background:rgba(255,255,255,.03);color:#cbd5e1;font-weight:700;font-size:.78rem;cursor:pointer;">
+                ↗ Share
+              </button>
+            </div>
+
+            <!-- Primary Action Button -->
+            <button type="button" class="card-cta-btn ${isOutOfStock ? 'btn-out-of-stock' : ''}">
+              <span>${isOutOfStock ? 'Swapped / Out of Stock' : (isSwapAllowed ? 'Calculate Swap Top-Up' : 'View Phone Details')}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+          </div>
+        `;
+
+        // Direct navigation to dedicated phone details page
+        card.addEventListener('click', () => {
+          window.location.href = `phone-details.html?id=${encodeURIComponent(phone.id)}`;
+        });
+
+        card.querySelector('.listing-save-btn')?.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const button = event.currentTarget;
+          const listingId = String(button.dataset.listingId);
+          const ids = getSavedListingIds();
+          const existingIndex = ids.indexOf(listingId);
+          if (existingIndex >= 0) {
+            ids.splice(existingIndex, 1);
+            button.classList.remove('is-saved');
+            button.textContent = '♡ Save';
+            button.style.borderColor = 'rgba(148,163,184,.18)';
+            button.style.background = 'rgba(255,255,255,.03)';
+            button.style.color = '#cbd5e1';
+            window.NaijaSwapUI?.showToast('Removed from saved listings.', 'info');
+          } else {
+            ids.push(listingId);
+            button.classList.add('is-saved');
+            button.textContent = '♥ Saved';
+            button.style.borderColor = 'rgba(16,185,129,.45)';
+            button.style.background = 'rgba(16,185,129,.12)';
+            button.style.color = '#34d399';
+            window.NaijaSwapUI?.showToast('Listing saved for later.', 'success');
+          }
+          saveListingIds(ids);
+        });
+
+        card.querySelector('.listing-share-btn')?.addEventListener('click', async (event) => {
+          event.stopPropagation();
+          const shareUrl = `${window.location.origin}/phone-details.html?id=${encodeURIComponent(phone.id)}`;
+          const shareData = {
+            title: `${phone.brand || ''} ${phone.model || 'Phone'} on NaijaSwap`,
+            text: `View this ${phone.model || 'phone'} listing for ₦${formatPrice(price)}.`,
+            url: shareUrl
+          };
+          try {
+            if (navigator.share) {
+              await navigator.share(shareData);
+            } else if (navigator.clipboard) {
+              await navigator.clipboard.writeText(shareUrl);
+              window.NaijaSwapUI?.showToast('Listing link copied.', 'success');
+            } else {
+              window.prompt('Copy this listing link:', shareUrl);
+            }
+          } catch (error) {
+            if (error?.name !== 'AbortError') {
+              window.NaijaSwapUI?.showToast('Could not share this listing.', 'error');
+            }
+          }
+        });
+
+        phonesGrid.appendChild(card);
+      });
+    }
+
+    // Render My Swaps Tracker
+    async function renderMySwaps() {
+      const container = document.getElementById('mySwapsListContainer');
+      if (!container) return;
+
+      let myRequests;
+      try {
+        myRequests = await NaijaSwapData.getUserSwapRequestsRemote(currentUserId);
+      } catch (error) {
+        console.warn('[NaijaSwap] Remote swap summary unavailable; using cached requests.', error);
+        myRequests = NaijaSwapData.getUserSwapRequests(currentUserId);
+      }
+
+      if (myRequests.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 36px 16px; color: var(--text-muted);">
+            <div style="font-size: 2rem; margin-bottom: 8px;">🔄</div>
+            <p style="font-weight: 700; color: #FFF; margin-bottom: 4px;">No Active Swap Requests</p>
+            <p style="font-size: 0.82rem;">Click any phone to view full details and submit a trade-in proposal.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      myRequests.forEach(req => {
+        const item = document.createElement('div');
+        item.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px;';
+        
+        let badgeClass = 'status-pending';
+        if (req.status === 'accepted') badgeClass = 'status-accepted';
+        else if (req.status === 'rejected') badgeClass = 'status-declined';
+        else if (req.status === 'completed') badgeClass = 'status-completed';
+
+        item.innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="color: #FFF; font-size: 0.94rem;">${escapeHtml(req.swapperPhoneModel)} ➔ ${escapeHtml(req.targetPhoneModel)}</strong>
+            <span class="status-badge ${badgeClass}">${req.status}</span>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">Store: ${escapeHtml(req.storeName)}</p>
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem;">
+            <span style="color: var(--emerald-400); font-weight: 700;">Est. Top-Up: ${escapeHtml(req.topupOffered)}</span>
+            <a href="chat.html?id=${encodeURIComponent(req.id || req.firestoreId)}" class="btn-action-sm btn-accept" style="text-decoration: none; padding: 4px 12px; display: inline-flex; align-items: center; gap: 5px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              <span>Chat Store</span>
+            </a>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    async function updateMySwapsBadge() {
+      let myRequests;
+      try {
+        myRequests = await NaijaSwapData.getUserSwapRequestsRemote(currentUserId);
+      } catch (error) {
+        myRequests = NaijaSwapData.getUserSwapRequests(currentUserId);
+      }
+      const unreadSwapsCount = (myRequests || []).filter(r => r.status === 'pending' || r.status === 'countered' || r.isUnread === true).length;
+      if (mobileSwapsBadge) {
+        if (unreadSwapsCount > 0) {
+          mobileSwapsBadge.textContent = unreadSwapsCount;
+          mobileSwapsBadge.style.display = 'inline-block';
+        } else {
+          mobileSwapsBadge.style.display = 'none';
+        }
+      }
+    }
+
+    function updateNotificationsBadge() {
+      const unread = NaijaSwapData.getUnreadNotificationsCount(currentUserId);
+      const notifDot = document.getElementById('notifDot');
+      const mobileAlertsBadge = document.getElementById('mobileAlertsBadge');
+      if (notifDot) notifDot.style.display = unread > 0 ? 'block' : 'none';
+      if (mobileAlertsBadge) {
+        if (unread > 0) {
+          mobileAlertsBadge.textContent = unread;
+          mobileAlertsBadge.style.display = 'inline-block';
+        } else {
+          mobileAlertsBadge.style.display = 'none';
+        }
+      }
+    }
+
+    // Filter UI Synchronization & Listeners
+    function getActiveFilterCount() {
+      let count = 0;
+      if (activeBrand !== 'All') count++;
+      if (swapOnlyFilter) count++;
+      if (savedOnlyFilter) count++;
+      if (filterStorage && filterStorage.value !== 'All') count++;
+      if (filterCondition && filterCondition.value !== 'All') count++;
+      if (filterLocation && filterLocation.value !== 'All') count++;
+      const minP = document.getElementById('panelMinPrice');
+      const maxP = document.getElementById('panelMaxPrice');
+      const swapAll = document.getElementById('panelSwapAllowed');
+      if (minP && minP.value) count++;
+      if (maxP && maxP.value) count++;
+      if (swapAll && swapAll.checked) count++;
+      return count;
+    }
+
+    function syncFilterUI() {
+      const count = getActiveFilterCount();
+      const badge = document.getElementById('filterCountBadge');
+      const filterBtn = document.getElementById('toggleFilterPanelBtn');
+      const resetChip = document.getElementById('quickResetChip');
+
+      if (badge) {
+        if (count > 0) {
+          badge.textContent = count;
+          badge.style.display = 'inline-flex';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+
+      if (filterBtn) {
+        filterBtn.classList.toggle('has-active-filters', count > 0);
+      }
+
+      if (resetChip) {
+        resetChip.style.display = count > 0 ? 'inline-flex' : 'none';
+      }
+    }
+
+    const toggleFilterPanelBtn = document.getElementById('toggleFilterPanelBtn');
+    const filterModal = document.getElementById('filterModal');
+    const closeFilterModal = document.getElementById('closeFilterModal');
+    const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+    const quickResetChip = document.getElementById('quickResetChip');
+
+    if (toggleFilterPanelBtn && filterModal) {
+      toggleFilterPanelBtn.addEventListener('click', () => {
+        filterModal.classList.add('active');
+      });
+    }
+
+    if (closeFilterModal && filterModal) {
+      closeFilterModal.addEventListener('click', () => {
+        filterModal.classList.remove('active');
+      });
+    }
+
+    if (applyFiltersBtn && filterModal) {
+      applyFiltersBtn.addEventListener('click', () => {
+        filterModal.classList.remove('active');
+        renderPhoneListings();
+      });
+    }
+
+    if (quickResetChip) {
+      quickResetChip.addEventListener('click', resetAllFilters);
+    }
+
+    const quickSwapChip = document.getElementById('quickSwapChip');
+    if (quickSwapChip) {
+      quickSwapChip.addEventListener('click', () => {
+        swapOnlyFilter = !swapOnlyFilter;
+        quickSwapChip.classList.toggle('active', swapOnlyFilter);
+        syncFilterUI();
+        renderPhoneListings();
+      });
+    }
+
+    const quickSavedChip = document.getElementById('quickSavedChip');
+    if (quickSavedChip) {
+      quickSavedChip.addEventListener('click', () => {
+        savedOnlyFilter = !savedOnlyFilter;
+        quickSavedChip.classList.toggle('active', savedOnlyFilter);
+        syncFilterUI();
+        renderPhoneListings();
+      });
+    }
+
+    const sortListingsSelect = document.getElementById('sortListingsSelect');
+    if (sortListingsSelect) {
+      sortListingsSelect.addEventListener('change', () => {
+        renderPhoneListings();
+      });
+    }
+
+    const panelMinPrice = document.getElementById('panelMinPrice');
+    const panelMaxPrice = document.getElementById('panelMaxPrice');
+    const panelSwapAllowed = document.getElementById('panelSwapAllowed');
+
+    [panelMinPrice, panelMaxPrice].forEach(el => {
+      if (el) el.addEventListener('input', () => {
+        syncFilterUI();
+        renderPhoneListings();
+      });
+    });
+
+    if (panelSwapAllowed) {
+      panelSwapAllowed.addEventListener('change', () => {
+        syncFilterUI();
+        renderPhoneListings();
+      });
+    }
+
+    brandChips.forEach(chip => {
+      if (chip.id === 'quickSwapChip' || chip.id === 'quickSavedChip' || chip.id === 'quickResetChip' || chip.id === 'toggleFilterPanelBtn') return;
+      chip.addEventListener('click', () => {
+        brandChips.forEach(c => {
+          if (c.id !== 'quickSwapChip' && c.id !== 'quickResetChip' && c.id !== 'toggleFilterPanelBtn') {
+            c.classList.remove('active');
+          }
+        });
+        chip.classList.add('active');
+        activeBrand = chip.dataset.brand;
+        if (filterBrand) filterBrand.value = activeBrand === 'All' ? 'All' : activeBrand;
+        syncFilterUI();
+        renderPhoneListings();
+      });
+    });
+
+    if (filterBrand) {
+      filterBrand.addEventListener('change', () => {
+        activeBrand = filterBrand.value;
+        brandChips.forEach(c => {
+          if (c.dataset.brand) {
+            c.classList.toggle('active', c.dataset.brand.toLowerCase() === activeBrand.toLowerCase());
+          }
+        });
+        syncFilterUI();
+        renderPhoneListings();
+      });
+    }
+
+    [filterStorage, filterCondition, filterLocation].forEach(el => {
+      if (el) el.addEventListener('change', () => {
+        syncFilterUI();
+        renderPhoneListings();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        searchClearBtn.style.display = searchInput.value ? 'block' : 'none';
+        renderPhoneListings();
+      });
+    }
+
+    if (searchClearBtn) {
+      searchClearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchClearBtn.style.display = 'none';
+        renderPhoneListings();
+      });
+    }
+
+    function resetAllFilters() {
+      activeBrand = 'All';
+      swapOnlyFilter = false;
+      savedOnlyFilter = false;
+      if (quickSwapChip) quickSwapChip.classList.remove('active');
+      if (quickSavedChip) quickSavedChip.classList.remove('active');
+      if (sortListingsSelect) sortListingsSelect.value = 'featured';
+      brandChips.forEach(c => {
+        if (c.dataset.brand) {
+          c.classList.toggle('active', c.dataset.brand === 'All');
+        }
+      });
+      if (filterBrand) filterBrand.value = 'All';
+      if (filterStorage) filterStorage.value = 'All';
+      if (filterCondition) filterCondition.value = 'All';
+      if (filterLocation) filterLocation.value = 'All';
+      const minP = document.getElementById('panelMinPrice');
+      const maxP = document.getElementById('panelMaxPrice');
+      const swapAll = document.getElementById('panelSwapAllowed');
+      if (minP) minP.value = '';
+      if (maxP) maxP.value = '';
+      if (swapAll) swapAll.checked = false;
+      if (searchInput) searchInput.value = '';
+      if (searchClearBtn) searchClearBtn.style.display = 'none';
+      syncFilterUI();
+      renderPhoneListings();
+    }
+
+    if (resetBtn) resetBtn.addEventListener('click', resetAllFilters);
+    if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAllFilters);
+
+    // Quick Swap & Valuation Popup Logic
+    const quickSwapModal = document.getElementById('quickSwapModal');
+    const closeQuickSwapModal = document.getElementById('closeQuickSwapModal');
+    const dismissQuickSwapModal = document.getElementById('dismissQuickSwapModal');
+    const openQuickSwapModalBtn = document.getElementById('openQuickSwapModalBtn');
+    const headerListPhoneBtn = document.getElementById('headerListPhoneBtn');
+    const navSwapBtn = document.getElementById('navSwapBtn');
+
+    function openQuickSwap() {
+      if (quickSwapModal) {
+        quickSwapModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeQuickSwap() {
+      if (quickSwapModal) {
+        quickSwapModal.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    if (openQuickSwapModalBtn) {
+      openQuickSwapModalBtn.addEventListener('click', () => {
+        openQuickSwap();
+        if (userDropdown) userDropdown.classList.remove('active');
+      });
+    }
+
+    if (headerListPhoneBtn) {
+      headerListPhoneBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openQuickSwap();
+      });
+    }
+
+    if (navSwapBtn) {
+      navSwapBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openQuickSwap();
+      });
+    }
+
+    // Modal close bindings
+    [
+      { btn: closeFilterModal, modal: filterModal },
+      { btn: closeMySwapsModal, modal: mySwapsModal },
+      { btn: closeNotifModal, modal: notifModal },
+      { btn: closeQuickSwapModal, modal: quickSwapModal },
+      { btn: dismissQuickSwapModal, modal: quickSwapModal }
+    ].forEach(({ btn, modal }) => {
+      if (btn && modal) {
+        btn.addEventListener('click', () => {
+          modal.classList.remove('active');
+          document.body.style.overflow = '';
+        });
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+          }
+        });
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (quickSwapModal && quickSwapModal.classList.contains('active')) {
+          closeQuickSwap();
+        }
+      }
+    });
+
+    // Auto-show Quick Swap Valuation popup shortly after swapper arrives on dashboard
+    setTimeout(() => {
+      const isOtherModalOpen = document.querySelector('.modal-backdrop.active');
+      if (!isOtherModalOpen && quickSwapModal) {
+        openQuickSwap();
+      }
+    }, 650);
+
+    // Navigation & Dropdown bindings
+    if (userMenuBtn && userDropdown) {
+      userMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userDropdown.classList.toggle('active');
+      });
+      document.addEventListener('click', () => userDropdown.classList.remove('active'));
+    }
+
+    if (openMySwapsFromMenu) {
+      // Direct link to my-swaps.html
+    }
+
+    // Initial Badges
+    updateMySwapsBadge();
+    updateNotificationsBadge();
+
+    // Auto-open modals if navigating back with query parameters (e.g. from more.html)
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialTab = urlParams.get('tab') || urlParams.get('view');
+      if (initialTab === 'swaps' && mySwapsModal) {
+        renderMySwaps();
+        mySwapsModal.classList.add('active');
+        if (navMySwapsBtn) setActiveNav(navMySwapsBtn);
+      } else if (initialTab === 'alerts' && notifModal) {
+        notifModal.classList.add('active');
+        if (navNotifBtn) setActiveNav(navNotifBtn);
+      }
+    } catch (_) {}
+
+    // Hook from auth.js when Firebase user is ready
+    window.onNaijaSwapUserReady = (user, role) => {
+      if (user) {
+        window.naijaswapAuthUser = user;
+        currentUserId = user.uid;
+        let storedDisplayName = '';
+        try {
+          const storedUser = JSON.parse(localStorage.getItem('naijaswap_user') || '{}');
+          const storedProfile = user.uid ? JSON.parse(localStorage.getItem('naijaswap_profile_' + user.uid) || '{}') : {};
+          storedDisplayName = storedUser.displayName || storedProfile.displayName || storedProfile.name || '';
+        } catch (_) {}
+        currentUserName = user.displayName || storedDisplayName || (user.email ? user.email.split('@')[0] : 'Swapper');
+        currentUserEmail = user.email || '';
+
+        const nameEl = document.getElementById('headerUserName');
+        const avatarEl = document.getElementById('headerAvatarFallback');
+        if (nameEl) nameEl.textContent = currentUserName;
+
+        if (avatarEl) {
+          renderAvatarElement(avatarEl, user.uid, currentUserName, user);
+        }
+
+        updateMySwapsBadge();
+
+        // Initialize User Onboarding & Getting Started Checklist
+        initOnboarding(user, 'customer');
+      }
+    };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // Getting Started Guide manual trigger from dropdown
+    const openTourBtn = document.getElementById('openOnboardingTourBtn');
+    if (openTourBtn) {
+      openTourBtn.addEventListener('click', () => {
+        openOnboardingModal(window.naijaswapAuthUser || { uid: currentUserId, displayName: currentUserName }, 'customer');
+      });
+    }
+
+    // Initial render
+    renderPhoneListings();
+    updateMySwapsBadge();
+
+  </script>
+  <script type="module" src="js/a11y-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Verified Phone Swap Dealers & Stores | NaijaSwap Nigeria</title>
+  <meta name="description" content="Browse accredited phone swap dealers in Computer Village Lagos, Abuja, and Port Harcourt. Read verified customer reviews and ratings on NaijaSwap.">
+  <meta name="keywords" content="phone swap dealers Lagos, Computer Village phone swap, verified phone swap Nigeria, iPhone swap store Ikeja, NaijaSwap stores">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#080C0E">
+  <link rel="canonical" href="https://naijaswap.web.app/store.html">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <style>
+    .store-review-container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 20px 120px 20px;
+    }
+
+    .store-profile-header {
+      background: var(--glass-bg, rgba(17, 26, 36, 0.75));
+      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+      border-radius: var(--radius-xl, 20px);
+      padding: 24px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .store-profile-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .store-profile-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(0, 210, 106, 0.15);
+      border: 2px solid var(--emerald-border, rgba(0, 210, 106, 0.35));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--emerald-400, #00d26a);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .store-profile-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .store-profile-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .store-profile-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #FFF;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .store-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .store-rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fbbf24;
+      padding: 4px 10px;
+      border-radius: var(--radius-full, 9999px);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .store-verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      padding: 4px 10px;
+      border-radius: var(--radius-full, 9999px);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .store-location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-dim, #94a3b8);
+      padding: 4px 10px;
+      border-radius: var(--radius-full, 9999px);
+      font-size: 0.82rem;
+    }
+
+    .store-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .store-detail-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .store-detail-label {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+    }
+
+    .store-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .back-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-full, 9999px);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+      color: var(--text-dim, #94a3b8);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+      margin-bottom: 20px;
+    }
+
+    .back-nav:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #FFF;
+      transform: translateX(-3px);
+    }
+
+    /* Write Review Form Card */
+    .write-review-card {
+      background: var(--bg-card, rgba(13, 22, 32, 0.85));
+      border: 1px solid rgba(0, 210, 106, 0.25);
+      border-radius: var(--radius-xl, 20px);
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .write-review-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .star-rating-selector {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0 16px 0;
+      cursor: pointer;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      color: rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      padding: 0 2px;
+      transition: color 0.15s, transform 0.15s;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .star-btn.selected,
+    .star-btn.hovered {
+      color: #fbbf24;
+    }
+
+    .star-text-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-left: 8px;
+    }
+
+    /* Reviews List */
+    .reviews-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .reviews-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .review-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+      border-radius: var(--radius-lg, 16px);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s;
+    }
+
+    .review-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .review-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .review-author {
+      font-weight: 700;
+      color: #FFF;
+      font-size: 0.95rem;
+    }
+
+    .review-stars {
+      color: #fbbf24;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+    }
+
+    .review-date {
+      font-size: 0.75rem;
+      color: var(--text-dim, #94a3b8);
+    }
+
+    .review-comment {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .review-verified-tag {
+      font-size: 0.72rem;
+      color: #34d399;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+
+    .loading-store {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted, #64748b);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dash-glow dash-glow-1" aria-hidden="true"></div>
+  <div class="dash-glow dash-glow-2" aria-hidden="true"></div>
+
+  <header class="dash-header">
+    <div class="dash-header-left">
+      <a href="dashboard.html" class="brand-logo" aria-label="NaijaSwap Home">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M7 16L3 12M3 12L7 8M3 12L17 12"/>
+            <path d="M17 8L21 12M21 12L17 16M21 12L7 12"/>
+          </svg>
+        </div>
+        <span class="brand-name">Naija<span>Swap</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="store-review-container">
+    <a href="javascript:history.back()" class="back-nav" id="backNavBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back</span>
+    </a>
+
+    <!-- Dealer Profile Summary (Header) -->
+    <div id="storeHeaderContainer">
+      <div class="loading-store">Loading dealer profile...</div>
+    </div>
+
+    <!-- Interactive "Write a Review" Card -->
+    <section class="write-review-card" id="writeReviewSection">
+      <div class="write-review-title">
+        <span>⭐</span>
+        <span>Rate & Write a Review for this Dealer</span>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 14px; line-height: 1.45;">
+        Share your experience swapping or trading in a phone with this verified hub. Your review helps build trust for other Nigerian swappers.
+      </p>
+
+      <form id="addReviewForm">
+        <!-- Interactive 5-Star Picker -->
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Your Rating</label>
+          <div class="star-rating-selector" id="starRatingSelector">
+            <button type="button" class="star-btn selected" data-value="1">★</button>
+            <button type="button" class="star-btn selected" data-value="2">★</button>
+            <button type="button" class="star-btn selected" data-value="3">★</button>
+            <button type="button" class="star-btn selected" data-value="4">★</button>
+            <button type="button" class="star-btn selected" data-value="5">★</button>
+            <span class="star-text-label" id="starRatingLabel">5.0 - Excellent</span>
+          </div>
+        </div>
+
+        <!-- Optional Device Swapped -->
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" for="reviewDeviceModel" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Phone Swapped / Inspected (Optional)</label>
+          <input type="text" id="reviewDeviceModel" class="form-input" placeholder="e.g. iPhone 13 Pro Max (256GB)" style="font-size: 0.9rem; padding: 10px 14px;">
+        </div>
+
+        <!-- Review Comment Textarea -->
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="reviewComment" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Your Review & Experience *</label>
+          <textarea id="reviewComment" class="form-textarea" rows="3" placeholder="How was the phone condition, inspection process, and top-up valuation?" required style="font-size: 0.9rem; padding: 12px 14px;"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary-action" id="submitReviewBtn" style="justify-content: center; padding: 12px 24px; font-weight: 700;">
+          <span>Submit Review</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- Verified Customer Reviews List -->
+    <section class="reviews-section" id="reviewsSection">
+      <div class="reviews-section-header">
+        <div>
+          <h2 style="color:#FFF;font-size:1.25rem;font-weight:700;margin:0;">Verified Swapper Reviews</h2>
+          <p style="color:var(--text-dim);font-size:0.85rem;margin:4px 0 0 0;">Customer ratings and feedback for this hub.</p>
+        </div>
+        <div id="reviewsSummaryBadge"></div>
+      </div>
+
+      <div class="reviews-grid" id="reviewsGrid">
+        <div style="color: var(--text-muted); font-size: 0.88rem;">Loading reviews...</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a href="dashboard.html" class="bottom-nav-item" id="navHomeBtn" title="Browse Phones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>Home</span>
+    </a>
+    <a href="my-swaps.html" class="bottom-nav-item" id="navMySwapsBtn" title="My Swaps">
+      <span class="bottom-nav-badge" id="mobileSwapsBadge" style="display: none;">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 16L3 12M3 12L7 8M3 12L17 12"></path><path d="M17 8L21 12M21 12L17 16M21 12L7 12"></path></svg>
+      <span>My Swaps</span>
+    </a>
+    <a href="alerts.html" class="bottom-nav-item" id="navNotifBtn" title="Alerts">
+      <span class="bottom-nav-badge" id="mobileAlertsBadge" style="display: none;">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Alerts</span>
+    </a>
+    <a href="more.html" class="bottom-nav-item" id="navMoreBtn" title="More">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+      <span>More</span>
+    </a>
+  </nav>
+
+  <script type="module">
+    import { db, doc, getDoc, collection, addDoc, serverTimestamp, auth } from './js/firebase-config.js';
+    import { NaijaSwapData } from './js/dashboard-data.js';
+    import { setButtonLoading } from './js/auth.js';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const storeId = urlParams.get('storeId');
+
+    const storeHeaderContainer = document.getElementById('storeHeaderContainer');
+    const reviewsGrid = document.getElementById('reviewsGrid');
+    const reviewsSummaryBadge = document.getElementById('reviewsSummaryBadge');
+    const addReviewForm = document.getElementById('addReviewForm');
+    const submitReviewBtn = document.getElementById('submitReviewBtn');
+
+    let selectedRating = 5;
+    let currentStore = null;
+
+    const ratingDescriptions = {
+      1: '1.0 - Poor Experience',
+      2: '2.0 - Below Expectations',
+      3: '3.0 - Average / Neutral',
+      4: '4.0 - Very Good',
+      5: '5.0 - Excellent & Highly Recommended'
+    };
+
+    function escapeHtml(unsafe) {
+      if (!unsafe) return '';
+      return String(unsafe)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Star Picker Interaction
+    const starBtns = document.querySelectorAll('.star-btn');
+    const starLabel = document.getElementById('starRatingLabel');
+
+    function updateStarsUI(rating) {
+      starBtns.forEach(btn => {
+        const val = parseInt(btn.dataset.value, 10);
+        btn.classList.toggle('selected', val <= rating);
+      });
+      if (starLabel) starLabel.textContent = ratingDescriptions[rating] || `${rating}.0`;
+    }
+
+    starBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedRating = parseInt(btn.dataset.value, 10);
+        updateStarsUI(selectedRating);
+      });
+
+      btn.addEventListener('mouseenter', () => {
+        const val = parseInt(btn.dataset.value, 10);
+        starBtns.forEach(b => {
+          b.classList.toggle('hovered', parseInt(b.dataset.value, 10) <= val);
+        });
+      });
+
+      btn.addEventListener('mouseleave', () => {
+        starBtns.forEach(b => b.classList.remove('hovered'));
+      });
+    });
+
+    function isRawUid(str) {
+      if (!str || typeof str !== 'string') return true;
+      const s = str.trim();
+      if (s.length >= 18 && !s.includes(' ') && /^[a-zA-Z0-9_-]+$/.test(s)) return true;
+      if (/^(store_|user_|dealer_)[a-zA-Z0-9]+$/i.test(s)) return true;
+      return false;
+    }
+
+    async function loadStoreProfile() {
+      if (!storeId) {
+        storeHeaderContainer.innerHTML = '<div class="loading-store">No dealer specified.</div>';
+        return;
+      }
+
+      try {
+        let store = {};
+
+        // 1. Try dealerProfiles/{storeId}
+        try {
+          const docSnap = await getDoc(doc(db, 'dealerProfiles', storeId));
+          if (docSnap.exists()) {
+            store = { ...docSnap.data() };
+          }
+        } catch (e) {
+          console.warn("Could not fetch dealerProfiles doc:", e);
+        }
+
+        // 2. Try users/{storeId}
+        if (!store.storeName || isRawUid(store.storeName) || !store.address) {
+          try {
+            const userSnap = await getDoc(doc(db, 'users', storeId));
+            if (userSnap.exists()) {
+              const uData = userSnap.data();
+              store.storeName = store.storeName && !isRawUid(store.storeName) ? store.storeName : (uData.businessName || uData.shopName || uData.displayName || store.storeName);
+              store.address = store.address || uData.shopAddress || uData.address || uData.hubAddress;
+              store.location = store.location || uData.location || uData.city;
+              store.profilePhoto = store.profilePhoto || uData.photoURL || uData.profilePhoto;
+              store.phoneNumber = store.phoneNumber || uData.phoneNumber;
+              store.contactPerson = store.contactPerson || uData.displayName;
+            }
+          } catch (_) {}
+        }
+
+        // 3. Try dealerVerification/{storeId}
+        if (!store.storeName || isRawUid(store.storeName) || !store.address) {
+          try {
+            const verifSnap = await getDoc(doc(db, 'dealerVerification', storeId));
+            if (verifSnap.exists()) {
+              const vData = verifSnap.data();
+              store.storeName = store.storeName && !isRawUid(store.storeName) ? store.storeName : (vData.storeName || vData.businessName || store.storeName);
+              store.address = store.address || vData.shopAddress || vData.address;
+              store.location = store.location || vData.geoTag || vData.location;
+              store.phoneNumber = store.phoneNumber || vData.phoneNumber;
+            }
+          } catch (_) {}
+        }
+
+        // 4. Try matching listing from local or remote inventory
+        if (!store.storeName || isRawUid(store.storeName) || !store.address) {
+          try {
+            const allListings = NaijaSwapData.getListings() || [];
+            const matchingListing = allListings.find(l => (l.storeOwnerUid === storeId || l.storeId === storeId || l.id === storeId));
+            if (matchingListing) {
+              if ((!store.storeName || isRawUid(store.storeName)) && matchingListing.storeName && !isRawUid(matchingListing.storeName)) {
+                store.storeName = matchingListing.storeName;
+              }
+              store.address = store.address || matchingListing.hubAddress || matchingListing.address;
+              store.location = store.location || matchingListing.location;
+              store.phoneNumber = store.phoneNumber || matchingListing.whatsappNumber;
+            }
+          } catch (_) {}
+        }
+
+        // 5. Try localStorage cached profile
+        if (!store.storeName || isRawUid(store.storeName) || !store.address) {
+          try {
+            const cachedShop = localStorage.getItem('naijaswap_shop_' + storeId);
+            if (cachedShop && !isRawUid(cachedShop)) {
+              store.storeName = cachedShop;
+            }
+            const storedProf = JSON.parse(localStorage.getItem('naijaswap_profile_' + storeId) || '{}');
+            if (storedProf.businessName && !isRawUid(storedProf.businessName)) store.storeName = storedProf.businessName;
+            if (storedProf.shopAddress) store.address = storedProf.shopAddress;
+            if (storedProf.geoTag || storedProf.location) store.location = storedProf.geoTag || storedProf.location;
+          } catch (_) {}
+        }
+
+        // 6. Sanitize store name: NEVER show a raw UID
+        let resolvedName = store.storeName;
+        if (!resolvedName || isRawUid(resolvedName)) {
+          if (store.contactPerson && !isRawUid(store.contactPerson)) {
+            resolvedName = `${store.contactPerson}'s Hub`;
+          } else if (store.displayName && !isRawUid(store.displayName)) {
+            resolvedName = `${store.displayName}'s Hub`;
+          } else {
+            resolvedName = 'Verified Partner Hub';
+          }
+        }
+        store.storeName = resolvedName;
+
+        // 7. Sanitize location / address
+        const resolvedAddress = store.address || store.shopAddress || store.hubAddress || '';
+        const resolvedLocation = store.location || store.city || store.geoTag || (resolvedAddress ? '' : 'Lagos, Nigeria');
+        store.displayLocation = resolvedAddress || resolvedLocation || 'Lagos, Nigeria';
+
+        // 8. Check dealer subscription status
+        try {
+          const subSnap = await getDoc(doc(db, 'dealerSubscriptions', storeId));
+          if (subSnap.exists()) {
+            const subData = subSnap.data() || {};
+            const now = Date.now();
+            const endMillis = subData.currentPeriodEnd?.toMillis ? subData.currentPeriodEnd.toMillis() : new Date(subData.currentPeriodEnd || 0).getTime();
+            if (subData.plan === 'premium' && (subData.status === 'active' || subData.status === 'cancelled') && (endMillis > now)) {
+              store.isPremium = true;
+            }
+          }
+        } catch (_) {}
+
+        currentStore = store;
+        renderStoreHeader(store);
+        loadStoreReviews(storeId);
+      } catch (error) {
+        console.error("Error loading store profile:", error);
+        storeHeaderContainer.innerHTML = '<div class="loading-store">Error loading dealer profile.</div>';
+      }
+    }
+
+    function renderStoreHeader(store) {
+      const storeName = escapeHtml(store.storeName || 'Verified Partner Hub');
+      const location = escapeHtml(store.displayLocation || store.address || store.location || 'Lagos, Nigeria');
+      const photo = store.profilePhoto || store.photoURL || store.logoUrl || '';
+      const address = escapeHtml(store.address || store.shopAddress || store.location || 'Address not provided');
+      const hours = escapeHtml(store.openingHours || store.businessHours || 'Opening hours not provided');
+      const phone = store.phone || store.contactPhone || store.whatsappNumber || '';
+      const phoneHref = phone ? `tel:${String(phone).replace(/[^+\d]/g, '')}` : '';
+      const whatsapp = store.whatsappNumber || store.phone || '';
+      const whatsappHref = whatsapp
+        ? `https://wa.me/${String(whatsapp).replace(/\D/g, '')}`
+        : '';
+
+      let logoHtml = `<div class="store-profile-logo">${storeName.charAt(0).toUpperCase()}</div>`;
+      if (photo) {
+        logoHtml = `<div class="store-profile-logo"><img src="${escapeHtml(photo)}" alt="${storeName}"></div>`;
+      }
+
+      storeHeaderContainer.innerHTML = `
+        <div class="store-profile-header">
+          <div class="store-profile-top">
+            ${logoHtml}
+            <div class="store-profile-info">
+              <h1 class="store-profile-name">${storeName}</h1>
+              <div class="store-badges-row">
+                <span class="store-verified-pill">🛡️ Verified Partner Hub</span>
+                ${store.isPremium ? '<span class="store-verified-pill" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.22)); border-color: rgba(245, 158, 11, 0.45); color: #fbbf24;">⭐ Premium Partner</span>' : ''}
+                <span class="store-rating-badge" id="headerRatingBadge">Calculating ratings...</span>
+                ${location ? `<span class="store-location-pill">📍 ${location}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="store-actions">
+            ${phoneHref ? `<a href="${phoneHref}" class="back-nav-btn" style="margin:0;text-decoration:none;font-weight:700;color:var(--emerald-400);border-color:rgba(16,185,129,0.3);">Call Store</a>` : ''}
+            ${whatsappHref ? `<a href="${whatsappHref}" target="_blank" rel="noopener" class="back-nav-btn" style="margin:0;text-decoration:none;font-weight:700;color:#34d399;border-color:rgba(52,211,153,0.3);">WhatsApp</a>` : ''}
+            <a href="support.html?topic=dealer_report&storeId=${encodeURIComponent(storeId)}" class="back-nav-btn" style="margin:0;text-decoration:none;font-weight:700;color:#f87171;border-color:rgba(248,113,113,0.3);">Report Dealer</a>
+            <a href="dealer-profile.html?storeId=${encodeURIComponent(storeId)}" class="back-nav-btn" style="margin-bottom:0;text-decoration:none;font-weight:700;color:var(--cyan-400);border-color:rgba(6,182,212,0.3);">
+              View Full Dealer Profile & Inventory &rarr;
+            </a>
+          </div>
+        </div>
+        <div class="store-detail-grid">
+          <div class="store-detail-item"><span class="store-detail-label">Physical address</span>${address}</div>
+          <div class="store-detail-item"><span class="store-detail-label">Opening hours</span>${hours}</div>
+          <div class="store-detail-item"><span class="store-detail-label">Contact</span>${phone ? escapeHtml(phone) : 'Not provided'}</div>
+        </div>
+      `;
+    }
+
+    async function loadStoreReviews(storeId) {
+      try {
+        const reviews = await NaijaSwapData.getStoreReviews(storeId);
+        const summary = NaijaSwapData.getStoreRatingSummary(reviews);
+
+        // Update header badge with 100% REAL rating
+        const headerBadge = document.getElementById('headerRatingBadge');
+        if (headerBadge) {
+          if (summary.count > 0) {
+            headerBadge.textContent = `★ ${summary.averageRating} (${summary.count} ${summary.count === 1 ? 'Review' : 'Reviews'})`;
+          } else {
+            headerBadge.textContent = `★ No reviews yet`;
+          }
+        }
+
+        if (reviewsSummaryBadge) {
+          if (summary.count > 0) {
+            reviewsSummaryBadge.innerHTML = `
+              <div class="store-rating-badge" style="font-size: 0.95rem; padding: 6px 14px;">
+                <span>⭐</span>
+                <span>${summary.averageRating} / 5.0</span>
+                <span style="color: var(--text-dim); font-weight: normal;">• ${summary.count} Verified ${summary.count === 1 ? 'Review' : 'Reviews'}</span>
+              </div>
+            `;
+          } else {
+            reviewsSummaryBadge.innerHTML = `
+              <div class="store-rating-badge" style="font-size: 0.85rem; padding: 4px 12px; background: rgba(255,255,255,0.05); color: var(--text-dim); border-color: rgba(255,255,255,0.1);">
+                <span>0 Reviews</span>
+              </div>
+            `;
+          }
+        }
+
+        if (!reviews || reviews.length === 0) {
+          reviewsGrid.innerHTML = `
+            <div style="background: rgba(255,255,255,0.02); border: 1px dashed var(--glass-border); border-radius: var(--radius-lg); padding: 32px 20px; text-align: center; color: var(--text-muted);">
+              <div style="font-size: 2rem; margin-bottom: 8px;">✨</div>
+              <strong style="color: #FFF; font-size: 1.05rem; display: block; margin-bottom: 4px;">No reviews yet</strong>
+              <span>Have you swapped or inspected a device with this dealer? Be the first to share your review above!</span>
+            </div>
+          `;
+          return;
+        }
+
+        reviewsGrid.innerHTML = '';
+        reviews.forEach(r => {
+          const ratingNum = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+          const stars = '★'.repeat(ratingNum) + '☆'.repeat(5 - ratingNum);
+          
+          let dateStr = 'Recent';
+          if (r.createdAt) {
+            try {
+              const d = r.createdAt.toDate ? r.createdAt.toDate() : new Date(r.createdAt);
+              dateStr = d.toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' });
+            } catch (e) {}
+          }
+
+          const card = document.createElement('div');
+          card.className = 'review-card';
+          card.innerHTML = `
+            <div class="review-header">
+              <div>
+                <div class="review-author">${escapeHtml(r.authorName || r.customerName || 'Verified Swapper')}</div>
+                <div class="review-verified-tag">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  Verified Swap Trade-in
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div class="review-stars" aria-label="${ratingNum} stars">${stars}</div>
+                <div class="review-date">${dateStr}</div>
+              </div>
+            </div>
+            ${r.comment ? `<p class="review-comment">“${escapeHtml(r.comment)}”</p>` : ''}
+            ${r.targetDeviceModel || r.targetPhoneModel ? `<div style="font-size: 0.78rem; color: var(--cyan-400); margin-top: 4px;">📱 Device: ${escapeHtml(r.targetDeviceModel || r.targetPhoneModel)}</div>` : ''}
+          `;
+          reviewsGrid.appendChild(card);
+        });
+      } catch (err) {
+        console.error("Error loading store reviews:", err);
+        reviewsGrid.innerHTML = '<div style="color: var(--text-muted);">Could not load reviews.</div>';
+      }
+    }
+
+    // Submit Review Form
+    if (addReviewForm) {
+      addReviewForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const comment = document.getElementById('reviewComment')?.value.trim();
+        const targetDeviceModel = document.getElementById('reviewDeviceModel')?.value.trim();
+
+        if (!comment) {
+          alert('Please enter your review feedback.');
+          return;
+        }
+
+        const user = auth.currentUser;
+        const cachedUser = (() => {
+          try { return JSON.parse(localStorage.getItem('naijaswap_user') || '{}'); } catch (_) { return {}; }
+        })();
+
+        const uid = user ? user.uid : (cachedUser.uid || 'user_guest');
+        const authorName = user ? (user.displayName || user.email?.split('@')[0]) : (cachedUser.displayName || cachedUser.name || 'Verified Swapper');
+
+        setButtonLoading(submitReviewBtn, true, 'Submitting Review...');
+
+        const newReview = {
+          storeId: storeId,
+          requestId: 'review_' + Date.now(),
+          authorUid: uid,
+          authorName: authorName,
+          authorRole: 'customer',
+          rating: selectedRating,
+          comment: comment,
+          targetDeviceModel: targetDeviceModel || '',
+          createdAt: new Date().toISOString()
+        };
+
+        try {
+          // Sync to Firestore if authenticated
+          if (user && db) {
+            try {
+              await addDoc(collection(db, 'reviews'), {
+                ...newReview,
+                createdAt: serverTimestamp()
+              });
+            } catch (err) {
+              console.warn('[NaijaSwap] Remote review write failed, keeping local copy:', err);
+            }
+          }
+
+          // Save locally in STORAGE_KEYS.REVIEWS
+          try {
+            const localReviews = JSON.parse(localStorage.getItem('naijaswap_reviews') || '[]');
+            localReviews.unshift(newReview);
+            localStorage.setItem('naijaswap_reviews', JSON.stringify(localReviews));
+          } catch (_) {}
+
+          // Reset form & reload reviews
+          addReviewForm.reset();
+          selectedRating = 5;
+          updateStarsUI(5);
+          alert('Thank you! Your review has been submitted successfully.');
+          loadStoreReviews(storeId);
+        } catch (error) {
+          console.error('[NaijaSwap] Review submission error:', error);
+          alert('Could not submit review. Please try again.');
+        } finally {
+          setButtonLoading(submitReviewBtn, false);
+        }
+      });
+    }
+
+    // Initialize
+    loadStoreProfile();
+  </script>
+  <script type="module" src="js/a11y-ui.js"></script>
+</body>
+</html>

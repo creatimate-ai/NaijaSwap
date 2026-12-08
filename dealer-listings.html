@@ -1,0 +1,3553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Store Listings & Inventory — NaijaSwap Partner Portal</title>
+  <meta name="description" content="Manage your verified store smartphone inventory, list new devices for swap, and configure trade-in tiers on NaijaSwap.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#080C0E">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <style>
+    /* Specific styling for the dedicated listings page */
+    .listings-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .listings-search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+    .listings-search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 12, 17, 0.7);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      color: #FFF;
+      font-size: 0.88rem;
+      outline: none;
+      transition: all var(--spring-fast);
+    }
+    .listings-search-box input:focus {
+      border-color: var(--cyan-400);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
+    }
+    .listings-search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-faint);
+      pointer-events: none;
+    }
+    .listings-filters-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Mobile Responsive Balance for Physical Phones */
+    @media (max-width: 640px) {
+      .dealer-page-header-row {
+        margin-bottom: 14px !important;
+        gap: 8px !important;
+      }
+      .dealer-page-header-row h1 {
+        font-size: 1.22rem !important;
+      }
+      .btn-add-phone-plus {
+        padding: 7px 12px !important;
+        font-size: 0.78rem !important;
+      }
+      .listings-toolbar {
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .listings-search-box {
+        min-width: 100%;
+      }
+      .listings-search-box input {
+        padding: 8px 12px 8px 36px;
+        font-size: 0.82rem;
+        height: 38px;
+      }
+      .listings-filters-row {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+      }
+      .listings-filters-row .filter-select {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 8px;
+        font-size: 0.74rem;
+      }
+      .btn-reset-filters {
+        padding: 6px 10px;
+        font-size: 0.74rem;
+      }
+      .store-listings-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .store-listing-card {
+        border-radius: 14px;
+      }
+      .listing-card-media {
+        height: 160px;
+      }
+      .listing-card-body {
+        padding: 12px 12px;
+        gap: 6px;
+      }
+      .listing-title {
+        font-size: 0.94rem;
+      }
+      .listing-price-row {
+        font-size: 0.88rem;
+      }
+      .listing-actions {
+        gap: 6px;
+        padding-top: 8px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .dealer-page-header-row h1 {
+        font-size: 1.12rem !important;
+      }
+      .btn-add-phone-plus span {
+        display: none;
+      }
+      .btn-add-phone-plus {
+        width: 34px !important;
+        height: 34px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        justify-content: center !important;
+      }
+      .listing-card-media {
+        height: 145px;
+      }
+    }
+
+    /* 11-Step Multi-Step Listing Wizard Styles */
+    .modal-wizard-card {
+      max-width: 820px !important;
+      width: 95vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0 !important;
+      overflow: hidden;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 32px rgba(6, 182, 212, 0.15);
+    }
+    .modal-wizard-card .modal-header {
+      padding: 18px 24px 14px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(7, 12, 17, 0.8);
+      margin: 0;
+    }
+    .wizard-progress-bar-container {
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .wizard-step-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+    }
+    .wizard-step-number {
+      color: var(--cyan-400);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.78rem;
+    }
+    .wizard-step-title {
+      color: #FFF;
+      font-weight: 700;
+    }
+    .wizard-track {
+      height: 5px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .wizard-track-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan-400), var(--emerald-400));
+      border-radius: 999px;
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .wizard-stepper-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .wizard-stepper-pills::-webkit-scrollbar {
+      display: none;
+    }
+    .stepper-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .stepper-pill:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #FFF;
+    }
+    .stepper-pill.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--cyan-400);
+      color: var(--cyan-400);
+      font-weight: 700;
+    }
+    .stepper-pill.completed {
+      border-color: rgba(0, 210, 106, 0.4);
+      color: #FFF;
+    }
+    .stepper-pill.completed::after {
+      content: ' ✓';
+      color: var(--emerald-400);
+      font-weight: 800;
+    }
+    .wizard-form-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px;
+    }
+    .step-pane {
+      display: none;
+      animation: wizardPaneFade 0.22s ease forwards;
+    }
+    .step-pane.active {
+      display: block;
+    }
+    @keyframes wizardPaneFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-pane-header {
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .step-pane-header h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #FFF;
+      margin: 0 0 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-pane-header p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+    .wizard-nav-footer {
+      padding: 14px 24px;
+      background: rgba(7, 12, 17, 0.95);
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-wizard-outline {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-wizard-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFF;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Hardware Test Row & Pill Buttons */
+    .test-item-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .test-item-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .test-pill-group {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .test-pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .test-pill-btn:hover {
+      color: #FFF;
+    }
+    .test-pill-btn.active-working {
+      background: rgba(16, 185, 129, 0.22);
+      color: #34d399;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+    .test-pill-btn.active-faulty {
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+    }
+    .test-pill-btn.active-untested {
+      background: rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+    }
+    .test-pill-btn.active-na {
+      background: rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+    }
+
+    /* Designated Photo Slots Grid */
+    .photo-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .photo-slot-card {
+      border: 1.5px dashed var(--glass-border);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.02);
+      padding: 12px;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .photo-slot-card:hover {
+      border-color: var(--cyan-400);
+      background: rgba(6, 182, 212, 0.04);
+    }
+    .photo-slot-card.has-image {
+      border-style: solid;
+      border-color: rgba(0, 210, 106, 0.4);
+      background: rgba(0, 210, 106, 0.03);
+    }
+    .slot-preview-img {
+      width: 100%;
+      height: 105px;
+      object-fit: contain;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .slot-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #FFF;
+      display: block;
+      margin-top: 4px;
+    }
+    .slot-hint {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+    .slot-remove-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.85);
+      border: none;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    /* Review & Submit Summary Cards */
+    .review-summary-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .review-summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .review-summary-header h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--cyan-400);
+      margin: 0;
+    }
+    .btn-review-jump {
+      background: none;
+      border: none;
+      color: var(--emerald-400);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .review-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      font-size: 0.82rem;
+    }
+    .review-item-label {
+      color: var(--text-muted);
+    }
+    .review-item-val {
+      color: #FFF;
+      font-weight: 600;
+      text-align: right;
+    }
+    @media (max-width: 640px) {
+      .review-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .review-item-val {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+  <!-- Ambient Glows -->
+  <div class="dash-glow dash-glow-1"></div>
+  <div class="dash-glow dash-glow-2"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="dash-header">
+    <div class="dash-header-left">
+      <a href="dealer-dashboard.html" class="brand-logo" aria-label="NaijaSwap Store Portal">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M7 16L3 12M3 12L7 8M3 12L17 12"/>
+            <path d="M17 8L21 12M21 12L17 16M21 12L7 12"/>
+          </svg>
+        </div>
+        <span class="brand-name">Naija<span>Swap</span></span>
+      </a>
+    </div>
+
+    <div class="dash-header-right" style="display: flex; align-items: center; gap: 10px;">
+      <!-- Store Activity & Audit Log Notification Icon Button -->
+      <a href="dealer-activity.html" class="header-notif-btn" id="headerActivityBtn" title="Store Activity & Audit Log" style="position: relative; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--glass-border); color: #FFF; text-decoration: none;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      </a>
+
+      <!-- Store Profile Menu -->
+      <div class="user-menu-wrapper">
+        <button type="button" class="user-profile-btn" id="storeMenuBtn" aria-expanded="false" aria-haspopup="true">
+          <div class="user-avatar" id="storeAvatarFallback" style="background: linear-gradient(135deg, var(--cyan-400), var(--emerald-400));"></div>
+          <span class="user-name-text" id="topStoreName"><span class="skeleton-shimmer" style="display:inline-block; width:65px; height:14px; border-radius:3px; vertical-align:middle; background:rgba(255,255,255,0.08);"></span></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+
+        <div class="user-dropdown" id="storeDropdown">
+          <a href="dealer-dashboard.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>Store Dashboard</span>
+          </a>
+          <a href="dealer-listings.html" class="dropdown-item" style="color: var(--cyan-400); font-weight: 700;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            <span>My Listings</span>
+          </a>
+          <a href="dealer-requests.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Swap Requests</span>
+          </a>
+          <a href="dealer-activity.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <span>Activity &amp; Audit Log</span>
+          </a>
+          <a href="account.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>Profile</span>
+          </a>
+          <button type="button" class="dropdown-item dropdown-item-danger btn-dash-logout">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Store Listings Content -->
+  <main class="dash-main" style="max-width: 1100px; margin: 0 auto;">
+
+    <!-- Page Header & Simple Plus Action Button -->
+    <div class="dealer-page-header-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 14px; flex-wrap: wrap;">
+      <div>
+        <h1 id="storeListingsHeading" style="font-size: 1.55rem; font-weight: 800; color: #FFF; margin: 0; letter-spacing: -0.02em; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <span>My Phone Listings</span>
+          <span id="listingPlanQuotaBadge" style="font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid var(--glass-border);">Starter: 0/5</span>
+        </h1>
+      </div>
+
+      <button type="button" class="btn-primary-action btn-add-phone-plus" id="openAddPhoneModalBtn" title="Add Phone" aria-label="Add Phone" style="background: linear-gradient(135deg, var(--cyan-500, #06b6d4), var(--emerald-400)); border: none; box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3); padding: 10px 20px; font-size: 0.9rem; font-weight: 700; border-radius: var(--radius-full); display: inline-flex; align-items: center; gap: 8px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>+ Add Phone</span>
+      </button>
+    </div>
+
+    <!-- Downgrade Alert Banner (Section 5) -->
+    <div id="downgradeBanner" style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 20px; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 1.3rem;">⚠️</span>
+        <div style="font-size: 0.86rem; color: #FFF;">
+          <strong>Premium Plan Ended:</strong> Starter plan allows up to 5 active listings. Select the 5 listings to keep active; your remaining inventory is preserved.
+        </div>
+      </div>
+      <button type="button" class="btn-cancel" id="btnOpenDowngradeSelection" style="background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; font-weight: 700; padding: 6px 14px; font-size: 0.82rem;">
+        Choose 5 Active Listings &rarr;
+      </button>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="listings-toolbar">
+      <div class="listings-search-box">
+        <svg class="listings-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="listingSearchInput" placeholder="Search by brand, model or storage..." autocomplete="off">
+      </div>
+
+      <div class="listings-filters-row">
+        <select class="filter-select" id="filterBrand" aria-label="Filter by brand">
+          <option value="All">Apple & Samsung</option>
+          <option value="Apple">Apple iPhone</option>
+          <option value="Samsung">Samsung Galaxy</option>
+        </select>
+
+        <select class="filter-select" id="filterCondition" aria-label="Filter by condition">
+          <option value="All">All Conditions</option>
+          <option value="Brand New Sealed">Brand New Sealed</option>
+          <option value="UK Used/Pre-owned">UK Used / Pre-owned</option>
+          <option value="Refurbished">Refurbished</option>
+        </select>
+
+        <button type="button" class="btn-reset-filters" id="resetFiltersBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Listings Grid Container -->
+    <div class="store-listings-grid" id="storeListingsContainer">
+      <!-- Default Skeleton Placeholders -->
+      <article class="skeleton-phone-card" aria-hidden="true">
+        <div class="skeleton-media skeleton-shimmer"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-title-line skeleton-shimmer"></div>
+          <div class="skeleton-specs-line skeleton-shimmer"></div>
+          <div class="skeleton-location-line skeleton-shimmer"></div>
+        </div>
+        <div class="skeleton-footer"><div class="skeleton-btn skeleton-shimmer"></div></div>
+      </article>
+      <article class="skeleton-phone-card" aria-hidden="true">
+        <div class="skeleton-media skeleton-shimmer"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-title-line skeleton-shimmer"></div>
+          <div class="skeleton-specs-line skeleton-shimmer"></div>
+          <div class="skeleton-location-line skeleton-shimmer"></div>
+        </div>
+        <div class="skeleton-footer"><div class="skeleton-btn skeleton-shimmer"></div></div>
+      </article>
+    </div>
+
+    <!-- Empty State for Listings -->
+    <div class="empty-state-box" id="emptyListingsBox" style="display: none; margin-top: 30px;">
+      <div class="empty-state-icon">📦</div>
+      <h3 class="empty-state-title">No phone listings yet</h3>
+      <p class="empty-state-desc">You haven't listed any phones for swap in your store yet. Add your first phone to receive customer trade-in offers and inquiries.</p>
+      <button type="button" class="btn-primary-action" id="emptyAddPhoneBtn">+ List First Phone</button>
+    </div>
+
+  </main>
+
+  <!-- Floating Action Plus Button for Quick Phone Listing -->
+  <button type="button" class="floating-swap-plus-btn floating-dealer-btn" id="floatingAddPhoneBtn" title="Add Phone" aria-label="Add Phone" style="background: linear-gradient(135deg, var(--cyan-500, #06b6d4), var(--emerald-400)); box-shadow: 0 6px 24px rgba(6, 182, 212, 0.45);">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+  </button>
+
+  <!-- ==========================================================================
+       STORE / DEALER MOBILE BOTTOM NAVIGATION (GLASS EFFECT)
+       ========================================================================== -->
+  <nav class="mobile-bottom-nav" aria-label="Store Navigation">
+    <a href="dealer-dashboard.html" class="bottom-nav-item" id="navDashBtn" title="Dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      <span>Dashboard</span>
+    </a>
+    <a href="dealer-listings.html" class="bottom-nav-item active" id="navListingsBtn" title="My Listings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+      <span>Listings</span>
+    </a>
+    <a href="dealer-requests.html" class="bottom-nav-item" id="navRequestsBtn" title="Swap Requests">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span>Requests</span>
+    </a>
+    <a href="inbox.html" class="bottom-nav-item" id="navInboxBtn" title="Inbox & Messages">
+      <span class="bottom-nav-badge" id="mobileInboxBadge" style="display: none;">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span>Inbox</span>
+    </a>
+    <a href="more.html" class="bottom-nav-item" id="navStoreMoreBtn" title="More">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+      <span>More</span>
+    </a>
+  </nav>
+
+  <!-- ==========================================================================
+       MODAL: + ADD / EDIT PHONE LISTING (DEALER 11-STEP MULTI-STEP WIZARD)
+       ========================================================================== -->
+  <div class="modal-backdrop" id="addPhoneModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-card modal-card-xl modal-wizard-card">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div>
+          <span class="tag-badge tag-verified" id="modalBadge">Store Inventory</span>
+          <h2 class="modal-title" id="addModalTitle" style="margin-top: 4px;">List New Phone Stock</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeAddModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <!-- Stepper Progress Bar & Quick Tabs -->
+      <div class="wizard-progress-bar-container">
+        <div class="wizard-step-info">
+          <span class="wizard-step-number" id="wizardStepIndicator">Step 1 of 11</span>
+          <span class="wizard-step-title" id="wizardStepTitle">Basic Phone Information</span>
+        </div>
+        <div class="wizard-track">
+          <div class="wizard-track-fill" id="wizardProgressFill" style="width: 9.09%;"></div>
+        </div>
+        <div class="wizard-stepper-pills" id="wizardStepperPills">
+          <button type="button" class="stepper-pill active" data-step="1">1. Basics</button>
+          <button type="button" class="stepper-pill" data-step="2">2. Photos</button>
+          <button type="button" class="stepper-pill" data-step="3">3. Screen</button>
+          <button type="button" class="stepper-pill" data-step="4">4. Battery</button>
+          <button type="button" class="stepper-pill" data-step="5">5. Biometrics</button>
+          <button type="button" class="stepper-pill" data-step="6">6. Hardware</button>
+          <button type="button" class="stepper-pill" data-step="7">7. Network</button>
+          <button type="button" class="stepper-pill" data-step="8">8. Repairs</button>
+          <button type="button" class="stepper-pill" data-step="9">9. Accessories</button>
+          <button type="button" class="stepper-pill" data-step="10">10. Warranty</button>
+          <button type="button" class="stepper-pill" data-step="11">11. Review</button>
+        </div>
+      </div>
+
+      <form id="addPhoneForm" novalidate class="dash-form" style="display: flex; flex-direction: column; flex: 1; overflow: hidden; margin: 0;">
+        <div class="wizard-form-body">
+
+          <!-- ============================================================
+               STEP 1: BASIC PHONE INFORMATION
+               ============================================================ -->
+          <div class="step-pane active" id="stepPane1" data-step="1">
+            <div class="step-pane-header">
+              <h3>📱 Basic Phone Information</h3>
+              <p>Enter the device brand, model, storage, physical condition grade, and optional outright price.</p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="dealerDeviceBrand">Phone Brand <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerDeviceBrand" class="form-select">
+                  <option value="" disabled selected>-- Select Brand --</option>
+                  <!-- Dynamically populated -->
+                </select>
+                <div id="dealerCustomBrandGroup" style="display: none; margin-top: 8px;">
+                  <input type="text" id="dealerCustomBrand" class="form-input" placeholder="Type brand name (e.g. Google Pixel, Xiaomi, etc.)">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerDeviceModel">Phone Model <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerDeviceModel" class="form-select" disabled>
+                  <option value="" disabled selected>-- Select Brand First --</option>
+                </select>
+                <div id="dealerCustomModelGroup" style="display: none; margin-top: 8px;">
+                  <input type="text" id="dealerCustomModel" class="form-input" placeholder="Type exact model name...">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerModelVariant">Model Variant (Optional)</label>
+                <input type="text" id="dealerModelVariant" class="form-input" placeholder="e.g. Pro, Plus, 5G, Global Edition">
+                <span class="form-helper-text">Specific sub-model or international release variant</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerStorage">Storage Capacity <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerStorage" class="form-select">
+                  <option value="64GB">64GB</option>
+                  <option value="128GB" selected>128GB</option>
+                  <option value="256GB">256GB</option>
+                  <option value="512GB">512GB</option>
+                  <option value="1TB">1TB</option>
+                  <option value="Other">Other (Custom)</option>
+                </select>
+                <div id="dealerCustomStorageGroup" style="display: none; margin-top: 8px;">
+                  <input type="text" id="dealerCustomStorage" class="form-input" placeholder="e.g. 32GB, 2TB...">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group" id="dealerRamGroup">
+                <label class="form-label" for="dealerRam">RAM (Android)</label>
+                <select id="dealerRam" class="form-select">
+                  <option value="4GB">4GB</option>
+                  <option value="6GB">6GB</option>
+                  <option value="8GB" selected>8GB</option>
+                  <option value="12GB">12GB</option>
+                  <option value="16GB">16GB</option>
+                  <option value="N/A (iOS)">N/A (Apple iOS)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerColor">Color <span style="color:var(--rose-400);">*</span></label>
+                <input type="text" id="dealerColor" class="form-input" placeholder="e.g. Natural Titanium, Deep Purple, Blue, Midnight Black">
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerConditionGrade">Physical Condition / Grade <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerConditionGrade" class="form-select">
+                  <option value="Grade A - Pristine" selected>Grade A - Pristine (Flawless, Like-New)</option>
+                  <option value="Grade A - Excellent">Grade A - Excellent (Very clean, minor micro-wear)</option>
+                  <option value="Grade B - Good">Grade B - Good (Minor casing scuffs/light marks)</option>
+                  <option value="Grade C - Fair">Grade C - Fair (Noticeable casing wear or scratches)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerDeviceStatus">Stock Condition Type</label>
+                <select id="dealerDeviceStatus" class="form-select">
+                  <option value="Brand New Sealed">Brand New (Factory Sealed)</option>
+                  <option value="UK Used/Pre-owned" selected>Direct UK Used (Clean Tokunbo)</option>
+                  <option value="Refurbished">Refurbished / Certified Pre-owned</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerBatteryHealth">Battery Health (%) <span style="color:var(--rose-400);">*</span></label>
+                <input type="number" id="dealerBatteryHealth" class="form-input" min="50" max="100" value="100">
+                <span class="form-helper-text" id="batteryHealthHint">Reported maximum capacity percentage (0-100%)</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerLocation">Listing Location / Hub <span style="color:var(--rose-400);">*</span></label>
+                <input type="text" id="dealerLocation" class="form-input" placeholder="e.g. Ikeja, Lagos; Computer Village; Abuja">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label class="form-label" for="dealerPrice">Your Cash Price (₦) <span style="font-weight:400; color:var(--text-muted);">(Editable)</span></label>
+              <input type="number" id="dealerPrice" class="form-input" placeholder="AI suggested price will appear here" min="0" inputmode="numeric">
+              <span class="form-helper-text">The AI suggestion is prefilled when available. Change it to your own asking price, or enter 0 if you do not want to set a cash price.</span>
+
+              <!-- Live AI Suggested Market Price Guidance -->
+              <div id="dealerAiPriceGuidance" style="margin-top: 10px; padding: 12px 14px; background: rgba(0, 210, 106, 0.08); border: 1px solid var(--emerald-border); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                <div>
+                  <span style="font-size: 0.72rem; color: var(--emerald-400); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 4px;">
+                    <span>✨ AI Suggested Market Price:</span>
+                  </span>
+                  <strong id="dealerAiSuggestedVal" style="font-size: 1.1rem; color: #FFF; font-weight: 900;">₦0</strong>
+                  <span id="dealerAiSuggestedTradeIn" style="font-size: 0.76rem; color: var(--text-dim); margin-left: 6px;">(Trade-In Baseline: ₦0)</span>
+                </div>
+                <button type="button" id="btnApplySuggestedPrice" style="padding: 6px 14px; font-size: 0.78rem; font-weight: 700; background: rgba(0,210,106,0.18); border: 1px solid var(--emerald-border); color: var(--emerald-400); border-radius: var(--radius-sm); cursor: pointer;">
+                  Apply Suggested Price
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label class="form-label" for="dealerDescription">Phone Description</label>
+              <textarea id="dealerDescription" class="form-input" style="min-height: 80px;" placeholder="Provide details about the phone's origin, casing condition, screen protector, and any extra highlights..."></textarea>
+            </div>
+
+            <!-- Fast 30-Second Quick Publish Callout -->
+            <div style="margin-top: 18px; padding: 14px 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.08)); border: 1.5px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 220px;">
+                <div style="color: #FFF; font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; gap: 6px;">
+                  <span>⚡ 30-Second Quick Publish</span>
+                  <span style="font-size: 0.72rem; padding: 2px 7px; background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 9999px; color: var(--emerald-400);">Grade A Defaults</span>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; line-height: 1.4;">
+                  Brand, Model, and Storage specified? Click Quick Publish to auto-apply certified factory defaults (Factory Screen, 100% Battery, Tested Biometrics &amp; 30 Days Hub Guarantee) without clicking through 10 wizard steps!
+                </p>
+              </div>
+              <button type="button" id="btnQuickPublishStep1" class="btn-primary-action" style="padding: 10px 18px; font-size: 0.84rem; font-weight: 700; background: linear-gradient(135deg, #10b981, #06b6d4); border: none; white-space: nowrap; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);">
+                ⚡ Quick Publish Now
+              </button>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               STEP 2: PHONE PHOTOS
+               ============================================================ -->
+          <div class="step-pane" id="stepPane2" data-step="2">
+            <div class="step-pane-header">
+              <h3>📸 Phone Photos & Media</h3>
+              <p>Upload clear, well-lit photos of the actual device being listed. Do not use generic internet images.</p>
+            </div>
+
+            <div style="background: rgba(6, 182, 212, 0.08); border: 1px dashed rgba(6, 182, 212, 0.3); border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 0.8rem; color: var(--text-dim); line-height: 1.5;">
+              <strong style="color: var(--cyan-400);">Required photo angles:</strong>
+              1. Front view with screen on &bull; 2. Rear view showing cameras &bull; 3. Sides & frame condition &bull; 4. Battery health screen / close-up.
+            </div>
+
+            <!-- Upload Dropzone -->
+            <div class="media-dropzone" id="dealerDropzone">
+              <div class="dropzone-icon" style="background: rgba(6, 182, 212, 0.1); border-color: rgba(6, 182, 212, 0.3); color: var(--cyan-400);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div class="dropzone-text">
+                <span class="dropzone-prompt"><strong>Click to upload photos</strong> or drag & drop</span>
+                <span class="dropzone-sub">PNG, JPG, WEBP (Max 8 photos / videos, 10MB each)</span>
+              </div>
+              <input type="file" id="dealerMediaInput" class="dropzone-file-input" multiple accept="image/*,video/*">
+            </div>
+
+            <!-- Progress Track -->
+            <div class="upload-progress-container" id="dealerUploadProgress" style="display: none; margin-top: 12px;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px;">
+                <span id="dealerProgressLabel" style="color: var(--text-muted);">Uploading media...</span>
+                <span id="dealerProgressPct" style="color: var(--cyan-400);">0%</span>
+              </div>
+              <div id="dealerUploadProgressTrack" role="progressbar" aria-label="Media upload progress" style="height: 4px; width: 100%; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden;">
+                <div id="dealerProgressFill" style="height: 100%; width: 0%; background: var(--cyan-400); transition: width 0.2s;"></div>
+              </div>
+            </div>
+
+            <!-- Previews Grid with Designated Angle Badges -->
+            <div class="previews-grid-container" id="dealerPreviewsGrid" style="margin-top: 14px;"></div>
+          </div>
+
+          <!-- ============================================================
+               STEP 3: DISPLAY & SCREEN CONDITION
+               ============================================================ -->
+          <div class="step-pane" id="stepPane3" data-step="3">
+            <div class="step-pane-header">
+              <h3>🖥️ Display & Screen Condition</h3>
+              <p>Specify the screen originality, replacement history, touch functionality, and visual display health.</p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="dealerScreenType">Screen Technology / Display Type</label>
+                <input type="text" id="dealerScreenType" class="form-input" placeholder="e.g. Super Retina XDR OLED (120Hz ProMotion)">
+                <span class="form-helper-text">Auto-populated based on model or specify custom</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerScreenOriginal">Is the screen original? <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerScreenOriginal" class="form-select">
+                  <option value="Original Factory Display" selected>Original Factory Display (Follow-Come OEM)</option>
+                  <option value="Original OEM Replacement">Original OEM Replacement (From donor phone)</option>
+                  <option value="High-Quality Replacement">High-Quality Aftermarket Display (Changed)</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerScreenReplaced">Has the screen been replaced?</label>
+                <select id="dealerScreenReplaced" class="form-select">
+                  <option value="No" selected>No - 100% Original Follow-Come</option>
+                  <option value="Yes">Yes - Screen Replaced</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="form-group" id="dealerScreenReplacementDetailsGroup" style="display: none;">
+                <label class="form-label" for="dealerScreenReplacementDetails">Replacement Details</label>
+                <input type="text" id="dealerScreenReplacementDetails" class="form-input" placeholder="e.g. Genuine Apple pull screen installed">
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerScreenTouch">Touchscreen Functionality <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerScreenTouch" class="form-select">
+                  <option value="Working" selected>Working (100% Smooth & Responsive)</option>
+                  <option value="Not Working">Not Working (Touch unresponsive)</option>
+                  <option value="Ghost Touch Reported">Ghost Touch / Intermittent Lag</option>
+                  <option value="Not Tested">Not Tested</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerDisplayCondition">Glass & Surface Condition <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerDisplayCondition" class="form-select">
+                  <option value="Flawless (No Scratches)" selected>Flawless (No visible scratches)</option>
+                  <option value="Minor Micro-scratches">Minor Micro-scratches (Hardly visible)</option>
+                  <option value="Noticeable Scratches">Noticeable Scratches</option>
+                  <option value="Surface Chip / Scuff">Surface Edge Chip or Scuff</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group" id="dealerTrueToneGroup">
+                <label class="form-label" for="dealerTrueToneStatus">True Tone Status (Apple iOS)</label>
+                <select id="dealerTrueToneStatus" class="form-select">
+                  <option value="Working" selected>Working (True Tone Active)</option>
+                  <option value="Not Working">Not Working / Disabled</option>
+                  <option value="Not Tested">Not Tested</option>
+                  <option value="Not Applicable">Not Applicable (Android / Older iPhone)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerScreenDefects">Any Screen Defects?</label>
+                <select id="dealerScreenDefects" class="form-select">
+                  <option value="None" selected>None (Clean, defect-free screen)</option>
+                  <option value="Dead Pixels">Dead Pixels</option>
+                  <option value="Display Lines">Display Lines</option>
+                  <option value="Screen Burn / Ghosting">Screen Burn / Ghosting</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               STEP 4: BATTERY CONDITION
+               ============================================================ -->
+          <div class="step-pane" id="stepPane4" data-step="4">
+            <div class="step-pane-header">
+              <h3>🔋 Battery Condition & Performance</h3>
+              <p>Report battery health, replacement status, and real-world performance observations.</p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="dealerBatteryHealthStep4">Battery Health Percentage (%) <span style="color:var(--rose-400);">*</span></label>
+                <input type="number" id="dealerBatteryHealthStep4" class="form-input" min="50" max="100" value="100">
+                <span class="form-helper-text">Accepts valid value between 50% and 100%</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerBatteryOriginal">Is the battery original? <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerBatteryOriginal" class="form-select">
+                  <option value="Original" selected>Original Factory Battery (Follow-Come)</option>
+                  <option value="Replaced">Replaced (New battery installed)</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerBatteryReplaced">Has the battery been replaced?</label>
+                <select id="dealerBatteryReplaced" class="form-select">
+                  <option value="No" selected>No - Never Replaced</option>
+                  <option value="Yes">Yes - Replaced</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerBatteryPerformance">Battery Real-World Performance</label>
+                <select id="dealerBatteryPerformance" class="form-select">
+                  <option value="Normal (Peak Performance)" selected>Normal (Peak Performance Capability)</option>
+                  <option value="Service Recommended">Service Recommended (Below 80%)</option>
+                  <option value="Noticeable Fast Drain">Noticeable Fast Drain</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label class="form-label" for="dealerBatteryNotes">Additional Battery Notes (Optional)</label>
+              <textarea id="dealerBatteryNotes" class="form-input" style="min-height: 70px;" placeholder="e.g. Holds strong charge throughout full day. No swelling, normal thermal behaviour during charging."></textarea>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               STEP 5: BIOMETRICS & SECURITY
+               ============================================================ -->
+          <div class="step-pane" id="stepPane5" data-step="5">
+            <div class="step-pane-header">
+              <h3>🔒 Biometrics & Security</h3>
+              <p>Verify security sensors (Face ID, Touch ID, Fingerprint) and account lock status.</p>
+            </div>
+
+            <div id="dealerBiometricsNotice" style="background: rgba(0, 210, 106, 0.08); border: 1px solid var(--emerald-border); border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 0.82rem; color: var(--emerald-400);">
+              Biometric sensors are model-specific. Select accurate operational status for this device.
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group" id="dealerFaceIdGroup">
+                <label class="form-label" for="dealerFaceIdStatus">Face ID Status</label>
+                <select id="dealerFaceIdStatus" class="form-select">
+                  <option value="Working" selected>Working (Fast 3D Face Unlock)</option>
+                  <option value="Not Working">Not Working / Disabled</option>
+                  <option value="Not Tested">Not Tested</option>
+                  <option value="Not Applicable">Not Applicable</option>
+                </select>
+              </div>
+              <div class="form-group" id="dealerTouchIdGroup">
+                <label class="form-label" for="dealerTouchIdStatus">Touch ID Status (iPhone 8 / SE)</label>
+                <select id="dealerTouchIdStatus" class="form-select">
+                  <option value="Not Applicable" selected>Not Applicable</option>
+                  <option value="Working">Working</option>
+                  <option value="Not Working">Not Working</option>
+                  <option value="Not Tested">Not Tested</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group" id="dealerFingerprintGroup">
+                <label class="form-label" for="dealerFingerprintStatus">Fingerprint Sensor Status (Android)</label>
+                <select id="dealerFingerprintStatus" class="form-select">
+                  <option value="Working" selected>Working (100% Responsive)</option>
+                  <option value="Not Working">Not Working</option>
+                  <option value="Not Tested">Not Tested</option>
+                  <option value="Not Applicable">Not Applicable (iOS Face ID)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerSecurityLocksCleared">iCloud / Google FRP Account Status <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerSecurityLocksCleared" class="form-select">
+                  <option value="Completely Removed (Clean Unlinked Device)" selected>Completely Removed (Clean Unlinked Device - Ready for New User)</option>
+                  <option value="Account Locked">Account Locked (Do not list!)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label class="form-label" for="dealerSecurityNotes">Security & Biometrics Notes</label>
+              <textarea id="dealerSecurityNotes" class="form-input" style="min-height: 60px;" placeholder="e.g. Face ID setup tested with glasses, clean reset, passcode cleared."></textarea>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               STEP 6: CAMERA & HARDWARE TESTS
+               ============================================================ -->
+          <div class="step-pane" id="stepPane6" data-step="6">
+            <div class="step-pane-header">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <h3 style="margin: 0;">🧪 Hardware & Component Tests</h3>
+                <button type="button" class="btn-wizard-outline" id="btnMarkAllWorking" style="font-size: 0.74rem; padding: 4px 10px; color: var(--emerald-400); border-color: var(--emerald-border);">
+                  <span>✓ Mark All as Working</span>
+                </button>
+              </div>
+              <p style="margin-top: 4px;">Record genuine hardware verification results. Only mark components tested and confirmed.</p>
+            </div>
+
+            <!-- Hardware Test List -->
+            <div id="hardwareTestsContainer" style="display: flex; flex-direction: column; gap: 6px;">
+              <!-- Individual Test Items (Rendered with interactive pill groups) -->
+              <div class="test-item-card" data-component="testFrontCamera">
+                <span class="test-item-name">📷 Front Camera</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testRearCamera">
+                <span class="test-item-name">📸 Rear Main Camera</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testFlash">
+                <span class="test-item-name">⚡ Flash / Torch</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testLoudspeaker">
+                <span class="test-item-name">🔊 Loudspeaker</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testEarpiece">
+                <span class="test-item-name">👂 Earpiece Speaker</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testMicrophone">
+                <span class="test-item-name">🎙️ Microphone</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testChargingPort">
+                <span class="test-item-name">🔌 Charging Port</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testButtons">
+                <span class="test-item-name">🔘 Power & Volume Buttons</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testVibration">
+                <span class="test-item-name">📳 Vibration / Haptics</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testWifi">
+                <span class="test-item-name">📶 Wi-Fi Connectivity</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testBluetooth">
+                <span class="test-item-name">📡 Bluetooth</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+
+              <div class="test-item-card" data-component="testMobileNetwork">
+                <span class="test-item-name">📶 Cellular / SIM Signal</span>
+                <div class="test-pill-group">
+                  <button type="button" class="test-pill-btn active-working" data-val="Working">Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Working">Not Working</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Tested">Not Tested</button>
+                  <button type="button" class="test-pill-btn" data-val="Not Applicable">N/A</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               STEP 7: NETWORK & SIM INFORMATION
+               ============================================================ -->
+          <div class="step-pane" id="stepPane7" data-step="7">
+            <div class="step-pane-header">
+              <h3>🌐 Network & SIM Information</h3>
+              <p>Carrier lock status, SIM card configuration, and eSIM compatibility.</p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="dealerCarrierLock">Carrier / Network Lock <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerCarrierLock" class="form-select">
+                  <option value="Factory Unlocked (Worldwide)" selected>Factory Unlocked (Works with all Nigerian & Global SIMs)</option>
+                  <option value="Chip / JV Unlocked (R-SIM)">Chip / JV Unlocked (R-SIM / Gevey)</option>
+                  <option value="Network Locked">Network Locked (Locked to foreign carrier)</option>
+                </select>
+              </div>
+              <div class="form-group" id="dealerCarrierNameGroup" style="display: none;">
+                <label class="form-label" for="dealerCarrierName">Carrier Name</label>
+                <input type="text" id="dealerCarrierName" class="form-input" placeholder="e.g. AT&T, T-Mobile, Verizon, Softbank">
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerSimType">SIM Configuration <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerSimType" class="form-select">
+                  <option value="Physical Nano-SIM + eSIM" selected>Physical Nano-SIM + eSIM (Standard Global/UK)</option>
+                  <option value="Dual Physical SIMs (HK/China)">Dual Physical SIMs (2 Nano-SIM slots)</option>
+                  <option value="eSIM Only (US Model)">eSIM Only (US Model - No physical slot)</option>
+                  <option value="Single Nano-SIM">Single Physical Nano-SIM</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerPhysicalSimSupport">Physical SIM Slot Support</label>
+                <select id="dealerPhysicalSimSupport" class="form-select">
+                  <option value="Yes" selected>Yes (Has physical tray)</option>
+                  <option value="No">No (eSIM only)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerEsimSupport">eSIM Availability</label>
+                <select id="dealerEsimSupport" class="form-select">
+                  <option value="Yes" selected>Yes (eSIM Supported)</option>
+                  <option value="No">No (Physical SIMs only)</option>
+                  <option value="Not Applicable">Not Applicable</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerDualSimSupport">Dual SIM Support</label>
+                <select id="dealerDualSimSupport" class="form-select">
+                  <option value="Yes" selected>Yes (Dual SIM Capable)</option>
+                  <option value="No">No (Single SIM)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               STEP 8: PARTS & REPAIR HISTORY
+               ============================================================ -->
+          <div class="step-pane" id="stepPane8" data-step="8">
+            <div class="step-pane-header">
+              <h3>🔧 Parts & Repair History</h3>
+              <p>State whether the device has undergone previous repairs, component replacements, or parts tampering.</p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="dealerRepairHistory">Has the device been repaired before? <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerRepairHistory" class="form-select">
+                  <option value="No Known Repairs" selected>No Known Repairs (100% Untouched Factory Assembly)</option>
+                  <option value="Repaired Before">Repaired Before (Components serviced/replaced)</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerPartsReplaced">Have any components been replaced?</label>
+                <select id="dealerPartsReplaced" class="form-select">
+                  <option value="None (All Original Parts)" selected>None (All Original Factory Parts)</option>
+                  <option value="Screen Replaced">Screen Replaced</option>
+                  <option value="Battery Replaced">Battery Replaced</option>
+                  <option value="Camera Module Replaced">Camera Module Replaced</option>
+                  <option value="Back Glass / Housing Replaced">Back Glass / Housing Replaced</option>
+                  <option value="Multiple Components Replaced">Multiple Components Replaced</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerPartsAuthenticity">Parts Authenticity</label>
+                <select id="dealerPartsAuthenticity" class="form-select">
+                  <option value="100% Original OEM Parts" selected>100% Original OEM Parts</option>
+                  <option value="Original OEM Replacement Parts">Original OEM Replacement Parts</option>
+                  <option value="High-Quality Aftermarket Parts">High-Quality Aftermarket Parts</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label class="form-label" for="dealerRepairNotes">Repair History & Explanation</label>
+              <textarea id="dealerRepairNotes" class="form-input" style="min-height: 70px;" placeholder="Provide any details about previous maintenance or confirm device is untouched..."></textarea>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               STEP 9: BOX & ACCESSORIES
+               ============================================================ -->
+          <div class="step-pane" id="stepPane9" data-step="9">
+            <div class="step-pane-header">
+              <h3>📦 Box & Included Accessories</h3>
+              <p>Select what is included with the phone in this deal.</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Included Accessories & Extras (Select all that apply):</label>
+              <div class="inclusions-chips-grid">
+                <label class="inclusion-chip-label">
+                  <input type="checkbox" name="dealerInclusions" value="Original Box" checked>
+                  <span class="inclusion-chip-span">📦 Original Box</span>
+                </label>
+                <label class="inclusion-chip-label">
+                  <input type="checkbox" name="dealerInclusions" value="Charging Cable" checked>
+                  <span class="inclusion-chip-span">🔌 Fast Charging Cable</span>
+                </label>
+                <label class="inclusion-chip-label">
+                  <input type="checkbox" name="dealerInclusions" value="Charging Brick">
+                  <span class="inclusion-chip-span">⚡ Power Adapter / Brick</span>
+                </label>
+                <label class="inclusion-chip-label">
+                  <input type="checkbox" name="dealerInclusions" value="Earphones">
+                  <span class="inclusion-chip-span">🎧 Earphones / Earpiece</span>
+                </label>
+                <label class="inclusion-chip-label">
+                  <input type="checkbox" name="dealerInclusions" value="Receipt & Warranty Slip" checked>
+                  <span class="inclusion-chip-span">🧾 Store Receipt & Warranty</span>
+                </label>
+                <label class="inclusion-chip-label">
+                  <input type="checkbox" name="dealerInclusions" value="Protective Case & Screen Protector">
+                  <span class="inclusion-chip-span">📱 Case & Screen Guard</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 14px;">
+              <label class="form-label" for="dealerAccessoriesNotes">Additional Accessories Notes (Optional)</label>
+              <textarea id="dealerAccessoriesNotes" class="form-input" style="min-height: 60px;" placeholder="e.g. Follow-come 20W Type-C adapter, pre-installed privacy screen protector."></textarea>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               STEP 10: WARRANTY & VERIFICATION
+               ============================================================ -->
+          <div class="step-pane" id="stepPane10" data-step="10">
+            <div class="step-pane-header">
+              <h3>🛡️ Hub Warranty & Verification</h3>
+              <p>Set testing warranty terms, physical verification notes, and trade-in rules.</p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="dealerHasWarranty">Does your hub offer warranty? <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerHasWarranty" class="form-select">
+                  <option value="Yes" selected>Yes (Store Warranty Included)</option>
+                  <option value="No">No (Sold As-Is)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerStoreWarranty">Warranty Duration <span style="color:var(--rose-400);">*</span></label>
+                <select id="dealerStoreWarranty" class="form-select">
+                  <option value="None">None (Sold As-Is)</option>
+                  <option value="7 Days">7 Days Hub Testing Warranty</option>
+                  <option value="30 Days" selected>30 Days Full Hub Guarantee (Recommended)</option>
+                  <option value="3 Months">3 Months Store Warranty</option>
+                  <option value="6 Months">6 Months Store Warranty</option>
+                  <option value="1 Year">1 Year Official / Store Warranty</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label class="form-label" for="dealerWarrantyTerms">Warranty Coverage & Conditions</label>
+              <textarea id="dealerWarrantyTerms" class="form-input" style="min-height: 60px;" placeholder="Covers hardware motherboard, camera, and charging faults. Excludes liquid/water submersion or physical drop damages."></textarea>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 12px;">
+              <div class="form-group">
+                <label class="form-label" for="dealerMinTradeInTier">Lowest Phone Model You Accept for Swap</label>
+                <select id="dealerMinTradeInTier" class="form-select">
+                  <option value="iPhone 11 and above" selected>iPhone 11 and above</option>
+                  <option value="iPhone X and above">iPhone X and above</option>
+                  <option value="iPhone 8 and above">iPhone 8 and above</option>
+                  <option value="iPhone 12 and above">iPhone 12 and above</option>
+                  <option value="iPhone 13 and above">iPhone 13 and above</option>
+                  <option value="iPhone 14 and above">iPhone 14 and above</option>
+                  <option value="Samsung S20 and above">Samsung S20 and above</option>
+                  <option value="Samsung S21 and above">Samsung S21 and above</option>
+                  <option value="Samsung S22 and above">Samsung S22 and above</option>
+                  <option value="Samsung S23 and above">Samsung S23 and above</option>
+                  <option value="Samsung S24 and above">Samsung S24 and above</option>
+                  <option value="custom">Custom requirement...</option>
+                </select>
+                <div id="dealerCustomTradeInTierGroup" style="display: none; margin-top: 8px;">
+                  <input type="text" id="dealerCustomTradeInTier" class="form-input" placeholder="e.g. iPhone 12 Pro or Samsung S22 with 85%+ battery">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dealerQuantityInStock">Units in Stock</label>
+                <input type="number" id="dealerQuantityInStock" class="form-input" value="1" min="1" max="100">
+              </div>
+            </div>
+
+            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: 8px; padding: 12px; margin-top: 14px; font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 10px; align-items: flex-start;">
+              <span style="font-size: 1.2rem; flex-shrink: 0;">ℹ️</span>
+              <span><strong>Inspection Protocol:</strong> Completing this form records your store-reported checklist. Official NaijaSwap Hub Verification badges are granted upon physical inspection at the Computer Village Hub before swap handover.</span>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               STEP 11: REVIEW & SUBMIT
+               ============================================================ -->
+          <div class="step-pane" id="stepPane11" data-step="11">
+            <div class="step-pane-header">
+              <h3>📋 Review & Confirm Listing</h3>
+              <p>Review the full listing summary. Click any section's "Edit" button if adjustments are needed before publishing.</p>
+            </div>
+
+            <!-- Dynamic Rich Preview Container -->
+            <div id="wizardReviewContainer">
+              <!-- Rendered dynamically by renderWizardReviewSummary() -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Wizard Sticky Footer Navigation -->
+        <div class="wizard-nav-footer">
+          <button type="button" class="btn-wizard-outline" id="wizardPrevBtn" style="visibility: hidden;">
+            <span>&larr; Back</span>
+          </button>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="btn-wizard-outline" id="wizardSaveDraftBtn" title="Save draft in this browser">
+              <span>💾 Save Draft</span>
+            </button>
+            <button type="button" id="wizardQuickPublishBtn" class="btn-primary-action" style="padding: 10px 18px; font-weight: 700; background: linear-gradient(135deg, #10b981, #06b6d4); border: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);" title="Publish instantly with certified Grade A defaults">
+              <span>⚡ Quick Publish</span>
+            </button>
+            <button type="button" class="btn-primary-action" id="wizardNextBtn" style="padding: 10px 22px; font-weight: 700; background: linear-gradient(135deg, var(--cyan-500), var(--emerald-400)); border: none;">
+              <span>Continue &rarr;</span>
+            </button>
+            <button type="submit" formnovalidate class="btn-primary-action" id="submitAddPhoneBtn" style="display: none; padding: 12px 24px; font-weight: 800; background: linear-gradient(135deg, var(--cyan-500), var(--emerald-400)); border: none; box-shadow: 0 4px 18px rgba(0, 210, 106, 0.35);">
+              <span>Publish Store Listing</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: BUSINESS VERIFICATION REQUIRED NOTICE (POPUP MESSAGE)
+       ========================================================================== -->
+  <div class="modal-backdrop" id="dealerVerificationModal" role="dialog" aria-modal="true" aria-labelledby="dealerVerificationTitle">
+    <div class="modal-card" style="max-width: 480px; text-align: center; padding: 32px 24px; position: relative;">
+      <button type="button" class="modal-close-btn" id="closeVerificationModal" aria-label="Close modal" style="position: absolute; top: 16px; right: 16px;">&times;</button>
+
+      <!-- Verification Shield Icon -->
+      <div style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(239, 68, 68, 0.12)); border: 1.5px solid rgba(245, 158, 11, 0.4); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 16px; box-shadow: 0 10px 28px rgba(245, 158, 11, 0.2);">
+        🛡️
+      </div>
+
+      <div style="margin-bottom: 10px;">
+        <span class="tag-badge" style="background: rgba(245, 158, 11, 0.15); color: var(--amber-400); border: 1px solid rgba(245, 158, 11, 0.35); font-size: 0.74rem; font-weight: 700; padding: 4px 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+          Business Verification Required
+        </span>
+      </div>
+
+      <h2 class="modal-title" id="dealerVerificationTitle" style="font-size: 1.35rem; font-weight: 800; color: #FFF; margin-bottom: 12px; line-height: 1.3;">
+        Mandatory National ID (NIN) Required
+      </h2>
+
+      <p style="color: var(--text-dim, #cbd5e1); font-size: 0.92rem; line-height: 1.6; margin-bottom: 20px;">
+        To protect Nigerian swappers and activate your verified store status, partner stores must submit their <strong style="color: #FFF; font-weight: 700;">11-digit NIN and shop location</strong> before publishing inventory.
+      </p>
+
+      <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 24px; text-align: left; font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 12px; align-items: flex-start; line-height: 1.5;">
+        <span style="font-size: 1.2rem; flex-shrink: 0; line-height: 1;">🏬</span>
+        <span>Once your <strong>National ID (NIN)</strong> is registered, your store can immediately start listing phone inventory without waiting days for manual review.</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <a href="dealer-verification.html?required=create%20a%20listing" class="btn-primary-action" id="proceedToVerificationBtn" style="justify-content: center; padding: 15px 20px; font-size: 0.98rem; text-decoration: none; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--cyan-500, #06b6d4), var(--emerald-400)); border: none; box-shadow: 0 4px 18px rgba(6, 182, 212, 0.35);">
+          <span>Enter Mandatory NIN (Takes 60s) &rarr;</span>
+        </a>
+        <button type="button" class="btn-cancel" id="dismissVerificationModalBtn" style="justify-content: center; padding: 12px 18px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.02); color: var(--text-muted); font-size: 0.88rem; cursor: pointer; transition: all var(--spring-fast);">
+          <span>Maybe Later</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: STARTER PLAN LISTING LIMIT PROMPT -->
+  <div class="modal-backdrop" id="upgradePlanModal" role="dialog" aria-modal="true" aria-labelledby="upgradePlanTitle">
+    <div class="modal-card modal-card-sm" style="text-align: center; max-width: 460px; padding: 28px 24px;">
+      <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 16px;">
+        ⭐
+      </div>
+      <div style="margin-bottom: 8px;">
+        <span class="tag-badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 9999px;">
+          Starter Limit Reached
+        </span>
+      </div>
+      <h2 class="modal-title" id="upgradePlanTitle" style="font-size: 1.35rem; font-weight: 800; color: #FFF; margin-bottom: 12px; line-height: 1.3;">
+        You've reached your Starter plan listing limit
+      </h2>
+      <p style="color: var(--text-dim, #cbd5e1); font-size: 0.92rem; line-height: 1.6; margin-bottom: 20px;">
+        Upgrade to Premium to unlock unlimited phone listings and additional dealer benefits.
+      </p>
+
+      <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 20px; text-align: left; font-size: 0.82rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px;"><span style="color: #fbbf24;">✓</span> <strong>Unlimited Phone Listings</strong> (no 5-listing cap)</div>
+        <div style="display: flex; align-items: center; gap: 8px;"><span style="color: #fbbf24;">✓</span> <strong>Priority Placement</strong> in customer search & discovery</div>
+        <div style="display: flex; align-items: center; gap: 8px;"><span style="color: #fbbf24;">✓</span> <strong>Featured Storefront</strong> with ⭐ Premium Partner mark</div>
+        <div style="display: flex; align-items: center; gap: 8px;"><span style="color: #fbbf24;">✓</span> <strong>In-depth Performance Analytics</strong> & total views</div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" class="btn-primary-action" id="btnUpgradeModalPay" style="justify-content: center; padding: 14px 20px; font-size: 0.98rem; font-weight: 800; border-radius: var(--radius-md); background: linear-gradient(135deg, #f59e0b, #d97706); border: none; box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35); cursor: pointer;">
+          <span>View Subscription Plans &rarr;</span>
+        </button>
+        <button type="button" class="btn-cancel" id="closeUpgradeModalBtn" style="justify-content: center; padding: 12px 18px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.02); color: var(--text-muted); font-size: 0.88rem; cursor: pointer;">
+          <span>Manage Existing Listings (5 Active)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DOWNGRADE 5-ACTIVE-LISTINGS SELECTION (Section 5) -->
+  <div class="modal-backdrop" id="downgradeSelectModal" role="dialog" aria-modal="true" aria-labelledby="downgradeSelectTitle">
+    <div class="modal-card modal-card-md" style="max-width: 560px; padding: 26px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+        <div>
+          <h2 class="modal-title" id="downgradeSelectTitle" style="font-size: 1.25rem; font-weight: 800; color: #FFF; margin: 0 0 4px 0;">
+            Choose 5 Active Listings (Starter Plan)
+          </h2>
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
+            Your Premium subscription has ended. Choose up to 5 phone listings to keep active on the marketplace. Your remaining inventory is safely preserved.
+          </p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeDowngradeModalBtn">&times;</button>
+      </div>
+
+      <div style="margin: 14px 0 10px 0; font-size: 0.85rem; font-weight: 700; color: #FFF; display: flex; justify-content: space-between;">
+        <span>Select up to 5 listings:</span>
+        <span id="downgradeSelectedCountText" style="color: var(--cyan-400);">0 / 5 Selected</span>
+      </div>
+
+      <div id="downgradeListingsContainer" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; padding-right: 4px;">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <button type="button" class="btn-cancel" id="btnCancelDowngradeModal">Cancel</button>
+        <button type="button" class="btn-primary-action" id="btnSaveDowngradeSelection" style="background: linear-gradient(135deg, var(--cyan-500), var(--emerald-400)); border: none; padding: 10px 20px;">
+          <span>Save Active Listings</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/app-enhancements.js"></script>
+  <script type="module">
+    import { requireCompleteProfile, isProfileComplete, compressImageFile, resolveMedia, syncDealerVerificationStatus, renderAvatarElement, getCachedStoreName, getEffectiveStoreName } from './js/profile.js';
+    import { NaijaSwapData } from './js/dashboard-data.js';
+    import {
+      createListingBackend,
+      updateListingBackend,
+      deleteListingBackend,
+      restockListingBackend,
+      getDealerSubscriptionStatusBackend,
+      verifyDealerSubscriptionBackend,
+      selectDowngradeActiveListingsBackend
+    } from './js/backend-api.js';
+    import { lookupDeviceSpecs, getBiometricsConfig, isTrueToneApplicable } from './js/device-specs.js';
+    import { payDealerSubscriptionPaystack } from './js/paystack-config.js';
+    import { uploadToCloudinary } from './js/cloudinary-config.js';
+    import { db, doc, getDoc, auth } from './js/firebase-config.js';
+    import { setButtonLoading } from './js/auth.js';
+    import { getDealerPhone, getDealerShopAddress, getUserLocation } from './js/user-autofill.js';
+    import { sendListingPublishedBrevo } from './js/brevo-client.js';
+
+    let currentStoreId = '';
+    let currentStoreName = '';
+    let dealerAuthUser = null;
+    let currentStoreSubscription = { plan: 'starter', isPremium: false };
+    let currentActiveListingCount = 0;
+
+    // Elements
+    const topStoreName = document.getElementById('topStoreName');
+    const storeAvatarFallback = document.getElementById('storeAvatarFallback');
+    const storeListingsHeading = document.getElementById('storeListingsHeading');
+
+    // Synchronous initial cache read from localStorage
+    try {
+      const stored = localStorage.getItem('naijaswap_user');
+      if (stored) {
+        const u = JSON.parse(stored);
+        dealerAuthUser = u;
+        if (u.uid) currentStoreId = u.uid;
+        const cachedShop = getCachedStoreName(u.uid);
+        if (cachedShop) currentStoreName = cachedShop;
+
+        if (topStoreName && currentStoreName) topStoreName.textContent = currentStoreName;
+        if (storeAvatarFallback) {
+          renderAvatarElement(storeAvatarFallback, currentStoreId, currentStoreName || 'Store', dealerAuthUser);
+        }
+      }
+    } catch (e) {}
+
+    // Elements
+    const storeListingsContainer = document.getElementById('storeListingsContainer');
+    const emptyListingsBox = document.getElementById('emptyListingsBox');
+    const addPhoneModal = document.getElementById('addPhoneModal');
+    const closeAddModal = document.getElementById('closeAddModal');
+    const openAddPhoneModalBtn = document.getElementById('openAddPhoneModalBtn');
+    const emptyAddPhoneBtn = document.getElementById('emptyAddPhoneBtn');
+    const addPhoneForm = document.getElementById('addPhoneForm');
+    const dealerVerificationModal = document.getElementById('dealerVerificationModal');
+    const closeVerificationModal = document.getElementById('closeVerificationModal');
+    const dismissVerificationModalBtn = document.getElementById('dismissVerificationModalBtn');
+    const storeMenuBtn = document.getElementById('storeMenuBtn');
+    const storeDropdown = document.getElementById('storeDropdown');
+
+    // Filters & Search
+    const listingSearchInput = document.getElementById('listingSearchInput');
+    const filterBrand = document.getElementById('filterBrand');
+    const filterCondition = document.getElementById('filterCondition');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+    // Render Store Listings
+    async function renderStoreListings() {
+      if (!storeListingsContainer) return;
+      let allListings;
+      try {
+        allListings = await NaijaSwapData.getStoreListingsRemote(currentStoreId);
+      } catch (error) {
+        console.warn('[NaijaSwap] Remote listings unavailable; using cached listings.', error);
+        allListings = NaijaSwapData.getStoreListings(currentStoreId);
+      }
+
+      // Check subscription quota & downgrade status
+      try {
+        const subRes = await getDealerSubscriptionStatusBackend(currentStoreId);
+        currentStoreSubscription = subRes.subscription || { plan: 'starter', isPremium: false };
+        currentActiveListingCount = typeof subRes.activeCount === 'number' ? subRes.activeCount : (allListings || []).filter(l => l.status === 'active').length;
+
+        const quotaBadge = document.getElementById('listingPlanQuotaBadge');
+        if (quotaBadge) {
+          if (currentStoreSubscription.isPremium) {
+            quotaBadge.textContent = '⭐ Premium: Unlimited Listings';
+            quotaBadge.style.background = 'rgba(245, 158, 11, 0.16)';
+            quotaBadge.style.color = '#fbbf24';
+            quotaBadge.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+          } else {
+            quotaBadge.textContent = `Starter: ${currentActiveListingCount}/5 Active`;
+            if (currentActiveListingCount >= 5) {
+              quotaBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+              quotaBadge.style.color = '#fca5a5';
+              quotaBadge.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+            } else {
+              quotaBadge.style.background = 'rgba(6, 182, 212, 0.12)';
+              quotaBadge.style.color = 'var(--cyan-400)';
+              quotaBadge.style.borderColor = 'rgba(6, 182, 212, 0.3)';
+            }
+          }
+        }
+
+        const downgradeBanner = document.getElementById('downgradeBanner');
+        if (downgradeBanner) {
+          if (subRes.needsDowngradeSelection) {
+            downgradeBanner.style.display = 'flex';
+          } else {
+            downgradeBanner.style.display = 'none';
+          }
+        }
+      } catch (err) {
+        console.warn('[NaijaSwap Listings] Subscription status check error:', err);
+      }
+      
+      const query = (listingSearchInput?.value || '').trim().toLowerCase();
+      const selectedBrand = filterBrand ? filterBrand.value : 'All';
+      const selectedCondition = filterCondition ? filterCondition.value : 'All';
+
+      let listings = (allListings || []).filter(item => {
+        // Filter by store
+        if (currentStoreId && item.storeId !== currentStoreId && item.storeOwnerUid !== currentStoreId && item.dealerUid !== currentStoreId) return false;
+
+        // Search query
+        if (query) {
+          const matchTitle = (item.title || item.model || '').toLowerCase().includes(query);
+          const matchBrand = (item.brand || '').toLowerCase().includes(query);
+          if (!matchTitle && !matchBrand) return false;
+        }
+
+        // Brand
+        if (selectedBrand !== 'All' && item.brand !== selectedBrand) return false;
+
+        // Condition
+        if (selectedCondition !== 'All') {
+          const itemCond = item.condition || item.conditionGrade || '';
+          if (!itemCond.toLowerCase().includes(selectedCondition.toLowerCase())) return false;
+        }
+
+        return true;
+      });
+
+      if (listings.length === 0) {
+        storeListingsContainer.innerHTML = '';
+        emptyListingsBox.style.display = 'flex';
+        return;
+      }
+
+      emptyListingsBox.style.display = 'none';
+      storeListingsContainer.innerHTML = '';
+
+      listings.forEach(item => {
+        const card = document.createElement('article');
+        const isOutOfStock = item.quantityInStock === 0 || item.status === 'out_of_stock' || item.status === 'sold';
+        const stockQty = typeof item.quantityInStock === 'number' ? item.quantityInStock : 1;
+
+        card.innerHTML = `
+          <div class="listing-card-media">
+            <img src="${item.image}" alt="${escapeHtml(item.model)}" class="listing-card-img" loading="lazy" style="${isOutOfStock ? 'filter: grayscale(0.6) opacity(0.8);' : ''}">
+            <div class="phone-tags-floating">
+              ${isOutOfStock 
+                ? `<span class="tag-badge" style="background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5);">● Out of Stock / Swapped</span>`
+                : `<span class="tag-badge tag-verified">● Active (${stockQty} in stock)</span>`
+              }
+            </div>
+          </div>
+          <div class="listing-card-body">
+            <span class="listing-title">${escapeHtml(item.model)}</span>
+            <div class="phone-specs-line">
+              <span>${escapeHtml(item.storage)}</span>
+              <span>•</span>
+              <span>${escapeHtml(item.conditionGrade || item.condition)}</span>
+              ${item.color ? `<span>•</span><span>${escapeHtml(item.color)}</span>` : ''}
+            </div>
+            <div class="phone-location-line">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span>${escapeHtml(item.location || 'Computer Village Hub')}</span>
+            </div>
+            <div class="phone-topup-badge" style="margin-top: 8px;">
+              <span class="topup-label">${item.isSwapAllowed ? 'Cash / Swap Value' : 'Cash Outright'}</span>
+              <span class="topup-amount">₦${(item.cashOutrightPrice || item.marketValue || 0).toLocaleString()}</span>
+            </div>
+          </div>
+          <div class="listing-actions-row" style="flex-wrap: wrap; gap: 8px;">
+            <a href="phone-details.html?id=${encodeURIComponent(item.id)}" target="_blank" style="color: var(--cyan-400); text-decoration: none; font-size: 0.76rem; font-weight: 600;">View Marketplace &rarr;</a>
+            <div style="display: flex; gap: 6px; margin-left: auto;">
+              <button type="button" class="btn-edit-listing" data-id="${escapeHtml(item.id)}" style="padding: 4px 10px; font-size: 0.74rem; background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.35); color: var(--cyan-400); border-radius: var(--radius-sm); font-weight: 700; cursor: pointer;">✏️ Edit</button>
+              <button type="button" class="btn-restock-listing" data-id="${escapeHtml(item.id)}" data-firestore-id="${escapeHtml(item.firestoreId || item.id)}" style="padding: 4px 10px; font-size: 0.74rem; background: rgba(0, 210, 106, 0.15); border: 1px solid var(--emerald-border); color: var(--emerald-400); border-radius: var(--radius-sm); font-weight: 700; cursor: pointer;">+ Restock (+1)</button>
+              <button type="button" class="btn-delete-listing" data-id="${escapeHtml(item.id)}" data-firestore-id="${escapeHtml(item.firestoreId || item.id)}">Remove</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('.btn-edit-listing')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          startEditingListing(item);
+        });
+
+        card.querySelector('.btn-restock-listing')?.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const button = e.currentTarget;
+          try {
+            await restockListingBackend(button.dataset.firestoreId);
+            NaijaSwapData.restockListing(item.id, 1, currentStoreId);
+            renderStoreListings();
+          } catch (error) {
+            alert(error.message || 'Could not restock this listing.');
+          }
+        });
+
+        card.querySelector('.btn-delete-listing')?.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (confirm(`Remove ${item.model} from your active store inventory?`)) {
+            try {
+              await deleteListingBackend(e.currentTarget.dataset.firestoreId);
+              NaijaSwapData.deleteListing(item.id, currentStoreId);
+              renderStoreListings();
+            } catch (error) {
+              alert(error.message || 'Could not remove this listing.');
+            }
+          }
+        });
+
+        storeListingsContainer.appendChild(card);
+      });
+    }
+
+    // Filter events
+    if (listingSearchInput) listingSearchInput.addEventListener('input', renderStoreListings);
+    if (filterBrand) filterBrand.addEventListener('change', renderStoreListings);
+    if (filterCondition) filterCondition.addEventListener('change', renderStoreListings);
+    if (resetFiltersBtn) {
+      resetFiltersBtn.addEventListener('click', () => {
+        if (listingSearchInput) listingSearchInput.value = '';
+        if (filterBrand) filterBrand.value = 'All';
+        if (filterCondition) filterCondition.value = 'All';
+        renderStoreListings();
+      });
+    }
+
+    // =========================================================================
+    // DEALER 11-STEP MULTI-STEP WIZARD CONTROLS & LOGIC
+    // =========================================================================
+    let currentWizardStep = 1;
+    const TOTAL_WIZARD_STEPS = 11;
+    let editingListingId = null;
+    let editingListingFirestoreId = null;
+
+    const STEP_TITLES = [
+      '',
+      'Basic Phone Information',
+      'Phone Photos & Media',
+      'Display & Screen Condition',
+      'Battery Condition & Performance',
+      'Biometrics & Security',
+      'Hardware & Component Tests',
+      'Network & SIM Information',
+      'Parts & Repair History',
+      'Box & Accessories',
+      'Hub Warranty & Verification',
+      'Review & Confirm Listing'
+    ];
+
+    // Form element references
+    const dealerDeviceBrand = document.getElementById('dealerDeviceBrand');
+    const dealerDeviceModel = document.getElementById('dealerDeviceModel');
+    const dealerModelVariant = document.getElementById('dealerModelVariant');
+    const dealerStorage = document.getElementById('dealerStorage');
+    const dealerRamGroup = document.getElementById('dealerRamGroup');
+    const dealerRam = document.getElementById('dealerRam');
+    const dealerColor = document.getElementById('dealerColor');
+    const dealerConditionGrade = document.getElementById('dealerConditionGrade');
+    const dealerDeviceStatus = document.getElementById('dealerDeviceStatus');
+    const dealerBatteryHealth = document.getElementById('dealerBatteryHealth');
+    const batteryHealthHint = document.getElementById('batteryHealthHint');
+    const dealerLocation = document.getElementById('dealerLocation');
+    const dealerPrice = document.getElementById('dealerPrice');
+    const dealerDescription = document.getElementById('dealerDescription');
+
+    // Step 2 Photos
+    let dealerUploadedMedia = [];
+    const dealerDropzone = document.getElementById('dealerDropzone');
+    const dealerMediaInput = document.getElementById('dealerMediaInput');
+    const dealerUploadProgress = document.getElementById('dealerUploadProgress');
+    const dealerProgressFill = document.getElementById('dealerProgressFill');
+    const dealerProgressPct = document.getElementById('dealerProgressPct');
+    const dealerProgressLabel = document.getElementById('dealerProgressLabel');
+    const dealerUploadProgressTrack = document.getElementById('dealerUploadProgressTrack');
+    const dealerPreviewsGrid = document.getElementById('dealerPreviewsGrid');
+
+    // Step 3 Display
+    const dealerScreenType = document.getElementById('dealerScreenType');
+    const dealerScreenOriginal = document.getElementById('dealerScreenOriginal');
+    const dealerScreenReplaced = document.getElementById('dealerScreenReplaced');
+    const dealerScreenReplacementDetailsGroup = document.getElementById('dealerScreenReplacementDetailsGroup');
+    const dealerScreenReplacementDetails = document.getElementById('dealerScreenReplacementDetails');
+    const dealerScreenTouch = document.getElementById('dealerScreenTouch');
+    const dealerDisplayCondition = document.getElementById('dealerDisplayCondition');
+    const dealerTrueToneGroup = document.getElementById('dealerTrueToneGroup');
+    const dealerTrueToneStatus = document.getElementById('dealerTrueToneStatus');
+    const dealerScreenDefects = document.getElementById('dealerScreenDefects');
+
+    // Step 4 Battery
+    const dealerBatteryHealthStep4 = document.getElementById('dealerBatteryHealthStep4');
+    const dealerBatteryOriginal = document.getElementById('dealerBatteryOriginal');
+    const dealerBatteryReplaced = document.getElementById('dealerBatteryReplaced');
+    const dealerBatteryPerformance = document.getElementById('dealerBatteryPerformance');
+    const dealerBatteryNotes = document.getElementById('dealerBatteryNotes');
+
+    // Step 5 Biometrics
+    const dealerFaceIdGroup = document.getElementById('dealerFaceIdGroup');
+    const dealerFaceIdStatus = document.getElementById('dealerFaceIdStatus');
+    const dealerTouchIdGroup = document.getElementById('dealerTouchIdGroup');
+    const dealerTouchIdStatus = document.getElementById('dealerTouchIdStatus');
+    const dealerFingerprintGroup = document.getElementById('dealerFingerprintGroup');
+    const dealerFingerprintStatus = document.getElementById('dealerFingerprintStatus');
+    const dealerSecurityLocksCleared = document.getElementById('dealerSecurityLocksCleared');
+    const dealerSecurityNotes = document.getElementById('dealerSecurityNotes');
+
+    // Step 7 Network
+    const dealerCarrierLock = document.getElementById('dealerCarrierLock');
+    const dealerCarrierNameGroup = document.getElementById('dealerCarrierNameGroup');
+    const dealerCarrierName = document.getElementById('dealerCarrierName');
+    const dealerSimType = document.getElementById('dealerSimType');
+    const dealerPhysicalSimSupport = document.getElementById('dealerPhysicalSimSupport');
+    const dealerEsimSupport = document.getElementById('dealerEsimSupport');
+    const dealerDualSimSupport = document.getElementById('dealerDualSimSupport');
+
+    // Step 8 Repairs
+    const dealerRepairHistory = document.getElementById('dealerRepairHistory');
+    const dealerPartsReplaced = document.getElementById('dealerPartsReplaced');
+    const dealerPartsAuthenticity = document.getElementById('dealerPartsAuthenticity');
+    const dealerRepairNotes = document.getElementById('dealerRepairNotes');
+
+    // Step 9 Accessories
+    const dealerAccessoriesNotes = document.getElementById('dealerAccessoriesNotes');
+
+    // Step 10 Warranty
+    const dealerHasWarranty = document.getElementById('dealerHasWarranty');
+    const dealerStoreWarranty = document.getElementById('dealerStoreWarranty');
+    const dealerWarrantyTerms = document.getElementById('dealerWarrantyTerms');
+    const dealerMinTradeInTier = document.getElementById('dealerMinTradeInTier');
+    const dealerCustomTradeInTierGroup = document.getElementById('dealerCustomTradeInTierGroup');
+    const dealerCustomTradeInTier = document.getElementById('dealerCustomTradeInTier');
+    const dealerQuantityInStock = document.getElementById('dealerQuantityInStock');
+
+    // Custom inputs
+    const dealerCustomBrandGroup = document.getElementById('dealerCustomBrandGroup');
+    const dealerCustomBrand = document.getElementById('dealerCustomBrand');
+    const dealerCustomModelGroup = document.getElementById('dealerCustomModelGroup');
+    const dealerCustomModel = document.getElementById('dealerCustomModel');
+    const dealerCustomStorageGroup = document.getElementById('dealerCustomStorageGroup');
+    const dealerCustomStorage = document.getElementById('dealerCustomStorage');
+
+    // Wizard Nav Buttons
+    const wizardPrevBtn = document.getElementById('wizardPrevBtn');
+    const wizardNextBtn = document.getElementById('wizardNextBtn');
+    const wizardSaveDraftBtn = document.getElementById('wizardSaveDraftBtn');
+    const submitAddPhoneBtn = document.getElementById('submitAddPhoneBtn');
+    const wizardStepIndicator = document.getElementById('wizardStepIndicator');
+    const wizardStepTitle = document.getElementById('wizardStepTitle');
+    const wizardProgressFill = document.getElementById('wizardProgressFill');
+    const wizardReviewContainer = document.getElementById('wizardReviewContainer');
+
+    let isPublishingListing = false;
+
+    // Helper: effective brand, model, storage
+    function getEffectiveDealerSpecs() {
+      const brand = (dealerDeviceBrand?.value === 'Other' && dealerCustomBrand?.value.trim()) 
+        ? dealerCustomBrand.value.trim() 
+        : (dealerDeviceBrand?.value || '');
+      const isCustomModel = dealerDeviceModel?.value === 'Other Model' || dealerDeviceModel?.value === 'Other Smartphone';
+      const model = (isCustomModel && dealerCustomModel?.value.trim())
+        ? dealerCustomModel.value.trim()
+        : (dealerDeviceModel?.value || '');
+      const storage = (dealerStorage?.value === 'Other' && dealerCustomStorage?.value.trim())
+        ? dealerCustomStorage.value.trim()
+        : (dealerStorage?.value || '128GB');
+      const conditionGrade = dealerConditionGrade ? dealerConditionGrade.value : 'Grade A - Pristine';
+      const deviceStatus = dealerDeviceStatus ? dealerDeviceStatus.value : 'UK Used/Pre-owned';
+      return { brand, model, storage, conditionGrade, deviceStatus };
+    }
+
+    let dealerPriceEdited = false;
+
+    function updateDealerAiPriceGuidance() {
+      const { brand, model, storage, conditionGrade, deviceStatus } = getEffectiveDealerSpecs();
+      const valEl = document.getElementById('dealerAiSuggestedVal');
+      const tradeInEl = document.getElementById('dealerAiSuggestedTradeIn');
+      if (!valEl) return;
+
+      if (!model || model.includes('--')) {
+        valEl.textContent = '₦0';
+        if (tradeInEl) tradeInEl.textContent = '(Trade-In Baseline: ₦0)';
+        return;
+      }
+
+      const suggestedCash = NaijaSwapData.calculateMarketPrice(brand, model, storage, conditionGrade, deviceStatus);
+      const tradeInRes = NaijaSwapData.calculateTopUp(null, { brand, model, storage, conditionGrade, condition: conditionGrade });
+      const tradeInVal = tradeInRes?.userTradeInCredit || Math.round(suggestedCash / 1.15);
+
+      valEl.textContent = '₦' + suggestedCash.toLocaleString();
+      if (tradeInEl) tradeInEl.textContent = `(Trade-In Baseline: ₦${tradeInVal.toLocaleString()})`;
+      if (dealerPrice && !dealerPriceEdited) dealerPrice.value = suggestedCash;
+    }
+
+    // Initialize Form & Cascading Brand/Model/Specs
+    function initDealerForm() {
+      if (!dealerDeviceBrand) return;
+
+      // Populate Brands from dynamic specs catalog
+      const brands = NaijaSwapData.getBrands();
+      dealerDeviceBrand.innerHTML = '<option value="" disabled selected>-- Select Brand --</option>' +
+        brands.map(b => `<option value="${b}">${b}</option>`).join('');
+
+      // Brand selection cascades to models & auto-specs
+      dealerDeviceBrand.addEventListener('change', () => {
+        const brand = dealerDeviceBrand.value;
+        if (dealerCustomBrandGroup) {
+          dealerCustomBrandGroup.style.display = (brand === 'Other') ? 'block' : 'none';
+        }
+        const models = NaijaSwapData.getModelsForBrand(brand);
+        dealerDeviceModel.disabled = false;
+
+        if (models.length > 0) {
+          dealerDeviceModel.innerHTML = '<option value="" disabled selected>-- Select Model --</option>' +
+            models.map(m => `<option value="${m}">${m}</option>`).join('') +
+            '<option value="Other Model">Other Model (Type custom)</option>';
+        } else {
+          dealerDeviceModel.innerHTML = '<option value="Other Smartphone" selected>Other Smartphone</option>';
+        }
+        if (dealerCustomModelGroup) dealerCustomModelGroup.style.display = 'none';
+
+        // Android RAM visibility
+        if (dealerRamGroup) {
+          dealerRamGroup.style.display = NaijaSwapData.isAndroid(brand) ? 'block' : 'none';
+        }
+      });
+
+      if (dealerDeviceModel) {
+        dealerDeviceModel.addEventListener('change', () => {
+          const val = dealerDeviceModel.value;
+          const brand = dealerDeviceBrand.value;
+          if (val === 'Other Model' || val === 'Other Smartphone') {
+            if (dealerCustomModelGroup) dealerCustomModelGroup.style.display = 'block';
+          } else {
+            if (dealerCustomModelGroup) dealerCustomModelGroup.style.display = 'none';
+
+            // Auto-populate device specs & hardware capabilities
+            const specs = lookupDeviceSpecs(brand, val);
+            if (specs) {
+              if (dealerScreenType && (!dealerScreenType.value || dealerScreenType.value.includes('Super Retina') || dealerScreenType.value.includes('Dynamic AMOLED'))) {
+                dealerScreenType.value = specs.screenType || '';
+              }
+            }
+
+            // Adapt Biometrics fields
+            const bioConfig = getBiometricsConfig(brand, val);
+            if (dealerFaceIdGroup) {
+              dealerFaceIdGroup.style.display = bioConfig.hasFaceId ? 'block' : 'none';
+              if (!bioConfig.hasFaceId && dealerFaceIdStatus) dealerFaceIdStatus.value = 'Not Applicable';
+              else if (bioConfig.hasFaceId && dealerFaceIdStatus && dealerFaceIdStatus.value === 'Not Applicable') dealerFaceIdStatus.value = 'Working';
+            }
+            if (dealerTouchIdGroup) {
+              dealerTouchIdGroup.style.display = bioConfig.hasTouchId ? 'block' : 'none';
+              if (!bioConfig.hasTouchId && dealerTouchIdStatus) dealerTouchIdStatus.value = 'Not Applicable';
+            }
+            if (dealerFingerprintGroup) {
+              dealerFingerprintGroup.style.display = bioConfig.hasFingerprint ? 'block' : 'none';
+              if (!bioConfig.hasFingerprint && dealerFingerprintStatus) dealerFingerprintStatus.value = 'Not Applicable';
+              else if (bioConfig.hasFingerprint && dealerFingerprintStatus && dealerFingerprintStatus.value === 'Not Applicable') dealerFingerprintStatus.value = 'Working';
+            }
+
+            // TrueTone visibility
+            const hasTrueTone = isTrueToneApplicable(brand, val);
+            if (dealerTrueToneGroup) {
+              dealerTrueToneGroup.style.display = hasTrueTone ? 'block' : 'none';
+              if (!hasTrueTone && dealerTrueToneStatus) dealerTrueToneStatus.value = 'Not Applicable';
+              else if (hasTrueTone && dealerTrueToneStatus && dealerTrueToneStatus.value === 'Not Applicable') dealerTrueToneStatus.value = 'Working';
+            }
+          }
+        });
+      }
+
+      if (dealerStorage) {
+        dealerStorage.addEventListener('change', () => {
+          if (dealerCustomStorageGroup) {
+            dealerCustomStorageGroup.style.display = (dealerStorage.value === 'Other') ? 'block' : 'none';
+          }
+        });
+      }
+
+      // Condition Grade & Battery Health hints sync
+      if (dealerDeviceStatus && dealerBatteryHealth) {
+        dealerDeviceStatus.addEventListener('change', () => {
+          if (dealerDeviceStatus.value === 'Brand New Sealed') {
+            dealerBatteryHealth.value = 100;
+            if (dealerBatteryHealthStep4) dealerBatteryHealthStep4.value = 100;
+            if (batteryHealthHint) batteryHealthHint.textContent = 'Defaults to 100% for Brand New Sealed stock.';
+          } else {
+            if (batteryHealthHint) batteryHealthHint.textContent = 'Enter tested maximum capacity percentage (50-100%).';
+          }
+        });
+      }
+
+      // Sync Step 1 and Step 4 battery health inputs
+      if (dealerBatteryHealth && dealerBatteryHealthStep4) {
+        dealerBatteryHealth.addEventListener('input', () => {
+          dealerBatteryHealthStep4.value = dealerBatteryHealth.value;
+        });
+        dealerBatteryHealthStep4.addEventListener('input', () => {
+          dealerBatteryHealth.value = dealerBatteryHealthStep4.value;
+        });
+      }
+
+      // Screen replaced conditional input
+      if (dealerScreenReplaced && dealerScreenReplacementDetailsGroup) {
+        dealerScreenReplaced.addEventListener('change', () => {
+          dealerScreenReplacementDetailsGroup.style.display = (dealerScreenReplaced.value === 'Yes') ? 'block' : 'none';
+        });
+      }
+
+      // Carrier lock conditional input
+      if (dealerCarrierLock && dealerCarrierNameGroup) {
+        dealerCarrierLock.addEventListener('change', () => {
+          const isLocked = dealerCarrierLock.value !== 'Factory Unlocked (Worldwide)';
+          dealerCarrierNameGroup.style.display = isLocked ? 'block' : 'none';
+        });
+      }
+
+      // Warranty conditional input
+      if (dealerHasWarranty && dealerStoreWarranty) {
+        dealerHasWarranty.addEventListener('change', () => {
+          if (dealerHasWarranty.value === 'No') {
+            dealerStoreWarranty.value = 'None';
+          } else if (dealerStoreWarranty.value === 'None') {
+            dealerStoreWarranty.value = '30 Days';
+          }
+        });
+      }
+
+      dealerPrice?.addEventListener('input', () => {
+        dealerPriceEdited = true;
+      });
+
+      const btnApplySuggested = document.getElementById('btnApplySuggestedPrice');
+      if (btnApplySuggested) {
+        btnApplySuggested.addEventListener('click', () => {
+          const { brand, model, storage, conditionGrade, deviceStatus } = getEffectiveDealerSpecs();
+          if (!model || model.includes('--')) {
+            alert('Please select a phone Brand and Model first.');
+            return;
+          }
+          const suggestedCash = NaijaSwapData.calculateMarketPrice(brand, model, storage, conditionGrade, deviceStatus);
+          if (dealerPrice) {
+            dealerPrice.value = suggestedCash;
+            dealerPriceEdited = false;
+            dealerPrice.style.borderColor = 'var(--emerald-400)';
+            setTimeout(() => { dealerPrice.style.borderColor = ''; }, 1500);
+          }
+        });
+      }
+
+      dealerDeviceBrand?.addEventListener('change', updateDealerAiPriceGuidance);
+      dealerDeviceModel?.addEventListener('change', updateDealerAiPriceGuidance);
+      dealerStorage?.addEventListener('change', updateDealerAiPriceGuidance);
+      dealerConditionGrade?.addEventListener('change', updateDealerAiPriceGuidance);
+      dealerDeviceStatus?.addEventListener('change', updateDealerAiPriceGuidance);
+      dealerBatteryHealth?.addEventListener('input', updateDealerAiPriceGuidance);
+      dealerCustomBrand?.addEventListener('input', updateDealerAiPriceGuidance);
+      dealerCustomModel?.addEventListener('input', updateDealerAiPriceGuidance);
+      dealerCustomStorage?.addEventListener('input', updateDealerAiPriceGuidance);
+
+      // Trade-in tier custom input
+      if (dealerMinTradeInTier && dealerCustomTradeInTierGroup && dealerCustomTradeInTier) {
+        dealerMinTradeInTier.addEventListener('change', () => {
+          const isCustom = dealerMinTradeInTier.value === 'custom';
+          dealerCustomTradeInTierGroup.style.display = isCustom ? 'block' : 'none';
+          // NOTE: do NOT set .required — the form uses novalidate + JS wizard validation only
+          dealerCustomTradeInTier.dataset.customRequired = isCustom ? 'true' : 'false';
+          if (!isCustom) dealerCustomTradeInTier.value = '';
+        });
+      }
+
+      // Stepper pill click handlers
+      document.querySelectorAll('.stepper-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const targetStep = parseInt(pill.getAttribute('data-step'), 10);
+          if (targetStep && targetStep !== currentWizardStep) {
+            goToWizardStep(targetStep);
+          }
+        });
+      });
+
+      // Wizard Nav Prev/Next Buttons
+      if (wizardPrevBtn) {
+        wizardPrevBtn.addEventListener('click', () => {
+          if (currentWizardStep > 1) {
+            goToWizardStep(currentWizardStep - 1);
+          }
+        });
+      }
+
+      if (wizardNextBtn) {
+        wizardNextBtn.addEventListener('click', () => {
+          if (currentWizardStep < TOTAL_WIZARD_STEPS) {
+            goToWizardStep(currentWizardStep + 1);
+          }
+        });
+      }
+
+      if (wizardSaveDraftBtn) {
+        wizardSaveDraftBtn.addEventListener('click', saveDraft);
+      }
+
+      const btnQuickPublishStep1 = document.getElementById('btnQuickPublishStep1');
+      if (btnQuickPublishStep1) {
+        btnQuickPublishStep1.addEventListener('click', quickPublishPhone);
+      }
+      const wizardQuickPublishBtn = document.getElementById('wizardQuickPublishBtn');
+      if (wizardQuickPublishBtn) {
+        wizardQuickPublishBtn.addEventListener('click', quickPublishPhone);
+      }
+    }
+
+    function quickPublishPhone() {
+      // 1. Validate essentials on Step 1
+      const { brand, model, storage } = getEffectiveDealerSpecs();
+      if (!brand) {
+        goToWizardStep(1);
+        alert('Please select the phone brand.');
+        dealerDeviceBrand?.focus();
+        return;
+      }
+      if (!model) {
+        goToWizardStep(1);
+        alert('Please select the phone model.');
+        dealerDeviceModel?.focus();
+        return;
+      }
+      if (!storage) {
+        if (dealerStorage) dealerStorage.value = '128GB';
+      }
+      if (!dealerColor?.value?.trim()) {
+        if (dealerColor) dealerColor.value = 'Standard Color';
+      }
+      const bh = parseInt(dealerBatteryHealth?.value, 10);
+      if (isNaN(bh) || bh < 50 || bh > 100) {
+        if (dealerBatteryHealth) dealerBatteryHealth.value = 100;
+      }
+      if (!dealerLocation?.value?.trim()) {
+        if (dealerLocation) dealerLocation.value = 'Lagos Hub / Store';
+      }
+
+      // If outright price is empty, attempt AI price lookup or 0
+      if (!dealerPrice?.value || parseInt(dealerPrice.value, 10) <= 0) {
+        try {
+          const suggested = NaijaSwapData.getSuggestedPhoneValue(brand, model, storage || '128GB');
+          if (suggested && suggested > 0 && dealerPrice) {
+            dealerPrice.value = suggested;
+          }
+        } catch (_) {}
+      }
+
+      // Jump to review step
+      goToWizardStep(TOTAL_WIZARD_STEPS);
+
+      // Submit immediately
+      setTimeout(() => {
+        if (typeof addPhoneForm?.requestSubmit === 'function') {
+          addPhoneForm.requestSubmit();
+        } else if (submitAddPhoneBtn) {
+          submitAddPhoneBtn.click();
+        }
+      }, 50);
+    }
+
+    // Wizard Navigation & Step Validation
+    function goToWizardStep(stepNum) {
+      if (stepNum < 1 || stepNum > TOTAL_WIZARD_STEPS) return;
+
+      // Validate when jumping forward
+      if (stepNum > currentWizardStep) {
+        if (!validateWizardStep(currentWizardStep)) return;
+      }
+
+      currentWizardStep = stepNum;
+
+      // Toggle Step Panes
+      document.querySelectorAll('.step-pane').forEach(pane => {
+        const pStep = parseInt(pane.getAttribute('data-step'), 10);
+        pane.classList.toggle('active', pStep === currentWizardStep);
+      });
+
+      // Update Stepper Pills
+      document.querySelectorAll('.stepper-pill').forEach(pill => {
+        const pStep = parseInt(pill.getAttribute('data-step'), 10);
+        pill.classList.toggle('active', pStep === currentWizardStep);
+        pill.classList.toggle('completed', pStep < currentWizardStep);
+      });
+
+      // Update Step Header & Progress Track
+      if (wizardStepIndicator) wizardStepIndicator.textContent = `Step ${currentWizardStep} of ${TOTAL_WIZARD_STEPS}`;
+      if (wizardStepTitle) wizardStepTitle.textContent = STEP_TITLES[currentWizardStep] || '';
+      if (wizardProgressFill) {
+        const pct = Math.round((currentWizardStep / TOTAL_WIZARD_STEPS) * 100);
+        wizardProgressFill.style.width = `${pct}%`;
+      }
+
+      // Update Nav Buttons
+      if (wizardPrevBtn) wizardPrevBtn.style.visibility = (currentWizardStep === 1) ? 'hidden' : 'visible';
+      if (currentWizardStep === TOTAL_WIZARD_STEPS) {
+        if (wizardNextBtn) wizardNextBtn.style.display = 'none';
+        if (submitAddPhoneBtn) submitAddPhoneBtn.style.display = 'inline-flex';
+        renderWizardReviewSummary();
+      } else {
+        if (wizardNextBtn) wizardNextBtn.style.display = 'inline-flex';
+        if (submitAddPhoneBtn) submitAddPhoneBtn.style.display = 'none';
+      }
+
+      // Scroll form pane to top
+      const modalBody = document.querySelector('.wizard-form-body');
+      if (modalBody) modalBody.scrollTop = 0;
+    }
+
+    // Global hook for Step 11 review jump links
+    window.goToWizardStepFromReview = (stepNum) => {
+      goToWizardStep(stepNum);
+    };
+
+    function validateWizardStep(step) {
+      if (step === 1) {
+        const { brand, model, storage } = getEffectiveDealerSpecs();
+        if (!brand) {
+          goToWizardStep(1);
+          alert('Please select or specify the phone brand.');
+          dealerDeviceBrand?.focus();
+          return false;
+        }
+        if (!model) {
+          goToWizardStep(1);
+          alert('Please select or specify the phone model.');
+          dealerDeviceModel?.focus();
+          return false;
+        }
+        if (!storage) {
+          goToWizardStep(1);
+          alert('Please select or specify the storage capacity.');
+          dealerStorage?.focus();
+          return false;
+        }
+        let color = dealerColor?.value?.trim();
+        if (!color) {
+          color = 'Standard Color';
+          if (dealerColor) dealerColor.value = color;
+        }
+        let bh = parseInt(dealerBatteryHealth?.value, 10);
+        if (isNaN(bh) || bh < 50 || bh > 100) {
+          bh = 100;
+          if (dealerBatteryHealth) dealerBatteryHealth.value = 100;
+        }
+        let loc = dealerLocation?.value?.trim();
+        if (!loc) {
+          loc = 'Lagos Hub / Store';
+          if (dealerLocation) dealerLocation.value = loc;
+        }
+        if (dealerBatteryHealthStep4) dealerBatteryHealthStep4.value = bh;
+      } else if (step === 2) {
+        if (dealerUploadedMedia.length === 0) {
+          if (!confirm('You have not uploaded any device photos. Clear photos significantly increase customer trust and swap proposals. Do you want to continue to the next step anyway?')) {
+            goToWizardStep(2);
+            return false;
+          }
+        }
+      } else if (step === 4) {
+        const s4bh = parseInt(dealerBatteryHealthStep4?.value, 10);
+        if (!isNaN(s4bh) && s4bh >= 50 && s4bh <= 100) {
+          if (dealerBatteryHealth) dealerBatteryHealth.value = s4bh;
+        }
+      } else if (step === 5) {
+        const locks = dealerSecurityLocksCleared?.value;
+        if (locks === 'Account Locked') {
+          goToWizardStep(5);
+          alert('Devices with active iCloud or Google FRP account locks cannot be listed on NaijaSwap.');
+          return false;
+        }
+      } else if (step === 10) {
+        // Validate custom trade-in tier if user selected "custom"
+        if (dealerCustomTradeInTier && dealerCustomTradeInTier.dataset.customRequired === 'true') {
+          if (!dealerCustomTradeInTier.value.trim()) {
+            goToWizardStep(10);
+            alert('Please specify the minimum trade-in model you accept.');
+            dealerCustomTradeInTier.focus();
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    // Hardware Tests Configuration & Buttons
+    function setupHardwareTestButtons() {
+      const container = document.getElementById('hardwareTestsContainer');
+      if (!container) return;
+
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('.test-pill-btn');
+        if (!btn) return;
+        const group = btn.closest('.test-pill-group');
+        if (!group) return;
+
+        group.querySelectorAll('.test-pill-btn').forEach(b => {
+          b.classList.remove('active-working', 'active-faulty', 'active-untested', 'active-na');
+        });
+
+        const val = btn.getAttribute('data-val');
+        if (val === 'Working') btn.classList.add('active-working');
+        else if (val === 'Not Working') btn.classList.add('active-faulty');
+        else if (val === 'Not Tested') btn.classList.add('active-untested');
+        else if (val === 'Not Applicable') btn.classList.add('active-na');
+      });
+
+      const btnMarkAll = document.getElementById('btnMarkAllWorking');
+      if (btnMarkAll) {
+        btnMarkAll.addEventListener('click', () => {
+          container.querySelectorAll('.test-item-card').forEach(card => {
+            const group = card.querySelector('.test-pill-group');
+            if (!group) return;
+            group.querySelectorAll('.test-pill-btn').forEach(b => {
+              b.classList.remove('active-working', 'active-faulty', 'active-untested', 'active-na');
+              if (b.getAttribute('data-val') === 'Working') b.classList.add('active-working');
+            });
+          });
+        });
+      }
+    }
+
+    function getHardwareTestResults() {
+      const results = {};
+      document.querySelectorAll('#hardwareTestsContainer .test-item-card').forEach(card => {
+        const compName = card.getAttribute('data-component');
+        if (!compName) return;
+        const activeBtn = card.querySelector('.test-pill-btn.active-working, .test-pill-btn.active-faulty, .test-pill-btn.active-untested, .test-pill-btn.active-na');
+        results[compName] = activeBtn ? activeBtn.getAttribute('data-val') : 'Not Tested';
+      });
+      return results;
+    }
+
+    function setHardwareTestsFromObject(testsObj = {}) {
+      document.querySelectorAll('#hardwareTestsContainer .test-item-card').forEach(card => {
+        const compName = card.getAttribute('data-component');
+        if (!compName) return;
+        const targetVal = testsObj[compName] || 'Working';
+        const group = card.querySelector('.test-pill-group');
+        if (!group) return;
+        group.querySelectorAll('.test-pill-btn').forEach(b => {
+          b.classList.remove('active-working', 'active-faulty', 'active-untested', 'active-na');
+          if (b.getAttribute('data-val') === targetVal) {
+            if (targetVal === 'Working') b.classList.add('active-working');
+            else if (targetVal === 'Not Working') b.classList.add('active-faulty');
+            else if (targetVal === 'Not Tested') b.classList.add('active-untested');
+            else if (targetVal === 'Not Applicable') b.classList.add('active-na');
+          }
+        });
+      });
+    }
+
+    // Media Dropzone Handlers (Photos & Videos)
+    function setupDealerDropzone() {
+      if (!dealerDropzone || !dealerMediaInput) return;
+
+      dealerDropzone.addEventListener('click', () => dealerMediaInput.click());
+      dealerMediaInput.addEventListener('change', (e) => {
+        handleDealerMediaFiles(e.target.files);
+        dealerMediaInput.value = '';
+      });
+
+      dealerDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dealerDropzone.classList.add('dragover');
+      });
+      dealerDropzone.addEventListener('dragleave', () => {
+        dealerDropzone.classList.remove('dragover');
+      });
+      dealerDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dealerDropzone.classList.remove('dragover');
+        handleDealerMediaFiles(e.dataTransfer.files);
+      });
+    }
+
+    async function handleDealerMediaFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+
+      const remainingSlots = 8 - dealerUploadedMedia.length;
+      if (remainingSlots <= 0) {
+        alert('You have reached the maximum of 8 media uploads. Remove an existing file to add a new one.');
+        return;
+      }
+
+      const filesToAdd = Array.from(fileList).slice(0, remainingSlots);
+      if (fileList.length > remainingSlots) {
+        alert(`You can upload up to 8 photos. Adding the first ${remainingSlots} selected.`);
+      }
+
+      try {
+        const preparedMedia = await Promise.all(filesToAdd.map(async (file) => {
+          const isVideo = file.type && file.type.startsWith('video/');
+          const dataUrl = isVideo
+            ? ''
+            : await compressImageFile(file, 900, 900, 0.78);
+
+          if (!isVideo && (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:'))) {
+            throw new Error(`Could not prepare ${file.name} for upload.`);
+          }
+
+          return {
+            name: file.name,
+            rawFile: file,
+            size: isVideo ? (file.size / (1024 * 1024)).toFixed(1) + ' MB' : '~120 KB (Optimized)',
+            type: file.type,
+            isVideo,
+            dataUrl
+          };
+        }));
+
+        dealerUploadedMedia.push(...preparedMedia);
+        updateDealerMediaPreviews();
+      } catch (error) {
+        console.error('[NaijaSwap] Dealer media preparation failed:', error);
+        alert(error.message || 'One or more files could not be prepared. Please try again.');
+      } finally {
+        if (dealerUploadProgress) dealerUploadProgress.style.display = 'none';
+      }
+    }
+
+    function updateDealerUploadProgress(fileIndex, fileCount, fileName, loaded, total) {
+      const percent = Math.min(100, Math.round((loaded / total) * 100));
+      if (dealerUploadProgress) dealerUploadProgress.style.display = 'block';
+      if (dealerProgressLabel) {
+        dealerProgressLabel.textContent = `Uploading ${fileIndex} of ${fileCount}: ${fileName}`;
+      }
+      if (dealerProgressPct) dealerProgressPct.textContent = `${percent}%`;
+      if (dealerProgressFill) dealerProgressFill.style.width = `${percent}%`;
+      if (dealerUploadProgressTrack) dealerUploadProgressTrack.setAttribute('aria-valuenow', String(percent));
+    }
+
+    const PHOTO_ANGLE_LABELS = [
+      'Angle 1: Front View',
+      'Angle 2: Rear View',
+      'Angle 3: Side / Frame',
+      'Angle 4: Battery Screen',
+      'Angle 5: Close-up Condition',
+      'Angle 6: Accessories / Box',
+      'Extra Photo',
+      'Extra Photo'
+    ];
+
+    function updateDealerMediaPreviews() {
+      if (!dealerPreviewsGrid) return;
+      dealerPreviewsGrid.innerHTML = '';
+
+      dealerUploadedMedia.forEach((fileData, index) => {
+        const card = document.createElement('div');
+        card.className = 'media-preview-card';
+        const label = PHOTO_ANGLE_LABELS[index] || `Photo ${index + 1}`;
+
+        if (fileData.isVideo) {
+          card.innerHTML = `
+            <div class="preview-video-box">
+              <span class="preview-video-icon">🎬</span>
+              <span class="preview-video-title">${escapeHtml(fileData.name)}</span>
+            </div>
+            <button type="button" class="preview-remove-btn" title="Remove" aria-label="Remove ${escapeHtml(fileData.name)}">&times;</button>
+            <span class="preview-angle-badge">${label}</span>
+            <span class="preview-size-badge">${fileData.size}</span>
+          `;
+        } else {
+          const imgSrc = fileData.uploadedUrl || fileData.dataUrl || fileData.url || 'assets/naijaswap-icon.png';
+          card.innerHTML = `
+            <img src="${imgSrc}" class="preview-thumb-img" alt="${escapeHtml(fileData.name || label)}">
+            <button type="button" class="preview-remove-btn" title="Remove" aria-label="Remove ${escapeHtml(fileData.name || label)}">&times;</button>
+            <span class="preview-angle-badge">${label}</span>
+            <span class="preview-size-badge">${fileData.size || ''}</span>
+          `;
+        }
+
+        const removeBtn = card.querySelector('.preview-remove-btn');
+        removeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dealerUploadedMedia = dealerUploadedMedia.filter((_, i) => i !== index);
+          updateDealerMediaPreviews();
+        });
+
+        dealerPreviewsGrid.appendChild(card);
+      });
+    }
+
+    // Step 11: Dynamic Review Summary Generator
+    function renderWizardReviewSummary() {
+      if (!wizardReviewContainer) return;
+      const { brand, model, storage, conditionGrade, deviceStatus } = getEffectiveDealerSpecs();
+      const variant = dealerModelVariant?.value.trim();
+      const ram = (dealerRamGroup && dealerRamGroup.style.display !== 'none') ? dealerRam?.value : '';
+      const color = dealerColor?.value.trim() || 'Standard Color';
+      const batteryHealth = parseInt(dealerBatteryHealth?.value, 10) || 100;
+      const location = dealerLocation?.value.trim() || 'Computer Village Hub';
+      const outrightPrice = parseInt(dealerPrice?.value, 10) || 0;
+      const desc = dealerDescription?.value.trim() || 'No additional dealer notes provided.';
+      const hwTests = getHardwareTestResults();
+      const inclusions = Array.from(document.querySelectorAll('input[name="dealerInclusions"]:checked')).map(c => c.value);
+      const carrierLock = dealerCarrierLock?.value || 'Factory Unlocked';
+      const simType = dealerSimType?.value || 'Physical Nano-SIM + eSIM';
+      const warranty = (dealerHasWarranty?.value === 'No') ? 'None' : (dealerStoreWarranty?.value || '30 Days Full Hub Guarantee');
+
+      const fullTitle = `${brand} ${model}${variant ? ' (' + variant + ')' : ''}`;
+
+      // Test items badge renderer
+      const testEntries = Object.entries(hwTests);
+      const testPillsHtml = testEntries.map(([k, val]) => {
+        const cleanName = k.replace(/^test/, '').replace(/([A-Z])/g, ' $1').trim();
+        let bg = 'rgba(0, 210, 106, 0.15)', col = 'var(--emerald-400)', border = 'var(--emerald-border)', icon = '✓';
+        if (val === 'Not Working') {
+          bg = 'rgba(239, 68, 68, 0.18)'; col = '#fca5a5'; border = 'rgba(239, 68, 68, 0.4)'; icon = '✕';
+        } else if (val === 'Not Tested') {
+          bg = 'rgba(148, 163, 184, 0.12)'; col = '#94a3b8'; border = 'rgba(148, 163, 184, 0.3)'; icon = '•';
+        } else if (val === 'Not Applicable') {
+          bg = 'rgba(255, 255, 255, 0.05)'; col = 'var(--text-muted)'; border = 'var(--glass-border)'; icon = '—';
+        }
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; background:rgba(255,255,255,0.02); border:1px solid var(--glass-border); border-radius:6px; font-size:0.78rem;">
+            <span style="color:#FFF;">${cleanName}</span>
+            <span style="background:${bg}; color:${col}; border:1px solid ${border}; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:700;">${icon} ${val}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Photo preview strip
+      const photosHtml = dealerUploadedMedia.length > 0 
+        ? dealerUploadedMedia.map((m, idx) => {
+            const src = m.uploadedUrl || m.dataUrl || m.url;
+            return `<img src="${src}" style="width:58px; height:58px; object-fit:cover; border-radius:6px; border:1px solid var(--glass-border);" alt="Photo ${idx + 1}">`;
+          }).join('')
+        : '<span style="color:var(--text-muted); font-size:0.82rem;">No photos uploaded yet.</span>';
+
+      wizardReviewContainer.innerHTML = `
+        <!-- Main Phone Header Review Card -->
+        <div class="review-section-card">
+          <div class="review-section-header">
+            <span class="review-section-title">📱 Device Overview</span>
+            <button type="button" class="btn-review-edit" onclick="window.goToWizardStepFromReview(1)">✏️ Edit Basics</button>
+          </div>
+          <div style="font-size:1.15rem; font-weight:800; color:#FFF; margin-bottom:6px;">${escapeHtml(fullTitle)}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+            <span class="tag-badge" style="background:rgba(6,182,212,0.15); color:var(--cyan-400); border:1px solid rgba(6,182,212,0.3); font-weight:700;">${escapeHtml(storage)}${ram ? ' / ' + escapeHtml(ram) + ' RAM' : ''}</span>
+            <span class="tag-badge" style="background:rgba(0,210,106,0.15); color:var(--emerald-400); border:1px solid var(--emerald-border); font-weight:700;">${escapeHtml(conditionGrade)}</span>
+            <span class="tag-badge" style="background:rgba(255,255,255,0.06); color:#FFF; border:1px solid var(--glass-border);">${escapeHtml(color)}</span>
+            <span class="tag-badge" style="background:rgba(245,158,11,0.15); color:var(--amber-400); border:1px solid rgba(245,158,11,0.3); font-weight:700;">🔋 ${batteryHealth}% Battery Health</span>
+            <span class="tag-badge" style="background:rgba(255,255,255,0.06); color:var(--text-dim); border:1px solid var(--glass-border);">🔓 ${escapeHtml(carrierLock)}</span>
+            <span class="tag-badge" style="background:rgba(255,255,255,0.06); color:var(--text-dim); border:1px solid var(--glass-border);">📍 ${escapeHtml(location)}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; padding:10px 14px; background:rgba(0,210,106,0.08); border:1px solid var(--emerald-border); border-radius:8px; margin-bottom:10px;">
+            <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Trade-in Benchmark / Cash Outright:</span>
+            <span style="font-size:1.05rem; font-weight:800; color:var(--emerald-400);">${outrightPrice > 0 ? '₦' + outrightPrice.toLocaleString() : 'Swap Only (Open to Trade-in Offers)'}</span>
+          </div>
+          <p style="font-size:0.84rem; color:var(--text-dim); line-height:1.5; margin:0; white-space:pre-line;">${escapeHtml(desc)}</p>
+        </div>
+
+        <!-- Photos Review Card -->
+        <div class="review-section-card">
+          <div class="review-section-header">
+            <span class="review-section-title">📸 Device Photos (${dealerUploadedMedia.length} Uploaded)</span>
+            <button type="button" class="btn-review-edit" onclick="window.goToWizardStepFromReview(2)">✏️ Edit Photos</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">${photosHtml}</div>
+        </div>
+
+        <!-- Display & Screen Review Card -->
+        <div class="review-section-card">
+          <div class="review-section-header">
+            <span class="review-section-title">🖥️ Display & Screen</span>
+            <button type="button" class="btn-review-edit" onclick="window.goToWizardStepFromReview(3)">✏️ Edit Screen</button>
+          </div>
+          <div class="review-spec-grid">
+            <div class="review-spec-item"><span class="review-spec-k">Screen Type:</span><span class="review-spec-v">${escapeHtml(dealerScreenType?.value || 'Standard OLED')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Originality:</span><span class="review-spec-v">${escapeHtml(dealerScreenOriginal?.value || 'Original')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Replaced:</span><span class="review-spec-v">${escapeHtml(dealerScreenReplaced?.value || 'No')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Touchscreen:</span><span class="review-spec-v">${escapeHtml(dealerScreenTouch?.value || 'Working')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Glass Condition:</span><span class="review-spec-v">${escapeHtml(dealerDisplayCondition?.value || 'Flawless')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">True Tone:</span><span class="review-spec-v">${escapeHtml(dealerTrueToneStatus?.value || 'N/A')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Defects:</span><span class="review-spec-v">${escapeHtml(dealerScreenDefects?.value || 'None')}</span></div>
+          </div>
+        </div>
+
+        <!-- Battery Review Card -->
+        <div class="review-section-card">
+          <div class="review-section-header">
+            <span class="review-section-title">🔋 Battery Health & Condition</span>
+            <button type="button" class="btn-review-edit" onclick="window.goToWizardStepFromReview(4)">✏️ Edit Battery</button>
+          </div>
+          <div class="review-spec-grid">
+            <div class="review-spec-item"><span class="review-spec-k">Reported Health:</span><span class="review-spec-v" style="color:var(--emerald-400); font-weight:800;">${batteryHealth}%</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Original Battery:</span><span class="review-spec-v">${escapeHtml(dealerBatteryOriginal?.value || 'Original')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Replaced:</span><span class="review-spec-v">${escapeHtml(dealerBatteryReplaced?.value || 'No')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Performance:</span><span class="review-spec-v">${escapeHtml(dealerBatteryPerformance?.value || 'Normal')}</span></div>
+          </div>
+          ${dealerBatteryNotes?.value ? `<div style="margin-top:8px; font-size:0.8rem; color:var(--text-dim);"><em>Notes:</em> ${escapeHtml(dealerBatteryNotes.value)}</div>` : ''}
+        </div>
+
+        <!-- Biometrics Review Card -->
+        <div class="review-section-card">
+          <div class="review-section-header">
+            <span class="review-section-title">🔒 Biometrics & Security</span>
+            <button type="button" class="btn-review-edit" onclick="window.goToWizardStepFromReview(5)">✏️ Edit Biometrics</button>
+          </div>
+          <div class="review-spec-grid">
+            <div class="review-spec-item"><span class="review-spec-k">Face ID:</span><span class="review-spec-v">${escapeHtml(dealerFaceIdStatus?.value || 'N/A')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Fingerprint / Touch ID:</span><span class="review-spec-v">${escapeHtml(dealerFingerprintStatus?.value || dealerTouchIdStatus?.value || 'N/A')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">iCloud / FRP Status:</span><span class="review-spec-v" style="color:var(--emerald-400); font-weight:700;">Clean & Removed</span></div>
+          </div>
+        </div>
+
+        <!-- Hardware Checklist Review Card -->
+        <div class="review-section-card">
+          <div class="review-section-header">
+            <span class="review-section-title">🧪 12-Point Hardware Verification Checklist</span>
+            <button type="button" class="btn-review-edit" onclick="window.goToWizardStepFromReview(6)">✏️ Edit Tests</button>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap:6px;">
+            ${testPillsHtml}
+          </div>
+        </div>
+
+        <!-- Network & SIM Review Card -->
+        <div class="review-section-card">
+          <div class="review-section-header">
+            <span class="review-section-title">🌐 Network & SIM Information</span>
+            <button type="button" class="btn-review-edit" onclick="window.goToWizardStepFromReview(7)">✏️ Edit Network</button>
+          </div>
+          <div class="review-spec-grid">
+            <div class="review-spec-item"><span class="review-spec-k">Carrier Lock:</span><span class="review-spec-v">${escapeHtml(carrierLock)}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">SIM Setup:</span><span class="review-spec-v">${escapeHtml(simType)}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Physical SIM:</span><span class="review-spec-v">${escapeHtml(dealerPhysicalSimSupport?.value || 'Yes')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">eSIM Support:</span><span class="review-spec-v">${escapeHtml(dealerEsimSupport?.value || 'Yes')}</span></div>
+          </div>
+        </div>
+
+        <!-- Parts & Repairs Review Card -->
+        <div class="review-section-card">
+          <div class="review-section-header">
+            <span class="review-section-title">🔧 Parts & Repair History</span>
+            <button type="button" class="btn-review-edit" onclick="window.goToWizardStepFromReview(8)">✏️ Edit History</button>
+          </div>
+          <div class="review-spec-grid">
+            <div class="review-spec-item"><span class="review-spec-k">Repair History:</span><span class="review-spec-v">${escapeHtml(dealerRepairHistory?.value || 'No Known Repairs')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Replaced Parts:</span><span class="review-spec-v">${escapeHtml(dealerPartsReplaced?.value || 'None')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Authenticity:</span><span class="review-spec-v">${escapeHtml(dealerPartsAuthenticity?.value || '100% Original OEM')}</span></div>
+          </div>
+          ${dealerRepairNotes?.value ? `<div style="margin-top:8px; font-size:0.8rem; color:var(--text-dim);"><em>Notes:</em> ${escapeHtml(dealerRepairNotes.value)}</div>` : ''}
+        </div>
+
+        <!-- Accessories & Warranty Review Card -->
+        <div class="review-section-card">
+          <div class="review-section-header">
+            <span class="review-section-title">📦 Accessories & Hub Warranty</span>
+            <button type="button" class="btn-review-edit" onclick="window.goToWizardStepFromReview(9)">✏️ Edit Inclusions</button>
+          </div>
+          <div style="font-size:0.84rem; color:#FFF; margin-bottom:8px;">
+            <strong>Included in Box:</strong> ${inclusions.length > 0 ? inclusions.join(' • ') : 'Device Only'}
+          </div>
+          <div class="review-spec-grid">
+            <div class="review-spec-item"><span class="review-spec-k">Store Warranty:</span><span class="review-spec-v" style="color:var(--emerald-400); font-weight:700;">${escapeHtml(warranty)}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Min Trade-in:</span><span class="review-spec-v">${escapeHtml(dealerMinTradeInTier?.value || 'iPhone 11 and above')}</span></div>
+            <div class="review-spec-item"><span class="review-spec-k">Stock Quantity:</span><span class="review-spec-v">${dealerQuantityInStock?.value || 1} Unit(s)</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Save & Load Draft
+    function collectAllFormData() {
+      const { brand, model, storage, conditionGrade, deviceStatus } = getEffectiveDealerSpecs();
+      return {
+        brand,
+        model,
+        modelVariant: dealerModelVariant?.value.trim() || '',
+        storage,
+        ram: (dealerRamGroup && dealerRamGroup.style.display !== 'none') ? dealerRam?.value : '',
+        color: dealerColor?.value.trim() || '',
+        conditionGrade,
+        deviceStatus,
+        batteryHealth: parseInt(dealerBatteryHealth?.value, 10) || 100,
+        location: dealerLocation?.value.trim() || '',
+        price: parseInt(dealerPrice?.value, 10) || 0,
+        description: dealerDescription?.value.trim() || '',
+        screenType: dealerScreenType?.value || '',
+        screenOriginal: dealerScreenOriginal?.value || 'Original Factory Display',
+        screenReplaced: dealerScreenReplaced?.value || 'No',
+        screenReplacementDetails: dealerScreenReplacementDetails?.value || '',
+        screenTouch: dealerScreenTouch?.value || 'Working',
+        displayCondition: dealerDisplayCondition?.value || 'Flawless (No Scratches)',
+        trueToneStatus: dealerTrueToneStatus?.value || 'Working',
+        screenDefects: dealerScreenDefects?.value || 'None',
+        batteryOriginal: dealerBatteryOriginal?.value || 'Original',
+        batteryReplaced: dealerBatteryReplaced?.value || 'No',
+        batteryPerformance: dealerBatteryPerformance?.value || 'Normal (Peak Performance)',
+        batteryNotes: dealerBatteryNotes?.value || '',
+        faceIdStatus: dealerFaceIdStatus?.value || 'Working',
+        touchIdStatus: dealerTouchIdStatus?.value || 'Not Applicable',
+        fingerprintStatus: dealerFingerprintStatus?.value || 'Working',
+        securityLocksCleared: dealerSecurityLocksCleared?.value || 'Completely Removed (Clean Unlinked Device)',
+        securityNotes: dealerSecurityNotes?.value || '',
+        hardwareTests: getHardwareTestResults(),
+        carrierLock: dealerCarrierLock?.value || 'Factory Unlocked (Worldwide)',
+        carrierName: dealerCarrierName?.value || '',
+        simType: dealerSimType?.value || 'Physical Nano-SIM + eSIM',
+        physicalSimSupport: dealerPhysicalSimSupport?.value || 'Yes',
+        esimSupport: dealerEsimSupport?.value || 'Yes',
+        dualSimSupport: dealerDualSimSupport?.value || 'Yes',
+        repairHistory: dealerRepairHistory?.value || 'No Known Repairs',
+        partsReplaced: dealerPartsReplaced?.value || 'None (All Original Parts)',
+        partsAuthenticity: dealerPartsAuthenticity?.value || '100% Original OEM Parts',
+        repairNotes: dealerRepairNotes?.value || '',
+        inclusions: Array.from(document.querySelectorAll('input[name="dealerInclusions"]:checked')).map(c => c.value),
+        accessoriesNotes: dealerAccessoriesNotes?.value || '',
+        hasWarranty: dealerHasWarranty?.value || 'Yes',
+        storeWarranty: dealerStoreWarranty?.value || '30 Days Full Hub Guarantee',
+        warrantyTerms: dealerWarrantyTerms?.value || '',
+        minTradeInTier: dealerMinTradeInTier?.value || 'iPhone 11 and above',
+        quantityInStock: parseInt(dealerQuantityInStock?.value, 10) || 1
+      };
+    }
+
+    function saveDraft() {
+      try {
+        const draft = collectAllFormData();
+        draft.savedAt = new Date().toISOString();
+        localStorage.setItem('naijaswap_dealer_listing_draft', JSON.stringify(draft));
+        alert('Draft saved locally in this browser. You can resume editing at any time.');
+      } catch (e) {
+        alert('Could not save draft: ' + e.message);
+      }
+    }
+
+    function checkAndOfferDraft() {
+      try {
+        const raw = localStorage.getItem('naijaswap_dealer_listing_draft');
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        if (!draft || !draft.brand) return;
+        if (confirm(`You have an unsaved draft for ${draft.brand} ${draft.model || ''}. Would you like to resume it?`)) {
+          populateFormFromObject(draft);
+        }
+      } catch (e) {}
+    }
+
+    function populateFormFromObject(data) {
+      if (!data) return;
+
+      // Brand & Model
+      if (dealerDeviceBrand) {
+        const brands = NaijaSwapData.getBrands();
+        if (brands.includes(data.brand)) {
+          dealerDeviceBrand.value = data.brand;
+          if (dealerCustomBrandGroup) dealerCustomBrandGroup.style.display = 'none';
+        } else {
+          dealerDeviceBrand.value = 'Other';
+          if (dealerCustomBrandGroup) dealerCustomBrandGroup.style.display = 'block';
+          if (dealerCustomBrand) dealerCustomBrand.value = data.brand || '';
+        }
+        // Populate models
+        const models = NaijaSwapData.getModelsForBrand(data.brand);
+        dealerDeviceModel.disabled = false;
+        if (models.length > 0) {
+          dealerDeviceModel.innerHTML = '<option value="" disabled>-- Select Model --</option>' +
+            models.map(m => `<option value="${m}">${m}</option>`).join('') +
+            '<option value="Other Model">Other Model (Type custom)</option>';
+        }
+
+        // Fuzzy & space-insensitive model match (e.g. Galaxy Z Flip5 vs Galaxy Z Flip 5)
+        const cleanTarget = (data.model || '').toLowerCase().replace(/[\s\-_]+/g, '');
+        const matchedModel = models.find(m => m.toLowerCase().replace(/[\s\-_]+/g, '') === cleanTarget);
+
+        if (matchedModel) {
+          dealerDeviceModel.value = matchedModel;
+          if (dealerCustomModelGroup) dealerCustomModelGroup.style.display = 'none';
+          if (dealerCustomModel) dealerCustomModel.value = '';
+        } else if (models.includes(data.model)) {
+          dealerDeviceModel.value = data.model;
+          if (dealerCustomModelGroup) dealerCustomModelGroup.style.display = 'none';
+          if (dealerCustomModel) dealerCustomModel.value = '';
+        } else {
+          dealerDeviceModel.value = 'Other Model';
+          if (dealerCustomModelGroup) dealerCustomModelGroup.style.display = 'block';
+          if (dealerCustomModel) dealerCustomModel.value = data.model || '';
+        }
+      }
+
+      if (dealerModelVariant) dealerModelVariant.value = data.modelVariant || '';
+
+      // Storage
+      if (dealerStorage) {
+        if (['64GB', '128GB', '256GB', '512GB', '1TB'].includes(data.storage)) {
+          dealerStorage.value = data.storage;
+          if (dealerCustomStorageGroup) dealerCustomStorageGroup.style.display = 'none';
+        } else {
+          dealerStorage.value = 'Other';
+          if (dealerCustomStorageGroup) dealerCustomStorageGroup.style.display = 'block';
+          if (dealerCustomStorage) dealerCustomStorage.value = data.storage || '';
+        }
+      }
+
+      if (dealerRam && data.ram) dealerRam.value = data.ram;
+      if (dealerColor) dealerColor.value = data.color || 'Standard Color';
+      if (dealerConditionGrade) dealerConditionGrade.value = data.conditionGrade || data.condition || 'Grade A - Pristine';
+      if (dealerDeviceStatus) dealerDeviceStatus.value = data.deviceStatus || 'UK Used/Pre-owned';
+      const bh = data.batteryHealth || data.battery || 100;
+      if (dealerBatteryHealth) dealerBatteryHealth.value = bh;
+      if (dealerBatteryHealthStep4) dealerBatteryHealthStep4.value = bh;
+      if (dealerLocation) dealerLocation.value = data.location || 'Computer Village, Ikeja, Lagos';
+      if (dealerPrice) dealerPrice.value = (data.cashOutrightPrice || data.marketValue || data.price || '') || '';
+      dealerPriceEdited = Number(dealerPrice?.value) > 0;
+      if (dealerDescription) dealerDescription.value = data.description || '';
+
+      // Step 3 Screen
+      if (dealerScreenType && data.screenType) dealerScreenType.value = data.screenType;
+      if (dealerScreenOriginal && data.screenOriginal) dealerScreenOriginal.value = data.screenOriginal;
+      if (dealerScreenReplaced) {
+        dealerScreenReplaced.value = data.screenReplaced || 'No';
+        if (dealerScreenReplacementDetailsGroup) {
+          dealerScreenReplacementDetailsGroup.style.display = (data.screenReplaced === 'Yes') ? 'block' : 'none';
+        }
+      }
+      if (dealerScreenReplacementDetails) dealerScreenReplacementDetails.value = data.screenReplacementDetails || '';
+      if (dealerScreenTouch && data.screenTouch) dealerScreenTouch.value = data.screenTouch;
+      if (dealerDisplayCondition && data.displayCondition) dealerDisplayCondition.value = data.displayCondition;
+      if (dealerTrueToneStatus && data.trueToneStatus) dealerTrueToneStatus.value = data.trueToneStatus;
+      if (dealerScreenDefects && data.screenDefects) dealerScreenDefects.value = data.screenDefects;
+
+      // Step 4 Battery
+      if (dealerBatteryOriginal && data.batteryOriginal) dealerBatteryOriginal.value = data.batteryOriginal;
+      if (dealerBatteryReplaced && data.batteryReplaced) dealerBatteryReplaced.value = data.batteryReplaced;
+      if (dealerBatteryPerformance && data.batteryPerformance) dealerBatteryPerformance.value = data.batteryPerformance;
+      if (dealerBatteryNotes && data.batteryNotes) dealerBatteryNotes.value = data.batteryNotes;
+
+      // Step 5 Biometrics
+      if (dealerFaceIdStatus && data.faceIdStatus) dealerFaceIdStatus.value = data.faceIdStatus;
+      if (dealerTouchIdStatus && data.touchIdStatus) dealerTouchIdStatus.value = data.touchIdStatus;
+      if (dealerFingerprintStatus && data.fingerprintStatus) dealerFingerprintStatus.value = data.fingerprintStatus;
+      if (dealerSecurityLocksCleared && data.securityLocksCleared) dealerSecurityLocksCleared.value = data.securityLocksCleared;
+      if (dealerSecurityNotes && data.securityNotes) dealerSecurityNotes.value = data.securityNotes;
+
+      // Step 6 Hardware tests
+      if (data.hardwareTests) setHardwareTestsFromObject(data.hardwareTests);
+
+      // Step 7 Network
+      if (dealerCarrierLock) {
+        dealerCarrierLock.value = data.carrierLock || 'Factory Unlocked (Worldwide)';
+        if (dealerCarrierNameGroup) {
+          dealerCarrierNameGroup.style.display = (data.carrierLock && data.carrierLock !== 'Factory Unlocked (Worldwide)') ? 'block' : 'none';
+        }
+      }
+      if (dealerCarrierName && data.carrierName) dealerCarrierName.value = data.carrierName;
+      if (dealerSimType && data.simType) dealerSimType.value = data.simType;
+      if (dealerPhysicalSimSupport && data.physicalSimSupport) dealerPhysicalSimSupport.value = data.physicalSimSupport;
+      if (dealerEsimSupport && data.esimSupport) dealerEsimSupport.value = data.esimSupport;
+      if (dealerDualSimSupport && data.dualSimSupport) dealerDualSimSupport.value = data.dualSimSupport;
+
+      // Step 8 Repairs
+      if (dealerRepairHistory && data.repairHistory) dealerRepairHistory.value = data.repairHistory;
+      if (dealerPartsReplaced && data.partsReplaced) dealerPartsReplaced.value = data.partsReplaced;
+      if (dealerPartsAuthenticity && data.partsAuthenticity) dealerPartsAuthenticity.value = data.partsAuthenticity;
+      if (dealerRepairNotes && data.repairNotes) dealerRepairNotes.value = data.repairNotes;
+
+      // Step 9 Inclusions
+      if (Array.isArray(data.inclusions)) {
+        document.querySelectorAll('input[name="dealerInclusions"]').forEach(chk => {
+          chk.checked = data.inclusions.includes(chk.value);
+        });
+      }
+      if (dealerAccessoriesNotes && data.accessoriesNotes) dealerAccessoriesNotes.value = data.accessoriesNotes;
+
+      // Step 10 Warranty
+      if (dealerHasWarranty && data.hasWarranty) dealerHasWarranty.value = data.hasWarranty;
+      if (dealerStoreWarranty && (data.storeWarranty || data.warranty)) dealerStoreWarranty.value = data.storeWarranty || data.warranty;
+      if (dealerWarrantyTerms && data.warrantyTerms) dealerWarrantyTerms.value = data.warrantyTerms;
+      if (dealerMinTradeInTier && data.minTradeInTier) dealerMinTradeInTier.value = data.minTradeInTier;
+      if (dealerQuantityInStock && data.quantityInStock) dealerQuantityInStock.value = data.quantityInStock;
+
+      // Photos
+      if (Array.isArray(data.mediaFiles) && data.mediaFiles.length > 0) {
+        dealerUploadedMedia = [...data.mediaFiles];
+        updateDealerMediaPreviews();
+      } else if (data.image) {
+        dealerUploadedMedia = [{
+          name: `${data.model || 'Device'} Photo`,
+          size: 'Optimized',
+          uploadedUrl: data.image,
+          dataUrl: data.image,
+          isVideo: false
+        }];
+        updateDealerMediaPreviews();
+      }
+      updateDealerAiPriceGuidance();
+    }
+
+    // Start Editing An Existing Listing
+    function startEditingListing(item) {
+      if (!item) return;
+      editingListingId = item.id;
+      editingListingFirestoreId = item.firestoreId || item.id;
+
+      const modalTitle = document.getElementById('addModalTitle');
+      const submitBtn = document.getElementById('submitAddPhoneBtn');
+      if (modalTitle) modalTitle.textContent = `Edit Phone Stock: ${item.model}`;
+      if (submitBtn) {
+        submitBtn.querySelector('span').textContent = 'Save & Update Listing';
+      }
+
+      populateFormFromObject(item);
+      goToWizardStep(1);
+      if (addPhoneModal) addPhoneModal.classList.add('active');
+    }
+
+    // Dealer Add / Update Phone Listing Submission
+    if (addPhoneForm) {
+      addPhoneForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isPublishingListing) return;
+
+        // Validate Basics
+        if (!validateWizardStep(1)) return;
+
+        const { brand, model, storage, conditionGrade, deviceStatus } = getEffectiveDealerSpecs();
+        const variant = dealerModelVariant?.value.trim() || '';
+        const ram = (dealerRamGroup && dealerRamGroup.style.display !== 'none') ? (dealerRam?.value || '') : '';
+        const color = dealerColor?.value.trim() || 'Standard Color';
+        const price = parseInt(dealerPrice?.value, 10) || 0;
+        const location = dealerLocation?.value.trim() || 'Computer Village Hub';
+        const description = dealerDescription?.value.trim() || '';
+        const batteryHealth = parseInt(dealerBatteryHealth?.value, 10) || 100;
+
+        // Step 3 Screen
+        const screenType = dealerScreenType?.value.trim() || 'Super Retina XDR OLED';
+        const screenOriginal = dealerScreenOriginal?.value || 'Original Factory Display';
+        const screenReplaced = dealerScreenReplaced?.value || 'No';
+        const screenReplacementDetails = dealerScreenReplacementDetails?.value.trim() || '';
+        const screenTouch = dealerScreenTouch?.value || 'Working';
+        const displayCondition = dealerDisplayCondition?.value || 'Flawless (No Scratches)';
+        const trueToneStatus = dealerTrueToneStatus?.value || 'Working';
+        const screenDefects = dealerScreenDefects?.value || 'None';
+        const screenStatus = `${screenOriginal}${screenReplaced === 'Yes' ? ' (Replaced)' : ''}`;
+
+        // Step 4 Battery
+        const batteryOriginal = dealerBatteryOriginal?.value || 'Original';
+        const batteryReplaced = dealerBatteryReplaced?.value || 'No';
+        const batteryPerformance = dealerBatteryPerformance?.value || 'Normal (Peak Performance)';
+        const batteryNotes = dealerBatteryNotes?.value.trim() || '';
+
+        // Step 5 Biometrics
+        const faceIdStatus = dealerFaceIdStatus?.value || 'Working';
+        const touchIdStatus = dealerTouchIdStatus?.value || 'Not Applicable';
+        const fingerprintStatus = dealerFingerprintStatus?.value || 'Working';
+        const securityLocksCleared = dealerSecurityLocksCleared?.value || 'Completely Removed (Clean Unlinked Device)';
+        const securityNotes = dealerSecurityNotes?.value.trim() || '';
+        const biometrics = (faceIdStatus === 'Working') ? 'Face ID Working 100%' : ((fingerprintStatus === 'Working') ? 'Fingerprint Sensor Working 100%' : 'Biometrics Tested');
+
+        // Step 6 Hardware tests
+        const hardwareTests = getHardwareTestResults();
+
+        // Step 7 Network
+        const carrierLock = dealerCarrierLock?.value || 'Factory Unlocked (Worldwide)';
+        const carrierName = dealerCarrierName?.value.trim() || '';
+        const simType = dealerSimType?.value || 'Physical Nano-SIM + eSIM';
+        const physicalSimSupport = dealerPhysicalSimSupport?.value || 'Yes';
+        const esimSupport = dealerEsimSupport?.value || 'Yes';
+        const dualSimSupport = dealerDualSimSupport?.value || 'Yes';
+
+        // Step 8 Repairs
+        const repairHistory = dealerRepairHistory?.value || 'No Known Repairs';
+        const partsReplaced = dealerPartsReplaced?.value || 'None (All Original Parts)';
+        const partsAuthenticity = dealerPartsAuthenticity?.value || '100% Original OEM Parts';
+        const repairNotes = dealerRepairNotes?.value.trim() || '';
+
+        // Step 9 Inclusions
+        const inclusions = Array.from(document.querySelectorAll('input[name="dealerInclusions"]:checked')).map(c => c.value);
+        const accessoriesNotes = dealerAccessoriesNotes?.value.trim() || '';
+
+        // Step 10 Warranty
+        const hasWarranty = dealerHasWarranty?.value || 'Yes';
+        const storeWarranty = (hasWarranty === 'No') ? 'None' : (dealerStoreWarranty?.value || '30 Days Full Hub Guarantee');
+        const warrantyTerms = dealerWarrantyTerms?.value.trim() || '';
+        const selectedTradeInTier = dealerMinTradeInTier?.value || 'iPhone 11 and above';
+        const minTradeInTier = selectedTradeInTier === 'custom'
+          ? dealerCustomTradeInTier?.value.trim()
+          : selectedTradeInTier;
+        const quantity = parseInt(dealerQuantityInStock?.value, 10) || 1;
+
+        const isSwapAllowed = true;
+        const submitBtn = document.getElementById('submitAddPhoneBtn');
+        isPublishingListing = true;
+        const isEditing = Boolean(editingListingId);
+
+        const hasMediaToUpload = dealerUploadedMedia.some(item => !item.uploadedUrl);
+        setButtonLoading(submitBtn, true, hasMediaToUpload ? 'Uploading Photos...' : (isEditing ? 'Saving Changes...' : 'Publishing Listing...'));
+
+        let newListing = null;
+        try {
+          const processedMedia = [];
+          for (let index = 0; index < dealerUploadedMedia.length; index += 1) {
+            const item = dealerUploadedMedia[index];
+            let url = item.uploadedUrl || item.url;
+            if (!url) {
+              url = await uploadToCloudinary(
+                item.rawFile || item.dataUrl,
+                `naijaswap/${currentStoreId}/listings`,
+                (loaded, total) => updateDealerUploadProgress(index + 1, dealerUploadedMedia.length, item.name, loaded, total)
+              );
+              if (typeof url !== 'string' || !url.startsWith('https://')) {
+                throw new Error(`The upload for ${item.name} did not return a public media URL.`);
+              }
+              item.uploadedUrl = url;
+            }
+            processedMedia.push({
+              name: item.name,
+              size: item.size || 'Optimized',
+              type: item.type || 'image/jpeg',
+              isVideo: Boolean(item.isVideo),
+              dataUrl: url,
+              url: url
+            });
+          }
+
+          const primaryPhoto = processedMedia.find(m => !m.isVideo)?.dataUrl || (processedMedia[0] ? processedMedia[0].dataUrl : null);
+          const videoMedia = processedMedia.find(m => m.isVideo)?.dataUrl || null;
+
+          // Auto-detect dealer location, address and phone from stored profile
+          const activeUser = auth.currentUser || dealerAuthUser;
+          const dealerPhone   = getDealerPhone(activeUser);
+          const dealerAddress = getDealerShopAddress(activeUser);
+          const dealerLoc     = location || getUserLocation(activeUser);
+
+          const payloadData = {
+            storeId: currentStoreId,
+            storeName: currentStoreName,
+            brand,
+            deviceBrand: brand,
+            model,
+            deviceModel: model,
+            modelVariant: variant,
+            storage,
+            storageCapacity: storage,
+            ram,
+            color,
+            condition: conditionGrade,
+            conditionGrade,
+            deviceStatus,
+            battery: batteryHealth,
+            batteryHealth,
+            batteryOriginal,
+            batteryReplaced,
+            batteryPerformance,
+            batteryNotes,
+            price,
+            cashOutrightPrice: price,
+            marketValue: price,
+            screenType,
+            screenStatus,
+            screenOriginal,
+            screenReplaced,
+            screenReplacementDetails,
+            screenTouch,
+            displayCondition,
+            trueToneStatus,
+            screenDefects,
+            biometrics,
+            faceIdStatus,
+            touchIdStatus,
+            fingerprintStatus,
+            securityLocksCleared,
+            securityNotes,
+            hardwareTests,
+            simType,
+            carrierLock,
+            carrierName,
+            physicalSimSupport,
+            esimSupport,
+            dualSimSupport,
+            repairHistory,
+            partsReplaced,
+            partsAuthenticity,
+            repairNotes,
+            inclusions,
+            accessoriesNotes,
+            hasWarranty,
+            storeWarranty,
+            warranty: storeWarranty,
+            warrantyTerms,
+            minTradeInTier,
+            quantity,
+            quantityInStock: quantity,
+            isSwapAllowed,
+            description,
+            location: dealerLoc,
+            hubAddress: dealerAddress || undefined,
+            whatsappNumber: dealerPhone || undefined,
+            image: primaryPhoto || null,
+            heroImage: primaryPhoto || null,
+            uploadedImage: primaryPhoto || null,
+            uploadedVideo: videoMedia || null,
+            mediaFiles: processedMedia,
+            allMedia: processedMedia
+          };
+
+          if (isEditing) {
+            // Edit existing listing
+            await updateListingBackend(editingListingFirestoreId, payloadData);
+            NaijaSwapData.updateListing(editingListingId, currentStoreId, payloadData);
+            alert(`Listing updated! ${model} (${storage}) has been successfully updated.`);
+          } else {
+            // Create new listing
+            newListing = NaijaSwapData.addListing(currentStoreId, currentStoreName, payloadData);
+
+            const backendResult = await createListingBackend(payloadData);
+            if (!backendResult.listingId) {
+              throw new Error('The listing was not confirmed by the server. Please try again.');
+            }
+            newListing.firestoreId = backendResult.listingId;
+            NaijaSwapData.attachFirestoreListingId(newListing.id, backendResult.listingId);
+
+            // Dispatch listing published confirmation email via Brevo
+            try {
+              const dealerEmail = dealerAuthUser?.email || '';
+              if (dealerEmail) {
+                const phoneTitle = `${brand} ${model} ${storage || ''}`.trim();
+                sendListingPublishedBrevo({
+                  email: dealerEmail,
+                  dealerName: currentStoreName || 'Dealer',
+                  phoneTitle,
+                  listingId: backendResult.listingId
+                });
+              }
+            } catch (mailErr) {
+              console.warn('[DealerListings] Could not send listing published email:', mailErr);
+            }
+
+            alert(`Published! ${model} (${storage}) is now live and visible in the marketplace.`);
+          }
+
+          // Clear local draft upon successful save/publish
+          try {
+            localStorage.removeItem('naijaswap_dealer_listing_draft');
+          } catch (_) {}
+
+        } catch (error) {
+          if (!isEditing && newListing) NaijaSwapData.deleteListing(newListing.id, currentStoreId);
+          console.error('[NaijaSwap] Dealer listing operation failed:', error);
+          if (error.limitReached || String(error.message).includes('Starter plan listing limit')) {
+            const upgradePlanModal = document.getElementById('upgradePlanModal');
+            if (upgradePlanModal) {
+              upgradePlanModal.classList.add('active');
+              return;
+            }
+          }
+          alert(`${error.message || 'The listing could not be saved.'} Your form details are safe; please try again.`);
+          return;
+        } finally {
+          isPublishingListing = false;
+          setButtonLoading(submitBtn, false);
+          if (dealerUploadProgress) dealerUploadProgress.style.display = 'none';
+        }
+
+        // Reset wizard state
+        addPhoneForm.reset();
+        dealerPriceEdited = false;
+        dealerUploadedMedia = [];
+        editingListingId = null;
+        editingListingFirestoreId = null;
+        if (dealerPreviewsGrid) dealerPreviewsGrid.innerHTML = '';
+        if (dealerCustomBrandGroup) dealerCustomBrandGroup.style.display = 'none';
+        if (dealerCustomModelGroup) dealerCustomModelGroup.style.display = 'none';
+        if (dealerCustomStorageGroup) dealerCustomStorageGroup.style.display = 'none';
+        if (dealerCustomTradeInTierGroup) dealerCustomTradeInTierGroup.style.display = 'none';
+        goToWizardStep(1);
+        addPhoneModal.classList.remove('active');
+        await renderStoreListings();
+      });
+    }
+
+    async function updateVerificationModalContent(uid) {
+      if (!uid) return;
+      let status = localStorage.getItem('naijaswap_dealer_status_' + uid);
+      try {
+        const remote = await getDoc(doc(db, 'dealerVerification', uid));
+        if (remote.exists() && remote.data().status) {
+          status = remote.data().status;
+          localStorage.setItem('naijaswap_dealer_status_' + uid, status);
+        }
+      } catch (error) {
+        console.warn('[NaijaSwap Dealer] Could not load modal verification status:', error.message);
+      }
+      const titleEl = document.getElementById('dealerVerificationTitle');
+      const descEl = titleEl ? titleEl.nextElementSibling : null;
+      const btnEl = document.getElementById('proceedToVerificationBtn');
+      if (status === 'pending') {
+        if (titleEl) titleEl.textContent = 'Verification Under Review';
+        if (descEl) descEl.innerHTML = 'Your store documents have been submitted and are currently <strong style="color:var(--amber-400);">pending review by our admin team</strong>. Approvals typically take 2–4 hours.';
+        if (btnEl) btnEl.innerHTML = '<span>View / Edit Submitted Details &rarr;</span>';
+      } else if (status === 'rejected') {
+        const reason = localStorage.getItem('naijaswap_dealer_reject_reason_' + uid) || 'Some details did not meet our verification guidelines.';
+        if (titleEl) titleEl.textContent = 'Verification Needs Correction';
+        if (descEl) descEl.innerHTML = `Your application was not approved: <strong style="color:var(--rose-400);">${reason}</strong>. Please update your details and re-submit.`;
+        if (btnEl) btnEl.innerHTML = '<span>Update Documents &amp; Re-submit &rarr;</span>';
+      }
+    }
+
+    // Trigger to open Add Phone form or show verification prompt
+    async function handleAddPhoneClick() {
+      // Check if dealer business verification is completed
+      const activeUser = dealerAuthUser || (typeof auth !== 'undefined' && auth?.currentUser) || { uid: localStorage.getItem('naijaswap_last_uid') };
+      await syncDealerVerificationStatus(activeUser?.uid);
+      if (!isProfileComplete(activeUser, 'dealer')) {
+        sessionStorage.setItem('naijaswap_profile_required_action', 'create a listing');
+        await updateVerificationModalContent(activeUser?.uid);
+        if (dealerVerificationModal) {
+          dealerVerificationModal.classList.add('active');
+        } else {
+          requireCompleteProfile(activeUser, 'dealer', 'create a listing');
+        }
+        return;
+      }
+
+      // Check Starter plan 25-active-listing limit
+      if (!currentStoreSubscription.isPremium && currentActiveListingCount >= 25) {
+        const upgradePlanModal = document.getElementById('upgradePlanModal');
+        if (upgradePlanModal) {
+          upgradePlanModal.classList.add('active');
+        } else {
+          alert("You've reached your Starter plan listing limit (25 phones). Upgrade to Premium to unlock unlimited phone listings and additional dealer benefits.");
+        }
+        return;
+      }
+
+      editingListingId = null;
+      editingListingFirestoreId = null;
+      const modalTitle = document.getElementById('addModalTitle');
+      const submitBtn = document.getElementById('submitAddPhoneBtn');
+      if (modalTitle) modalTitle.textContent = 'List New Phone Stock';
+      if (submitBtn) {
+        submitBtn.querySelector('span').textContent = 'Publish Store Listing';
+      }
+      addPhoneForm?.reset();
+      dealerUploadedMedia = [];
+      if (dealerPreviewsGrid) dealerPreviewsGrid.innerHTML = '';
+      goToWizardStep(1);
+      checkAndOfferDraft();
+
+      if (addPhoneModal) addPhoneModal.classList.add('active');
+    }
+
+    // Modal triggers
+    const floatingAddPhoneBtn = document.getElementById('floatingAddPhoneBtn');
+    [openAddPhoneModalBtn, emptyAddPhoneBtn, floatingAddPhoneBtn].forEach(btn => {
+      if (btn) btn.addEventListener('click', handleAddPhoneClick);
+    });
+
+    if (closeAddModal) closeAddModal.addEventListener('click', () => addPhoneModal.classList.remove('active'));
+    if (closeVerificationModal) closeVerificationModal.addEventListener('click', () => dealerVerificationModal.classList.remove('active'));
+    if (dismissVerificationModalBtn) dismissVerificationModalBtn.addEventListener('click', () => dealerVerificationModal.classList.remove('active'));
+
+    // Upgrade Plan Modal Handlers
+    const upgradePlanModal = document.getElementById('upgradePlanModal');
+    const closeUpgradeModalBtn = document.getElementById('closeUpgradeModalBtn');
+    const btnUpgradeModalPay = document.getElementById('btnUpgradeModalPay');
+
+    if (closeUpgradeModalBtn) closeUpgradeModalBtn.addEventListener('click', () => upgradePlanModal.classList.remove('active'));
+
+    if (btnUpgradeModalPay) {
+      btnUpgradeModalPay.addEventListener('click', () => {
+        if (upgradePlanModal) upgradePlanModal.classList.remove('active');
+        window.location.href = 'subscription.html';
+      });
+    }
+
+    // Downgrade Selection Modal Handlers
+    const downgradeSelectModal = document.getElementById('downgradeSelectModal');
+    const closeDowngradeModalBtn = document.getElementById('closeDowngradeModalBtn');
+    const btnCancelDowngradeModal = document.getElementById('btnCancelDowngradeModal');
+    const btnSaveDowngradeSelection = document.getElementById('btnSaveDowngradeSelection');
+    const btnOpenDowngradeSelection = document.getElementById('btnOpenDowngradeSelection');
+    const downgradeListingsContainer = document.getElementById('downgradeListingsContainer');
+    const downgradeSelectedCountText = document.getElementById('downgradeSelectedCountText');
+
+    let downgradeSelectedIds = new Set();
+
+    function openDowngradeModal(listings) {
+      downgradeSelectedIds.clear();
+      if (!downgradeListingsContainer) return;
+      downgradeListingsContainer.innerHTML = '';
+
+      const activeList = (listings || []).filter(l => l.status === 'active');
+      activeList.slice(0, 5).forEach(l => downgradeSelectedIds.add(l.id));
+
+      (listings || []).forEach(item => {
+        const row = document.createElement('label');
+        row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:var(--radius-sm);cursor:pointer;user-select:none;';
+        
+        const isChecked = downgradeSelectedIds.has(item.id);
+        row.innerHTML = `
+          <input type="checkbox" class="downgrade-checkbox" value="${escapeHtml(item.id)}" ${isChecked ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--cyan-400);cursor:pointer;">
+          <img src="${escapeHtml(item.image || 'assets/naijaswap-icon.png')}" alt="${escapeHtml(item.model || 'Listing photo')}" style="width:36px;height:36px;object-fit:cover;border-radius:4px;">
+          <div style="flex:1;">
+            <div style="font-weight:700;color:#FFF;font-size:0.86rem;">${escapeHtml(item.model)}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(item.storage || '')} • ${escapeHtml(item.condition || '')} • ₦${(item.marketValue || 0).toLocaleString()}</div>
+          </div>
+        `;
+
+        const chk = row.querySelector('.downgrade-checkbox');
+        chk.addEventListener('change', () => {
+          if (chk.checked) {
+            if (downgradeSelectedIds.size >= 5) {
+              chk.checked = false;
+              alert('Starter plan permits up to 5 active listings. Uncheck another listing first.');
+              return;
+            }
+            downgradeSelectedIds.add(item.id);
+          } else {
+            downgradeSelectedIds.delete(item.id);
+          }
+          if (downgradeSelectedCountText) {
+            downgradeSelectedCountText.textContent = `${downgradeSelectedIds.size} / 5 Selected`;
+          }
+        });
+
+        downgradeListingsContainer.appendChild(row);
+      });
+
+      if (downgradeSelectedCountText) {
+        downgradeSelectedCountText.textContent = `${downgradeSelectedIds.size} / 5 Selected`;
+      }
+      if (downgradeSelectModal) downgradeSelectModal.classList.add('active');
+    }
+
+    if (btnOpenDowngradeSelection) {
+      btnOpenDowngradeSelection.addEventListener('click', async () => {
+        const allListings = await NaijaSwapData.getStoreListingsRemote(currentStoreId);
+        openDowngradeModal(allListings);
+      });
+    }
+
+    if (closeDowngradeModalBtn) closeDowngradeModalBtn.addEventListener('click', () => downgradeSelectModal.classList.remove('active'));
+    if (btnCancelDowngradeModal) btnCancelDowngradeModal.addEventListener('click', () => downgradeSelectModal.classList.remove('active'));
+
+    if (btnSaveDowngradeSelection) {
+      btnSaveDowngradeSelection.addEventListener('click', async () => {
+        try {
+          setButtonLoading(btnSaveDowngradeSelection, true, 'Saving Active Listings...');
+          const ids = Array.from(downgradeSelectedIds);
+          await selectDowngradeActiveListingsBackend(ids);
+          alert(`Saved! ${ids.length} active listing(s) retained. Remaining inventory is safely stored.`);
+          if (downgradeSelectModal) downgradeSelectModal.classList.remove('active');
+          await renderStoreListings();
+        } catch (err) {
+          alert('Could not save listing selection: ' + err.message);
+        } finally {
+          setButtonLoading(btnSaveDowngradeSelection, false);
+        }
+      });
+    }
+
+    [addPhoneModal, dealerVerificationModal, upgradePlanModal, downgradeSelectModal].forEach(modal => {
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('active');
+        });
+      }
+    });
+
+    // Navigation & Dropdown
+    if (storeMenuBtn && storeDropdown) {
+      storeMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        storeDropdown.classList.toggle('active');
+      });
+      document.addEventListener('click', () => storeDropdown.classList.remove('active'));
+    }
+
+    // Hook from auth.js when Firebase user is confirmed/ready
+    window.onNaijaSwapUserReady = async (user, role) => {
+      if (user) {
+        dealerAuthUser = user;
+        currentStoreId = user.uid;
+        currentStoreName = await getEffectiveStoreName(user.uid, { fallback: 'My Gadget Store' });
+
+        if (topStoreName) topStoreName.textContent = currentStoreName;
+
+        if (storeAvatarFallback) {
+          renderAvatarElement(storeAvatarFallback, user.uid, currentStoreName, user);
+        }
+
+        await renderStoreListings();
+      }
+    };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Auto-open modal if URL query param action=new is present
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('action') === 'new') {
+      setTimeout(() => {
+        handleAddPhoneClick();
+      }, 200);
+    }
+
+    // Initialize Page
+    initDealerForm();
+    setupDealerDropzone();
+    setupHardwareTestButtons();
+    renderStoreListings();
+  </script>
+  <script type="module" src="js/a11y-ui.js"></script>
+</body>
+</html>

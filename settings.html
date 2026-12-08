@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Settings — NaijaSwap</title>
+  <meta name="description" content="Manage your notifications, preferred inspection hubs, security, and app preferences on NaijaSwap.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#080C0E">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+  <!-- Ambient Glows (Depth for Frosted Glass) -->
+  <div class="dash-glow dash-glow-1" aria-hidden="true"></div>
+  <div class="dash-glow dash-glow-2" aria-hidden="true"></div>
+
+  <!-- Main Container -->
+  <main class="settings-page-container">
+
+    <!-- Top Navigation Header -->
+    <header class="more-header">
+      <a href="more.html" onclick="if (window.history.length > 1 && document.referrer) { window.history.back(); return false; }" class="more-back-btn" aria-label="Back">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Back</span>
+      </a>
+
+      <div class="more-brand-pill">
+        <div class="logo-mark-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M7 16L3 12M3 12L7 8M3 12L17 12"/>
+            <path d="M17 8L21 12M21 12L17 16M21 12L7 12"/>
+          </svg>
+        </div>
+        <span>NaijaSwap</span>
+      </div>
+    </header>
+
+    <!-- Page Title Section -->
+    <section class="more-title-section">
+      <h1 class="more-title">Settings</h1>
+      <p class="more-subtitle">App preferences, notifications, and security options</p>
+    </section>
+
+    <!-- Temporary Toast Alert -->
+    <div id="settingsToast" class="auth-alert" role="alert" style="display: none; margin-bottom: 20px;"></div>
+
+    <!-- SECTION 1: NOTIFICATIONS & EMAIL PREFERENCES -->
+    <section class="settings-section">
+      <div class="settings-section-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span>Email & Notification Preferences</span>
+      </div>
+
+      <div class="settings-group-card">
+        <!-- Row 1: Swap Request Notifications -->
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon tint-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M7 16L3 12M3 12L7 8M3 12L17 12"></path>
+                <path d="M17 8L21 12M21 12L17 16M21 12L7 12"></path>
+              </svg>
+            </div>
+            <div class="settings-row-texts">
+              <span class="settings-row-title">Swap Request Notifications</span>
+              <span class="settings-row-desc">Emails when someone proposes, accepts, counters, or chats about a swap</span>
+            </div>
+          </div>
+          <label class="ios-toggle-switch" aria-label="Toggle Swap Notifications">
+            <input type="checkbox" id="toggleSwapMatches" checked>
+            <span class="ios-toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Row 2: Listing Activity Summaries -->
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon tint-cyan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+            </div>
+            <div class="settings-row-texts">
+              <span class="settings-row-title">Listing Activity &amp; Milestones</span>
+              <span class="settings-row-desc">Periodic performance summaries and milestone view alerts for your inventory</span>
+            </div>
+          </div>
+          <label class="ios-toggle-switch" aria-label="Toggle Listing Summaries">
+            <input type="checkbox" id="toggleListingSummaries" checked>
+            <span class="ios-toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Row 3: New Matching Phones -->
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon tint-neutral">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+            </div>
+            <div class="settings-row-texts">
+              <span class="settings-row-title">New Matching Phones</span>
+              <span class="settings-row-desc">Alerts when new inventory matching your preferred smartphone models is listed</span>
+            </div>
+          </div>
+          <label class="ios-toggle-switch" aria-label="Toggle Matching Phones">
+            <input type="checkbox" id="toggleDeals" checked>
+            <span class="ios-toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Row 4: Marketing & Promotional Announcements -->
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon tint-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <div class="settings-row-texts">
+              <span class="settings-row-title">Marketing &amp; Platform Announcements</span>
+              <span class="settings-row-desc">Occasional platform updates, safe swapping tips, and ecosystem news</span>
+            </div>
+          </div>
+          <label class="ios-toggle-switch" aria-label="Toggle Marketing Announcements">
+            <input type="checkbox" id="toggleMarketingPromotions">
+            <span class="ios-toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Row 5: Essential Security & Verification (Permanently Active) -->
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon tint-amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div class="settings-row-texts">
+              <span class="settings-row-title">Security &amp; Account Verification</span>
+              <span class="settings-row-desc">Verification codes, password resets, and critical new login alerts (Required)</span>
+            </div>
+          </div>
+          <label class="ios-toggle-switch" aria-label="Security Emails Always On">
+            <input type="checkbox" id="toggleSecurityEmail" checked disabled title="Essential security emails cannot be disabled to protect your account.">
+            <span class="ios-toggle-slider" style="opacity: 0.85;"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- SECTION 3: PRIVACY & PROTOCOL -->
+    <section class="settings-section">
+      <div class="settings-section-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Security & Safe Deal</span>
+      </div>
+
+      <div class="settings-group-card">
+        <!-- Safe Deal Protocol Protection -->
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon tint-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div class="settings-row-texts">
+              <span class="settings-row-title">Enforce Safe Deal Protocol</span>
+              <span class="settings-row-desc">Require certified physical hub triage on all incoming swap proposals</span>
+            </div>
+          </div>
+          <label class="ios-toggle-switch" aria-label="Enforce Safe Deal Protocol">
+            <input type="checkbox" id="toggleSafeDeal" checked disabled title="Safe Deal Protocol is always active for your protection">
+            <span class="ios-toggle-slider" style="opacity: 0.85;"></span>
+          </label>
+        </div>
+
+        <!-- Two-Step Swap Confirmation -->
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon tint-amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <polyline points="17 11 19 13 23 9"></polyline>
+              </svg>
+            </div>
+            <div class="settings-row-texts">
+              <span class="settings-row-title">High-Value Swap OTP</span>
+              <span class="settings-row-desc">Require email confirmation before confirming swaps over ₦300,000</span>
+            </div>
+          </div>
+          <label class="ios-toggle-switch" aria-label="Toggle High-Value Swap OTP">
+            <input type="checkbox" id="toggleHighValueOtp" checked>
+            <span class="ios-toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DATA & STORAGE -->
+    <section class="settings-section">
+      <div class="settings-section-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+        </svg>
+        <span>Data & Local Storage</span>
+      </div>
+
+      <div class="settings-group-card">
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-icon tint-neutral">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </div>
+            <div class="settings-row-texts">
+              <span class="settings-row-title">Clear Local Image Cache</span>
+              <span class="settings-row-desc">Frees browser space without deleting your account</span>
+            </div>
+          </div>
+          <button type="button" class="btn-cancel" id="btnClearCache" style="padding: 6px 14px; font-size: 0.8rem;">
+            Clear
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Link to Account -->
+    <div style="margin-top: 10px;">
+      <a href="account.html" class="more-menu-item" style="border-radius: var(--radius-xl);">
+        <div class="more-item-left">
+          <div class="more-item-icon tint-emerald">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <span class="more-item-title">Manage Account Profile & Security</span>
+        </div>
+        <div class="more-item-chevron">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+      </a>
+    </div>
+
+  </main>
+
+  <!-- ==========================================================================
+       SETTINGS CONTROLLER (LOCAL PERSISTENCE & USER FEEDBACK)
+       ========================================================================== -->
+  <script type="module">
+    import { showAuthAlert, clearAuthAlert } from './js/auth.js';
+    import { auth, db, doc, setDoc, getDoc, onAuthStateChanged } from './js/firebase-config.js';
+
+    const SETTINGS_KEY = 'naijaswap_user_settings';
+
+    // Elements
+    const toggleSwapMatches = document.getElementById('toggleSwapMatches');
+    const toggleListingSummaries = document.getElementById('toggleListingSummaries');
+    const toggleDeals = document.getElementById('toggleDeals');
+    const toggleMarketingPromotions = document.getElementById('toggleMarketingPromotions');
+    const toggleSecurityEmail = document.getElementById('toggleSecurityEmail');
+    const toggleHighValueOtp = document.getElementById('toggleHighValueOtp');
+    const btnClearCache = document.getElementById('btnClearCache');
+    const toastAlert = document.getElementById('settingsToast');
+
+    // Default settings
+    const defaultSettings = {
+      swapMatches: true,
+      listingSummaries: true,
+      hubDeals: true,
+      marketingPromotions: false,
+      securityEmail: true,
+      highValueOtp: true
+    };
+
+    let currentUid = null;
+    let currentUser = null;
+
+    // Apply settings object to toggle elements
+    function applySettings(settings) {
+      if (toggleSwapMatches) toggleSwapMatches.checked = !!settings.swapMatches;
+      if (toggleListingSummaries) toggleListingSummaries.checked = !!settings.listingSummaries;
+      if (toggleDeals) toggleDeals.checked = !!settings.hubDeals;
+      if (toggleMarketingPromotions) toggleMarketingPromotions.checked = !!settings.marketingPromotions;
+      if (toggleSecurityEmail) toggleSecurityEmail.checked = true; // Always on
+      if (toggleHighValueOtp) toggleHighValueOtp.checked = !!settings.highValueOtp;
+    }
+
+    // Load saved settings — Firestore first, fallback to localStorage
+    async function loadSettings(user) {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) applySettings({ ...defaultSettings, ...JSON.parse(raw) });
+        else applySettings(defaultSettings);
+      } catch (_) { applySettings(defaultSettings); }
+
+      if (!user) return;
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch('/api/user/email-preferences', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const prefs = {
+            ...defaultSettings,
+            swapMatches: data.preferences.swapNotifications,
+            listingSummaries: data.preferences.listingSummaries,
+            hubDeals: data.preferences.newMatchingPhones,
+            marketingPromotions: data.preferences.marketingPromotions
+          };
+          applySettings(prefs);
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(prefs));
+        }
+      } catch (e) {
+        console.warn('[Settings] Could not load API preferences:', e.message);
+      }
+    }
+
+    // Save settings — localStorage + API Server
+    let toastTimeout = null;
+    async function saveSettings() {
+      const current = {
+        swapMatches: toggleSwapMatches?.checked ?? true,
+        listingSummaries: toggleListingSummaries?.checked ?? true,
+        hubDeals: toggleDeals?.checked ?? true,
+        marketingPromotions: toggleMarketingPromotions?.checked ?? false,
+        securityEmail: true,
+        highValueOtp: toggleHighValueOtp?.checked ?? true
+      };
+
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(current)); } catch (_) {}
+
+      if (currentUser) {
+        try {
+          const token = await currentUser.getIdToken();
+          await fetch('/api/user/email-preferences', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              swapNotifications: current.swapMatches,
+              listingSummaries: current.listingSummaries,
+              newMatchingPhones: current.hubDeals,
+              marketingPromotions: current.marketingPromotions
+            })
+          });
+        } catch (e) {
+          console.warn('[Settings] Could not save to API:', e.message);
+        }
+      }
+
+      showAuthAlert('settingsToast', '✓ Email & notification preferences saved', 'success');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { clearAuthAlert('settingsToast'); }, 2200);
+    }
+
+    // Event listeners
+    [toggleSwapMatches, toggleListingSummaries, toggleDeals, toggleMarketingPromotions, toggleHighValueOtp].forEach(el => {
+      el?.addEventListener('change', saveSettings);
+    });
+
+    // Clear Cache button
+    btnClearCache?.addEventListener('click', () => {
+      try {
+        sessionStorage.clear();
+        showAuthAlert('settingsToast', 'Local cache cleared successfully!', 'success');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => { clearAuthAlert('settingsToast'); }, 2200);
+      } catch (_) {}
+    });
+
+    // Initialize — load from localStorage immediately, then from Firestore once auth is ready
+    loadSettings(null);
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      currentUid = user ? user.uid : null;
+      if (user) loadSettings(user);
+    });
+  </script>
+  <script type="module" src="js/a11y-ui.js"></script>
+
+</body>
+</html>

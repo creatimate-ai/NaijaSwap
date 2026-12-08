@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>My Swaps — NaijaSwap</title>
+  <meta name="description" content="Track your Nigerian verified phone swap proposals, inspection status, and store approvals.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#080C0E">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <style>
+    .swaps-page-main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 20px 120px;
+    }
+
+    .swaps-page-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .swaps-page-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #FFF;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .swap-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin-bottom: 16px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .swap-filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .swap-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-full);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--spring-fast);
+      box-shadow: var(--glass-specular-soft);
+      flex-shrink: 0;
+    }
+    .swap-filter-pill:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-white);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .swap-filter-pill.active {
+      background: linear-gradient(135deg, rgba(0, 210, 106, 0.18), rgba(0, 210, 106, 0.06));
+      border-color: var(--emerald-border);
+      color: #FFF;
+      box-shadow: 0 4px 14px rgba(0, 210, 106, 0.15), var(--glass-specular);
+    }
+    .swap-filter-pill .count-badge {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+    }
+    .swap-filter-pill.active .count-badge {
+      background: var(--emerald-500);
+      color: #05080B;
+      font-weight: 800;
+    }
+
+    /* Swaps Grid */
+    .swaps-cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .swap-tracker-card {
+      background: linear-gradient(135deg, rgba(16, 26, 37, 0.72), rgba(10, 16, 23, 0.65));
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--spring-medium), border-color var(--spring-medium);
+    }
+    .swap-tracker-card:hover {
+      border-color: var(--glass-border-hover);
+      transform: translateY(-2px);
+    }
+
+    .swap-card-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 18px;
+    }
+
+    .swap-id-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-faint);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .swap-date-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: 8px;
+    }
+
+    /* Visual Trade-In Flow */
+    .swap-exchange-layout {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .swap-exchange-layout {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 14px;
+      }
+    }
+
+    .device-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .device-box-role {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-faint);
+    }
+    .device-box-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #FFF;
+      line-height: 1.3;
+    }
+    .device-box-specs {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .swap-arrow-divider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+    }
+    .swap-arrow-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(0, 210, 106, 0.1);
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald-400);
+      box-shadow: 0 0 16px rgba(0, 210, 106, 0.18), var(--glass-specular-soft);
+    }
+
+    /* Financials and Valuation Info */
+    .swap-financials-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .swap-financial-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .financial-label {
+      font-size: 0.74rem;
+      color: var(--text-faint);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .financial-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #FFF;
+    }
+    .financial-value.highlight {
+      color: var(--emerald-400);
+    }
+
+    /* Hub & Inspection Info */
+    .swap-hub-info-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.015);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+    .hub-meta-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .hub-name-badge {
+      font-weight: 700;
+      color: #FFF;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Thumbnails */
+    .swap-thumbnails-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .swap-thumb-item {
+      width: 54px;
+      height: 54px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+      background: rgba(0,0,0,0.4);
+      position: relative;
+    }
+    .swap-thumb-item img, .swap-thumb-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .swap-thumb-video-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: rgba(0,0,0,0.7);
+      color: #FFF;
+      font-size: 0.6rem;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    /* Action buttons footer */
+    .swap-actions-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Mobile Responsive Balance for Physical Phones */
+    @media (max-width: 640px) {
+      .swaps-page-header-row {
+        margin-bottom: 14px !important;
+        gap: 8px !important;
+      }
+      .swaps-page-header-row h1 {
+        font-size: 1.22rem !important;
+      }
+      .btn-swap-text {
+        display: none !important;
+      }
+      .btn-add-swap-plus {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        justify-content: center !important;
+        align-items: center !important;
+        display: inline-flex !important;
+      }
+      .btn-add-swap-plus svg {
+        width: 18px;
+        height: 18px;
+      }
+      .swap-tracker-card {
+        padding: 13px 11px !important;
+        border-radius: 14px !important;
+        margin-bottom: 12px;
+      }
+      .swap-card-topbar {
+        padding-bottom: 8px !important;
+        margin-bottom: 10px !important;
+      }
+      .swap-id-tag {
+        font-size: 0.72rem;
+      }
+      .swap-date-text {
+        font-size: 0.7rem;
+        margin-left: 4px;
+      }
+      .swap-exchange-layout {
+        grid-template-columns: 1fr auto 1fr !important;
+        text-align: left !important;
+        padding: 10px 8px !important;
+        gap: 6px !important;
+        margin-bottom: 10px !important;
+      }
+      .swap-exchange-layout .device-box:last-child {
+        text-align: right;
+      }
+      .device-box {
+        gap: 3px !important;
+      }
+      .device-box-role {
+        font-size: 0.64rem !important;
+      }
+      .device-box-title {
+        font-size: 0.84rem !important;
+        line-height: 1.25 !important;
+        word-break: break-word;
+      }
+      .device-box-specs {
+        font-size: 0.7rem !important;
+      }
+      .swap-arrow-divider {
+        padding: 0 2px !important;
+      }
+      .swap-arrow-circle {
+        width: 28px !important;
+        height: 28px !important;
+      }
+      .swap-arrow-circle svg {
+        width: 14px !important;
+        height: 14px !important;
+      }
+      .swap-financials-bar {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        padding: 8px 10px !important;
+        margin-bottom: 10px !important;
+      }
+      .swap-financial-item {
+        gap: 2px !important;
+      }
+      .financial-label {
+        font-size: 0.65rem !important;
+      }
+      .financial-value {
+        font-size: 0.86rem !important;
+      }
+      .swap-hub-info-box {
+        padding: 8px 10px !important;
+        margin-bottom: 10px !important;
+        font-size: 0.75rem !important;
+        gap: 6px !important;
+      }
+      .hub-meta-text {
+        font-size: 0.72rem !important;
+      }
+      .swap-thumbnails-row {
+        gap: 6px !important;
+        margin-bottom: 10px !important;
+      }
+      .swap-thumb-item {
+        width: 44px !important;
+        height: 44px !important;
+      }
+      .swap-actions-footer {
+        padding-top: 8px !important;
+        gap: 6px !important;
+      }
+      .swap-actions-footer .btn-action-sm {
+        padding: 6px 11px !important;
+        font-size: 0.76rem !important;
+        border-radius: var(--radius-sm) !important;
+      }
+      .swaps-page-main {
+        padding: 10px 12px max(115px, calc(92px + env(safe-area-inset-bottom, 24px))) 12px !important;
+      }
+      .swaps-page-header-row {
+        margin-bottom: 10px;
+      }
+      .swap-filter-bar {
+        gap: 6px;
+        padding-bottom: 2px;
+        margin-bottom: 12px;
+      }
+      .swap-filter-pill {
+        padding: 5px 11px;
+        font-size: 0.74rem;
+        gap: 5px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .swaps-page-header-row h1 {
+        font-size: 1.12rem !important;
+      }
+      .btn-swap-text {
+        display: none !important;
+      }
+      .btn-add-swap-plus {
+        width: 34px !important;
+        height: 34px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        justify-content: center !important;
+      }
+      .btn-add-swap-plus svg {
+        width: 18px;
+        height: 18px;
+      }
+      .device-box-title {
+        font-size: 0.78rem !important;
+      }
+      .financial-value {
+        font-size: 0.8rem !important;
+      }
+    }
+
+    /* ─── LIVE SAFESWAP VISUAL STEPPER ─── */
+    .safeswap-stepper-wrap {
+      margin: 14px 0 16px 0;
+      padding: 14px 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
+    }
+    .safeswap-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    .safeswap-stepper::before {
+      content: '';
+      position: absolute;
+      top: 15px;
+      left: 20px;
+      right: 20px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      z-index: 1;
+    }
+    .safeswap-stepper-progress {
+      position: absolute;
+      top: 15px;
+      left: 20px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--emerald-400), var(--cyan-400));
+      z-index: 2;
+      transition: width 0.4s ease;
+    }
+    .stepper-step {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      text-align: center;
+    }
+    .stepper-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #0d151e;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-faint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      transition: all 0.3s ease;
+    }
+    .stepper-step.completed .stepper-circle {
+      background: var(--emerald-500);
+      border-color: var(--emerald-400);
+      color: #021307;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    }
+    .stepper-step.active .stepper-circle {
+      background: #0d151e;
+      border-color: var(--cyan-400);
+      color: var(--cyan-400);
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.5);
+      animation: pulse-ring 2s infinite;
+    }
+    .stepper-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-faint);
+      white-space: nowrap;
+    }
+    .stepper-step.completed .stepper-label {
+      color: var(--emerald-400);
+    }
+    .stepper-step.active .stepper-label {
+      color: var(--cyan-400);
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    /* ─── SAFESWAP PASSCODE CARD ─── */
+    .safeswap-pass-card {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .safeswap-pass-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .safeswap-code-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: #050b11;
+      border: 1.5px dashed var(--cyan-400);
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--cyan-400);
+      letter-spacing: 0.08em;
+    }
+    .safeswap-checklist {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .safeswap-check-item {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    @media (max-width: 540px) {
+      .safeswap-stepper-wrap {
+        padding: 10px 6px;
+      }
+      .stepper-label {
+        font-size: 0.58rem;
+      }
+      .stepper-circle {
+        width: 26px;
+        height: 26px;
+        font-size: 0.68rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+
+  <!-- Ambient Glows (Depth for Frosted Glass) -->
+  <div class="dash-glow dash-glow-1" aria-hidden="true"></div>
+  <div class="dash-glow dash-glow-2" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header (Consistent with Dashboard) -->
+  <header class="dash-header">
+    <div class="dash-header-left">
+      <a href="dashboard.html" class="brand-logo" aria-label="NaijaSwap Home">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M7 16L3 12M3 12L7 8M3 12L17 12"/>
+            <path d="M17 8L21 12M21 12L17 16M21 12L7 12"/>
+          </svg>
+        </div>
+        <span class="brand-name">Naija<span>Swap</span></span>
+      </a>
+      <span class="role-tag role-tag-swapper">
+        <span>🔄</span>
+        <span>Swapper</span>
+      </span>
+    </div>
+
+    <div class="dash-header-right" style="display: flex; align-items: center; gap: 10px;">
+      <!-- Notification Icon Button beside profile picture -->
+      <a href="alerts.html" class="header-notif-btn" id="headerNotifBtn" title="Alerts & Notifications" style="position: relative; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--glass-border); color: #FFF; text-decoration: none;">
+        <span class="header-notif-badge" id="headerNotifBadge" style="display: none; position: absolute; top: -2px; right: -2px; background: #EF4444; color: #FFF; font-size: 0.65rem; font-weight: 800; border-radius: 50%; min-width: 18px; height: 18px; line-height: 18px; text-align: center; border: 2px solid #080C0E; padding: 0 4px;">0</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </a>
+
+      <!-- User Menu -->
+      <div class="user-menu-wrapper">
+        <button type="button" class="user-profile-btn" id="userMenuBtn" aria-expanded="false" aria-haspopup="true">
+          <div class="user-avatar" id="headerAvatarFallback"></div>
+          <span class="user-name-text" id="headerUserName">Swapper</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+
+        <div class="user-dropdown" id="userDropdown">
+          <a href="account.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>Profile</span>
+          </a>
+          <a href="dashboard.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span>Browse Phones</span>
+          </a>
+          <a href="my-swaps.html" class="dropdown-item" style="color: var(--emerald-400); font-weight: 700;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16L3 12M3 12L7 8M3 12L17 12"/><path d="M17 8L21 12M21 12L17 16M21 12L7 12"/></svg>
+            <span>My Swap Requests</span>
+          </a>
+          <a href="inbox.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Inbox &amp; Messages</span>
+          </a>
+          <a href="alerts.html" class="dropdown-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Alerts &amp; Notifications</span>
+          </a>
+          <button type="button" class="dropdown-item dropdown-item-danger btn-dash-logout">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Swapper Dashboard Content -->
+  <main class="dash-main swaps-page-main">
+    <h1 class="sr-only">My Swaps and Trade-In Proposals</h1>
+
+    <!-- Page Header with Tabs and Plus Action Button -->
+    <div class="swaps-page-header-row" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button type="button" id="tabBtnProposals" class="swap-filter-pill active" style="font-size: 0.92rem; padding: 8px 16px; font-weight: 700;">
+          <span>Swap Proposals</span>
+          <span class="count-badge" id="tabCountProposals">0</span>
+        </button>
+        <button type="button" id="tabBtnDevices" class="swap-filter-pill" style="font-size: 0.92rem; padding: 8px 16px; font-weight: 700;">
+          <span>My Trade-In Phones</span>
+          <span class="count-badge" id="tabCountDevices">0</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn-primary-action btn-add-swap-plus" id="btnAddDeviceHeaderBtn" style="padding: 8px 16px; font-size: 0.85rem; font-weight: 700; border-radius: var(--radius-full); display: inline-flex; align-items: center; gap: 6px;" title="List a Phone" aria-label="List a Phone">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span class="btn-swap-text">List a Phone</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: SWAP PROPOSALS -->
+    <div id="proposalsViewContainer">
+      <!-- Filter Pills (Active when requests exist) -->
+      <div class="swap-filter-bar" id="swapFilterBar" role="tablist">
+        <button type="button" class="swap-filter-pill active" data-status="all">
+          <span>All Swaps</span>
+          <span class="count-badge" id="countAll">0</span>
+        </button>
+        <button type="button" class="swap-filter-pill" data-status="Pending">
+          <span>Pending Review</span>
+          <span class="count-badge" id="countPending">0</span>
+        </button>
+        <button type="button" class="swap-filter-pill" data-status="Accepted">
+          <span>Accepted</span>
+          <span class="count-badge" id="countAccepted">0</span>
+        </button>
+        <button type="button" class="swap-filter-pill" data-status="Completed">
+          <span>Completed</span>
+          <span class="count-badge" id="countCompleted">0</span>
+        </button>
+      </div>
+
+      <!-- Swaps Container -->
+      <div id="swapsListContainer" aria-live="polite">
+        <!-- Default Frosted Shimmer Skeleton Cards -->
+        <div class="skeleton-swap-tracker" aria-hidden="true">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+            <div class="skeleton-box skeleton-shimmer" style="width: 140px; height: 16px;"></div>
+            <div class="skeleton-box skeleton-shimmer skeleton-pill" style="width: 90px; height: 22px;"></div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; margin-bottom: 16px;">
+            <div>
+              <div class="skeleton-box skeleton-shimmer" style="width: 80px; height: 12px;"></div>
+              <div class="skeleton-box skeleton-shimmer" style="width: 160px; height: 20px;"></div>
+            </div>
+            <div class="skeleton-box skeleton-shimmer skeleton-circle" style="width: 40px; height: 40px;"></div>
+            <div>
+              <div class="skeleton-box skeleton-shimmer" style="width: 80px; height: 12px;"></div>
+              <div class="skeleton-box skeleton-shimmer" style="width: 160px; height: 20px;"></div>
+            </div>
+          </div>
+          <div class="skeleton-box skeleton-shimmer" style="width: 100%; height: 44px; border-radius: var(--radius-md);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MY LISTED TRADE-IN DEVICES -->
+    <div id="devicesViewContainer" style="display: none;">
+      <div id="userDevicesListContainer" style="display: flex; flex-direction: column; gap: 14px;">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==========================================================================
+       SWAPPER MOBILE BOTTOM NAVIGATION (HOME | MY SWAPS | INBOX | MORE)
+       ========================================================================== -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a href="dashboard.html" class="bottom-nav-item" id="navHomeBtn" title="Browse Phones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>Home</span>
+    </a>
+    <a href="javascript:void(0)" id="mobileNavSwapCta" class="bottom-nav-item" title="List & Swap Phone" style="color: var(--emerald-400); font-weight: 700;">
+      <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--emerald-400), var(--cyan-400)); color: #000; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 900; margin: 0 auto 2px auto; box-shadow: 0 2px 10px rgba(0, 210, 106, 0.45);">+</div>
+      <span>Swap</span>
+    </a>
+    <a href="my-swaps.html" class="bottom-nav-item active" id="navMySwapsBtn" title="My Swaps" aria-current="page">
+      <span class="bottom-nav-badge" id="mobileSwapsBadge" style="display: none;">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 16L3 12M3 12L7 8M3 12L17 12"></path><path d="M17 8L21 12M21 12L17 16M21 12L7 12"></path></svg>
+      <span>My Swaps</span>
+    </a>
+    <a href="inbox.html" class="bottom-nav-item" id="navInboxBtn" title="Messages &amp; Inbox">
+      <span class="bottom-nav-badge" id="mobileInboxBadge" style="display: none;">0</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span>Inbox</span>
+    </a>
+    <a href="more.html" class="bottom-nav-item" id="navMoreBtn" title="More">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+      <span>More</span>
+    </a>
+  </nav>
+
+  <!-- ==========================================================================
+       MODAL: NOTIFICATIONS POPUP
+       ========================================================================== -->
+  <div class="modal-backdrop" id="notifModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Notifications</h2>
+        <button type="button" class="modal-close-btn" id="closeNotifModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="notifListContainer" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.85rem;">
+          No unread notifications right now.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: DISPUTE FORM
+       ========================================================================== -->
+  <div class="modal-backdrop" id="disputeModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Open Dispute</h2>
+        <button type="button" class="modal-close-btn" id="closeDisputeModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="disputeForm" style="padding: 24px;">
+        <input type="hidden" id="disputeRequestId" />
+        <div class="form-group">
+          <label class="form-label" for="disputeReason">Please describe the issue in detail</label>
+          <textarea id="disputeReason" class="form-input" style="min-height: 120px;" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary-action" style="width: 100%; justify-content: center; margin-top: 16px;">
+          Submit Dispute
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: IN-APP CHAT & NEGOTIATION
+       ========================================================================== -->
+  <div class="modal-backdrop" id="chatModal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-card" style="max-width: 580px; height: 80vh; max-height: 640px; display: flex; flex-direction: column; padding: 0; overflow: hidden;">
+      <div class="modal-header" style="padding: 16px 20px; border-bottom: 1px solid var(--glass-border); background: rgba(13, 21, 30, 0.85);">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="user-avatar" id="chatHeaderAvatar" style="width:36px;height:36px;font-size:0.85rem;background:linear-gradient(135deg,var(--emerald-400),var(--cyan-400));">🏪</div>
+          <div>
+            <h3 class="modal-title" id="chatModalTitle" style="font-size:1.05rem;margin:0;">Chat Store</h3>
+            <div style="font-size:0.75rem;color:var(--emerald-400);display:flex;align-items:center;gap:4px;">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--emerald-400);display:inline-block;"></span>
+              <span>Encrypted Safe Deal Chat</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeChatModal" aria-label="Close chat">&times;</button>
+      </div>
+
+      <!-- Quick Reply Shortcuts Bar -->
+      <div id="chatQuickReplies" style="display:flex;gap:6px;overflow-x:auto;padding:8px 16px;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.04);scrollbar-width:none;">
+        <button type="button" class="swap-filter-pill chat-quick-pill" data-msg="Is the screen original OEM?">📱 Original Screen?</button>
+        <button type="button" class="swap-filter-pill chat-quick-pill" data-msg="What is the battery health percentage?">🔋 Battery health?</button>
+        <button type="button" class="swap-filter-pill chat-quick-pill" data-msg="I am heading to Computer Village hub now.">📍 Heading to Hub</button>
+        <button type="button" class="swap-filter-pill chat-quick-pill" data-msg="Can we negotiate the top-up difference?">🤝 Top-up negotiation</button>
+      </div>
+
+      <!-- Messages Thread Scroll Area -->
+      <div id="chatMessagesContainer" style="flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at top right, rgba(6,182,212,0.03), transparent 70%);">
+        <div style="text-align:center;color:var(--text-faint);font-size:0.8rem;padding:20px;">Loading chat messages...</div>
+      </div>
+
+      <!-- Message Input Form -->
+      <form id="chatMessageForm" style="display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--glass-border);background:rgba(10, 16, 23, 0.95);">
+        <input type="text" id="chatInputText" class="form-input" placeholder="Type a message or counter..." autocomplete="off" style="flex:1;border-radius:var(--radius-full);padding-left:18px;" required>
+        <button type="submit" class="btn-primary-action" id="btnSendChat" style="padding:0 20px;border-radius:var(--radius-full);">
+          Send
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: REVIEW & RATING SUBMISSION
+       ========================================================================== -->
+  <div class="modal-backdrop" id="reviewModal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <div>
+          <span class="role-badge role-admin" style="margin-bottom:6px;color:var(--emerald-400);">✓ Completed Swap</span>
+          <h2 class="modal-title" id="reviewModalTitle">Rate your Swap Experience</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeReviewModal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="reviewForm" style="padding: 24px;">
+        <input type="hidden" id="reviewRequestId" />
+        <input type="hidden" id="reviewStoreId" />
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;" id="reviewStorePrompt">
+          How was your experience swapping with this verified dealer?
+        </p>
+        
+        <!-- Interactive Star Selector -->
+        <div style="display:flex;justify-content:center;gap:10px;margin-bottom:14px;">
+          <button type="button" class="star-rate-btn" data-star="1" style="background:none;border:none;font-size:2rem;cursor:pointer;color:#F59E0B;">★</button>
+          <button type="button" class="star-rate-btn" data-star="2" style="background:none;border:none;font-size:2rem;cursor:pointer;color:#F59E0B;">★</button>
+          <button type="button" class="star-rate-btn" data-star="3" style="background:none;border:none;font-size:2rem;cursor:pointer;color:#F59E0B;">★</button>
+          <button type="button" class="star-rate-btn" data-star="4" style="background:none;border:none;font-size:2rem;cursor:pointer;color:#F59E0B;">★</button>
+          <button type="button" class="star-rate-btn" data-star="5" style="background:none;border:none;font-size:2rem;cursor:pointer;color:#F59E0B;">★</button>
+        </div>
+        <div id="starRatingLabel" style="text-align:center;font-size:0.88rem;font-weight:700;color:var(--emerald-400);margin-bottom:16px;">
+          5 Stars - Excellent Swap!
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reviewComment">Your Feedback (Visible to future swappers)</label>
+          <textarea id="reviewComment" class="form-input" style="min-height: 100px;" placeholder="e.g. Fast inspection at Computer Village, phone is 100% clean and pristine!" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary-action" id="btnSubmitReview" style="width:100%;justify-content:center;margin-top:16px;">
+          Submit Verified Review
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: HUB APPOINTMENT BOOKING & SAFESWAP PASS
+       ========================================================================== -->
+  <div class="modal-backdrop" id="hubBookingModal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <div>
+          <span class="role-badge" style="background: rgba(6, 182, 212, 0.15); color: var(--cyan-400); margin-bottom: 6px;">📍 Verified Physical Inspection</span>
+          <h2 class="modal-title" style="margin-top: 4px;">Book Inspection Visit</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeHubBookingModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="hubBookingForm" style="padding: 20px 24px;">
+        <input type="hidden" id="bookingRequestId" />
+        
+        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45;">
+          Choose your arrival date and time slot. The verified store technician will inspect your phone and finalize your device exchange.
+        </p>
+
+        <!-- Dealer Inspection Location Display (Read-Only) -->
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label">Dealer / Inspection Location</label>
+          <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(0, 210, 106, 0.12); border: 1px solid var(--emerald-border); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; color: var(--emerald-400);">
+              📍
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <strong id="bookingStoreNameText" style="color: #FFF; font-size: 0.94rem; display: block; margin-bottom: 2px;">Verified Partner Store</strong>
+              <span id="bookingHubAddressText" style="color: var(--text-dim); font-size: 0.82rem; line-height: 1.4; display: block;">Otigba Street, Computer Village, Ikeja, Lagos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2" style="margin-bottom: 14px;">
+          <div class="form-group">
+            <label class="form-label" for="bookingDateInput">Select Date</label>
+            <input type="date" id="bookingDateInput" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bookingTimeSlot">Preferred Time Slot</label>
+            <select id="bookingTimeSlot" class="form-select" required>
+              <option value="Morning (10:00 AM - 1:00 PM)" selected>Morning (10 AM - 1 PM)</option>
+              <option value="Afternoon (1:00 PM - 4:00 PM)">Afternoon (1 PM - 4 PM)</option>
+              <option value="Evening (4:00 PM - 6:30 PM)">Evening (4 PM - 6:30 PM)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- SafeSwap Readiness Checklist -->
+        <div style="background: rgba(16, 185, 129, 0.08); border: 1px dashed rgba(16, 185, 129, 0.3); border-radius: 10px; padding: 12px; margin-bottom: 18px;">
+          <strong style="color: var(--emerald-400); font-size: 0.8rem; display: block; margin-bottom: 6px;">✓ Arrival Checklist:</strong>
+          <ul style="margin: 0; padding-left: 18px; font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;">
+            <li>Sign out Apple ID / iCloud / Google Account</li>
+            <li>Charge your phone to at least 50%</li>
+            <li>Bring your charger, cable, or original box (if declared)</li>
+            <li>Have your 6-digit SafeSwap Code ready for the dealer</li>
+          </ul>
+        </div>
+
+        <button type="submit" class="btn-primary-action" id="btnConfirmBooking" style="width: 100%; justify-content: center; padding: 14px; font-weight: 700;">
+          Confirm Inspection Slot &amp; Lock Deal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: CUSTOMER COUNTER-OFFER / REVISION
+       ========================================================================== -->
+  <div class="modal-backdrop" id="customerCounterModal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <div>
+          <span class="role-badge" style="background: rgba(6, 182, 212, 0.15); color: var(--cyan-400); margin-bottom: 6px;">🤝 Negotiate Top-Up</span>
+          <h2 class="modal-title" style="margin-top: 4px;">Propose Revised Top-Up</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeCustomerCounterModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="customerCounterForm" style="padding: 20px 24px;">
+        <input type="hidden" id="customerCounterReqId" />
+        
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" for="customerCounterAmount">Your Proposed Top-Up Cash (₦)</label>
+          <input type="number" id="customerCounterAmount" class="form-input" placeholder="e.g. 180000" min="0" required style="font-size: 1.1rem; font-weight: 700; color: var(--emerald-400);">
+          <span class="form-helper-text">The cash amount you are willing to pay with your phone</span>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="customerCounterNote">Message to Dealer (Optional)</label>
+          <textarea id="customerCounterNote" class="form-input" style="min-height: 80px;" placeholder="e.g. My battery is 92% with original box and receipt, can we agree on this price?"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary-action" id="btnSubmitCustomerCounter" style="width: 100%; justify-content: center; padding: 14px; font-weight: 700;">
+          Send Counter Proposal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: LIST TRADE-IN DEVICE FORM
+       ========================================================================== -->
+  <div class="modal-backdrop" id="addDeviceModal" role="dialog" aria-modal="true" aria-labelledby="addDeviceModalTitle" style="display: none;">
+    <div class="modal-card modal-card-xl">
+      <div class="modal-header">
+        <div>
+          <span class="tag-badge tag-verified">Private Device Inventory</span>
+          <h2 class="modal-title" id="addDeviceModalTitle" style="margin-top: 4px;">List a Phone for Trade-In</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeAddDeviceModal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="addDeviceForm" class="dash-form">
+        <div class="form-sections-wrapper">
+
+          <!-- SECTION 1: DEVICE BASICS -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <span class="form-section-num">1</span>
+              <div>
+                <h3>1. Your Phone Details</h3>
+                <p>Select the exact brand, model, storage, and color of the phone you want to trade in</p>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="deviceBrand">Phone Brand</label>
+                <select id="deviceBrand" class="form-select" required>
+                  <option value="" disabled selected>-- Select Brand --</option>
+                </select>
+                <div id="deviceCustomBrandGroup" style="display: none; margin-top: 8px;">
+                  <input type="text" id="deviceCustomBrand" class="form-input" placeholder="Type your phone brand (e.g. OnePlus, Google)...">
+                  <span class="form-helper-text">Specify brand name if not in list</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="deviceModel">Phone Model</label>
+                <select id="deviceModel" class="form-select" required disabled>
+                  <option value="" disabled selected>-- Select Brand First --</option>
+                </select>
+                <div id="deviceCustomModelGroup" style="display: none; margin-top: 8px;">
+                  <input type="text" id="deviceCustomModel" class="form-input" placeholder="Type exact phone model name...">
+                  <span class="form-helper-text">Specify model if not in list</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 10px;">
+              <div class="form-group">
+                <label class="form-label" for="deviceStorage">Storage Capacity</label>
+                <select id="deviceStorage" class="form-select" required>
+                  <option value="64GB">64GB</option>
+                  <option value="128GB" selected>128GB</option>
+                  <option value="256GB">256GB</option>
+                  <option value="512GB">512GB</option>
+                  <option value="1TB">1TB</option>
+                  <option value="Other">Other / Custom</option>
+                </select>
+                <div id="deviceCustomStorageGroup" style="display: none; margin-top: 8px;">
+                  <input type="text" id="deviceCustomStorage" class="form-input" placeholder="e.g. 32GB or 2TB">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="deviceColor">Color (Optional)</label>
+                <input type="text" id="deviceColor" class="form-input" placeholder="e.g. Space Gray, Sierra Blue, Black, Gold">
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 10px;">
+              <div class="form-group" id="deviceRamGroup" style="display: none;">
+                <label class="form-label" for="deviceRam">RAM (Android)</label>
+                <select id="deviceRam" class="form-select">
+                  <option value="4GB">4GB</option>
+                  <option value="6GB">6GB</option>
+                  <option value="8GB" selected>8GB</option>
+                  <option value="12GB">12GB</option>
+                  <option value="16GB">16GB</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="deviceCarrierLock">SIM Lock Status</label>
+                <select id="deviceCarrierLock" class="form-select">
+                  <option value="Factory Unlocked" selected>Factory Unlocked (Works with all SIMs)</option>
+                  <option value="Chip / JV Unlocked">Chip / JV / Gevey Unlocked (R-SIM)</option>
+                  <option value="Network Locked">Network Locked (Foreign network only)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 10px;">
+              <div class="form-group">
+                <label class="form-label" for="deviceImei">IMEI Number (Optional)</label>
+                <input type="text" id="deviceImei" class="form-input" placeholder="Dial *#06# on call keypad to view" maxlength="18">
+                <span class="form-helper-text">Optional — verify now or later at the hub</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="deviceContactPhone">Your WhatsApp Phone Number</label>
+                <input type="tel" id="deviceContactPhone" class="form-input" placeholder="e.g. 08012345678" maxlength="14">
+                <span class="form-helper-text">Dealers and hub technicians will message you here</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 2: PHYSICAL CONDITION & REPAIR TRIAGE -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <span class="form-section-num">2</span>
+              <div>
+                <h3>2. Phone Condition & Checkup</h3>
+                <p>Honest condition assessment for accurate swap top-up value</p>
+              </div>
+            </div>
+
+            <div class="triage-items-list">
+              <!-- Switch 1 -->
+              <div class="triage-item">
+                <div class="triage-info">
+                  <strong>Does the phone turn on and touch smoothly?</strong>
+                  <span>Display lights up with no lines, black spots, or ghost touch</span>
+                </div>
+                <div class="segmented-switch" id="switchDevPowerScreen" data-name="powerAndScreen">
+                  <button type="button" class="segmented-option-btn active-yes" data-val="yes">✓ Yes, working fine</button>
+                  <button type="button" class="segmented-option-btn" data-val="no">✕ No, has issues</button>
+                </div>
+              </div>
+
+              <!-- Switch 2 -->
+              <div class="triage-item">
+                <div class="triage-info">
+                  <strong>Is the front screen glass cracked or bleeding ink?</strong>
+                  <span>Check for cracks, deep scratches, green lines, or black ink spots</span>
+                </div>
+                <div class="segmented-switch" id="switchDevScreenGlass" data-name="screenGlass">
+                  <button type="button" class="segmented-option-btn" data-val="yes">Yes (Cracked / Line)</button>
+                  <button type="button" class="segmented-option-btn active-yes" data-val="no">No (Clean Screen)</button>
+                </div>
+              </div>
+
+              <!-- Switch 3 -->
+              <div class="triage-item">
+                <div class="triage-info">
+                  <strong>Any dents, bends, or broken back glass?</strong>
+                  <span>Bent metal frame, broken back glass, or heavy deep scuffs</span>
+                </div>
+                <div class="segmented-switch" id="switchDevBodyHousing" data-name="bodyAndHousing">
+                  <button type="button" class="segmented-option-btn" data-val="yes">Yes (Dented / Cracked)</button>
+                  <button type="button" class="segmented-option-btn active-yes" data-val="no">No (Clean Body)</button>
+                </div>
+              </div>
+
+              <!-- Switch 4 -->
+              <div class="triage-item">
+                <div class="triage-info">
+                  <strong>Do cameras, Face ID / Fingerprint & speakers work?</strong>
+                  <span>All biometric security, front/back cameras, and microphones working properly</span>
+                </div>
+                <div class="segmented-switch" id="switchDevHardware" data-name="hardwareFunctionality">
+                  <button type="button" class="segmented-option-btn active-yes" data-val="yes">✓ Yes, 100% working</button>
+                  <button type="button" class="segmented-option-btn" data-val="no">✕ No, faulty / disabled</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Battery Health & Repair History -->
+            <div class="form-row-2" style="margin-top: 14px;">
+              <div class="form-group">
+                <label class="form-label" for="deviceBatteryHealth">Battery Health (%) <span style="font-size:0.75rem;color:var(--text-faint);">(Optional for Android)</span></label>
+                <input type="number" id="deviceBatteryHealth" class="form-input" min="40" max="100" value="90">
+                <span class="form-helper-text" id="deviceBatteryHint">Settings &gt; Battery &gt; Battery Health (Maximum Capacity %)</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="deviceRepairHistory">Has this phone ever been opened or repaired?</label>
+                <select id="deviceRepairHistory" class="form-select">
+                  <option value="All Original (Never Repaired)" selected>First Body (Never opened / 100% original)</option>
+                  <option value="Battery Replaced (OEM / Aftermarket)">Battery replaced before</option>
+                  <option value="Screen Replaced">Screen replaced / changed</option>
+                  <option value="Back Glass / Housing Replaced">Back glass or housing replaced</option>
+                  <option value="Camera / Face ID Repaired">Camera or Face ID repaired</option>
+                  <option value="Multiple Parts Repaired">Multiple parts repaired</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Proof of Ownership & Inclusions -->
+            <div class="form-group" style="margin-top: 12px;">
+              <label class="form-label" for="deviceInclusions">What are you bringing along?</label>
+              <select id="deviceInclusions" class="form-select">
+                <option value="Device Only" selected>Phone Only</option>
+                <option value="Original Box Included">Phone + Original Box</option>
+                <option value="Original Box + Charging Cable">Phone + Original Box + Charging Cable</option>
+                <option value="Receipt / Proof of Ownership Available">Phone + Store Receipt / Proof of Ownership</option>
+                <option value="Full Complete Box & Receipt">Full Complete Box + Charger + Receipt</option>
+              </select>
+            </div>
+
+            <!-- iCloud / Google Account Cleanliness Confirmation -->
+            <div class="form-group" style="margin-top: 14px; background: rgba(0, 210, 106, 0.08); border: 1px solid var(--emerald-border); border-radius: var(--radius-md); padding: 12px 14px;">
+              <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; color: #FFF; font-size: 0.86rem; font-weight: 600; line-height: 1.45;">
+                <input type="checkbox" id="deviceAccountCleanCheck" required checked style="margin-top: 3px; accent-color: var(--emerald-400); width: 16px; height: 16px;">
+                <span>✓ I confirm that I will sign out my Apple ID / iCloud / Google Account and remove all locks before exchanging at the hub.</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- SECTION 3: MEDIA UPLOAD -->
+          <div class="form-section-card">
+            <div class="form-section-header">
+              <span class="form-section-num">3</span>
+              <div>
+                <h3>Photos of Your Phone (Up to 5)</h3>
+                <p style="margin-top: 4px; color: var(--emerald-400); font-size: 0.82rem;">💡 Photos are optional! You can upload now or bring your phone to our verified hub for a free 5-minute physical inspection.</p>
+              </div>
+            </div>
+
+            <div class="form-dropzone" id="deviceDropzone" tabindex="0" style="cursor: pointer;">
+              <input type="file" id="deviceMediaInput" accept="image/*,video/*" multiple style="display: none;">
+              <div class="dropzone-icon" style="font-size: 2rem; margin-bottom: 8px;">📷</div>
+              <div class="dropzone-text" style="text-align: center;">
+                <strong style="color: #FFF; display: block; font-size: 0.94rem;">Click to upload or drag and drop</strong>
+                <span style="color: var(--text-muted); font-size: 0.8rem;">Clear photos of screen, back, and a short inspection video</span>
+              </div>
+              <div class="dropzone-badge" id="deviceMediaCounter" style="margin-top: 10px; font-size: 0.78rem; color: var(--emerald-400); font-weight: 700;">0 / 5 files</div>
+            </div>
+
+            <!-- Upload Progress Bar -->
+            <div class="upload-progress-wrap" id="deviceUploadProgress" style="display: none; margin-top: 12px;">
+              <div class="upload-progress-bar" style="height: 4px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                <div class="upload-progress-fill" id="deviceProgressFill" style="width: 0%; height: 100%; background: var(--emerald-400); transition: width 0.3s ease;"></div>
+              </div>
+            </div>
+
+            <!-- Previews Grid -->
+            <div class="previews-grid" id="devicePreviewsGrid" style="margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px;"></div>
+          </div>
+
+          <!-- Real-Time AI Valuation Preview Card -->
+          <div class="form-section-card" id="devValuationPreviewCard" style="background: linear-gradient(135deg, rgba(0, 210, 106, 0.08), rgba(6, 182, 212, 0.08)); border: 1.5px solid var(--emerald-border); border-radius: var(--radius-lg); padding: 16px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <span style="font-size: 0.72rem; color: var(--emerald-400); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; display: flex; align-items: center; gap: 4px;">
+                  <span>✨ AI Real-Time Valuation Estimate</span>
+                </span>
+                <h4 id="devLiveValuationModel" style="color: #FFF; font-size: 1.05rem; margin: 4px 0 2px 0;">Select your phone above</h4>
+                <span id="devLiveValuationBreakdown" style="font-size: 0.78rem; color: var(--text-dim);">Live market index across Computer Village & Banex</span>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-size: 0.72rem; color: var(--text-faint); display: block;">Estimated Trade-In Value</span>
+                <div id="devLiveValuationAmount" style="font-size: 1.45rem; font-weight: 900; color: var(--emerald-400); line-height: 1.2;">₦0</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="form-actions-bar" style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+          <button type="button" class="btn-action-sm" id="btnCancelAddDevice" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted); padding: 12px 20px; border-radius: var(--radius-md); font-weight: 600; cursor: pointer;">Cancel</button>
+          <button type="submit" class="btn-primary-action" id="btnSubmitAddDevice" style="padding: 12px 28px; font-weight: 700; border-radius: var(--radius-md);">
+            <span>+ Save & Use This Phone</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script type="module" src="js/a11y-ui.js"></script>
+  <script type="module" src="js/auth.js"></script>
+  <script type="module" src="js/app-enhancements.js"></script>
+  <script type="module">
+    import { auth, db, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from './js/firebase-config.js';
+    import { NaijaSwapData } from './js/dashboard-data.js';
+    import {
+      updateSwapRequestStatusBackend, confirmSwapHandoverBackend,
+      openSwapDisputeBackend, createReviewBackend, recordSwapPaymentBackend,
+      scheduleSwapVisitBackend
+    } from './js/backend-api.js';
+    import { payWithPaystack } from './js/paystack-config.js';
+    import { setButtonLoading } from './js/auth.js';
+    import { uploadToCloudinary } from './js/cloudinary-config.js';
+    import { getUserPhone, getUserLocation, autofillField } from './js/user-autofill.js';
+    import { renderAvatarElement, getCachedStoreName, getEffectiveStoreName, isSpecificStoreName } from './js/profile.js';
+
+    let currentUserId = 'user_guest';
+    let currentUserName = 'Swapper';
+    let currentUserEmail = '';
+    let currentFilterStatus = 'all';
+    let userReady = false;
+
+    // DOM Elements
+    const swapsListContainer = document.getElementById('swapsListContainer');
+    const swapFilterBar = document.getElementById('swapFilterBar');
+    const countAll = document.getElementById('countAll');
+    const countPending = document.getElementById('countPending');
+    const countAccepted = document.getElementById('countAccepted');
+    const countCompleted = document.getElementById('countCompleted');
+    const mobileSwapsBadge = document.getElementById('mobileSwapsBadge');
+
+    // Modals
+    const notifModal = document.getElementById('notifModal');
+    const notifBtn = document.getElementById('notifBtn');
+    const navNotifBtn = document.getElementById('navNotifBtn');
+    const closeNotifModal = document.getElementById('closeNotifModal');
+    const userMenuBtn = document.getElementById('userMenuBtn');
+    const userDropdown = document.getElementById('userDropdown');
+
+    // Update Header User UI
+    function updateHeaderUserUI(name, uid, userObj = null) {
+      const headerUserName = document.getElementById('headerUserName');
+      const headerAvatarFallback = document.getElementById('headerAvatarFallback');
+      if (headerUserName) headerUserName.textContent = name;
+      if (headerAvatarFallback) {
+        renderAvatarElement(headerAvatarFallback, uid, name || 'Swapper', userObj);
+      }
+    }
+
+    // Initialize session user from synchronous local cache
+    try {
+      const stored = localStorage.getItem('naijaswap_user');
+      if (stored) {
+        const u = JSON.parse(stored);
+        currentUserId = u.uid || 'user_guest';
+        currentUserName = u.displayName || (u.email ? u.email.split('@')[0] : 'Swapper');
+        currentUserEmail = u.email || '';
+        updateHeaderUserUI(currentUserName, currentUserId, u);
+      }
+    } catch (e) {}
+
+    // Hook from auth.js when Firebase user is confirmed/ready
+    window.onNaijaSwapUserReady = async (user, role) => {
+      if (user) {
+        userReady = true;
+        currentUserId = user.uid;
+        currentUserName = user.displayName || (user.email ? user.email.split('@')[0] : 'Swapper');
+        currentUserEmail = user.email || '';
+
+        updateHeaderUserUI(currentUserName, user.uid, user);
+
+        // Migrate and back up any locally listed devices to Cloud Firestore under user's account
+        try {
+          if (NaijaSwapData.syncLocalDevicesToCloud) {
+            NaijaSwapData.syncLocalDevicesToCloud(user.uid).then(() => {
+              renderMyDevices();
+            }).catch(() => {});
+          }
+        } catch (_) {}
+
+        // Re-render user swap requests and devices with the authenticated user ID
+        renderSwaps();
+        renderMyDevices();
+        
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('reference')) {
+          alert('Online top-up payments are temporarily unavailable. Please contact support before arranging payment.');
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        if (params.get('action') === 'list-phone' || params.get('tab') === 'devices' || params.get('action') === 'new-device') {
+          switchViewTab('devices');
+          setTimeout(() => {
+            openAddDeviceModal();
+          }, 350);
+        }
+      }
+    };
+
+    // Render Swaps
+    async function renderSwaps() {
+      let allRequests;
+      try {
+        allRequests = await NaijaSwapData.getUserSwapRequestsRemote(currentUserId);
+      } catch (error) {
+        console.warn('[NaijaSwap] Remote swap requests unavailable; using cached requests.', error);
+        allRequests = NaijaSwapData.getUserSwapRequests(currentUserId);
+      }
+
+      // Update counters
+      const pendingCount = allRequests.filter(r => r.status === 'pending').length;
+      const acceptedCount = allRequests.filter(r => r.status === 'accepted').length;
+      const completedCount = allRequests.filter(r => r.status === 'completed').length;
+
+      if (countAll) countAll.textContent = allRequests.length;
+      if (countPending) countPending.textContent = pendingCount;
+      if (countAccepted) countAccepted.textContent = acceptedCount;
+      if (countCompleted) countCompleted.textContent = completedCount;
+
+      const unreadSwapsCount = allRequests.filter(r => r.status === 'pending' || r.status === 'countered' || r.isUnread === true).length;
+      if (mobileSwapsBadge) {
+        if (unreadSwapsCount > 0) {
+          mobileSwapsBadge.textContent = unreadSwapsCount;
+          mobileSwapsBadge.style.display = 'inline-block';
+        } else {
+          mobileSwapsBadge.style.display = 'none';
+        }
+      }
+
+      const mobileAlertsBadge = document.getElementById('mobileAlertsBadge');
+      const unreadAlertsCount = NaijaSwapData.getUnreadNotificationsCount(currentUserId);
+      if (mobileAlertsBadge) {
+        if (unreadAlertsCount > 0) {
+          mobileAlertsBadge.textContent = unreadAlertsCount;
+          mobileAlertsBadge.style.display = 'inline-block';
+        } else {
+          mobileAlertsBadge.style.display = 'none';
+        }
+      }
+
+      // Filter
+      let filtered = allRequests;
+      if (currentFilterStatus !== 'all') {
+        filtered = allRequests.filter(r => r.status.toLowerCase() === currentFilterStatus.toLowerCase());
+      }
+
+      // If empty
+      if (allRequests.length === 0) {
+        if (swapFilterBar) swapFilterBar.style.display = 'none';
+        swapsListContainer.innerHTML = `
+          <div class="empty-state-box" id="emptySwapsState">
+            <div class="empty-state-icon">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-400)" stroke-width="2">
+                <path d="M7 16L3 12M3 12L7 8M3 12L17 12"></path>
+                <path d="M17 8L21 12M21 12L17 16M21 12L7 12"></path>
+              </svg>
+            </div>
+            <h3 class="empty-state-title">No swap yet</h3>
+            <p class="empty-state-desc">
+              You haven't initiated any phone swap requests yet. Browse phones listed by verified dealers and submit a swap request for the one you want.
+            </p>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+              <a href="dashboard.html" class="btn-reset-filters" style="text-decoration: none; padding: 12px 22px; font-weight: 700; color: #FFF; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <span>Browse Phones</span>
+              </a>
+            </div>
+          </div>
+        `;
+
+        return;
+      }
+
+      // If filtered list is empty
+      if (swapFilterBar) swapFilterBar.style.display = 'flex';
+      if (filtered.length === 0) {
+        swapsListContainer.innerHTML = `
+          <div class="empty-state-box">
+            <h3 class="empty-state-title" style="font-size: 1.1rem;">No ${currentFilterStatus} swaps</h3>
+            <p class="empty-state-desc">You do not have any swap requests in this category right now.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Render cards
+      let html = '<div class="swaps-cards-stack fade-in-content">';
+      filtered.forEach(req => {
+        let badgeClass = 'status-pending';
+        let statusLabel = req.status || 'Pending';
+        if (req.status === 'accepted') badgeClass = 'status-accepted';
+        else if (req.status === 'rejected') badgeClass = 'status-declined';
+        else if (req.status === 'completed') badgeClass = 'status-completed';
+
+        const createdDate = req.createdAt ? new Date(req.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recently';
+
+        const stage = (typeof NaijaSwapData.getSafeSwapStage === 'function') 
+          ? NaijaSwapData.getSafeSwapStage(req) 
+          : (req.status === 'completed' ? 5 : req.status === 'accepted' ? 3 : 1);
+
+        const safeCode = req.safeSwapCode || ('NS-' + (req.id ? req.id.replace(/\D/g, '').slice(-6) : '849201'));
+        const isBooked = req.hubBooking && req.hubBooking.booked;
+
+        const rawTopupVal = typeof req.topupAmount === 'number' ? req.topupAmount : (parseFloat(String(req.topupOffered || '').replace(/[^0-9.]/g, '')) || 0);
+        const hasTopup = rawTopupVal > 0;
+        const isEscrowSecured = req.paymentStatus === 'escrow_secured' 
+          || req.paymentStatus === 'paid' 
+          || req.escrowStatus === 'held_in_escrow' 
+          || req.escrowStatus === 'disbursement_pending' 
+          || req.escrowStatus === 'disbursed'
+          || Boolean(req.paymentReference);
+
+        // Visual Stepper HTML calculation
+        const progressWidth = stage === 5 ? '100%' : stage === 4 ? '75%' : stage === 3 ? '50%' : stage === 2 ? '25%' : '0%';
+        const stepperHtml = `
+          <div class="safeswap-stepper-wrap">
+            <div class="safeswap-stepper">
+              <div class="safeswap-stepper-progress" style="width: ${progressWidth};"></div>
+              
+              <div class="stepper-step ${stage >= 1 ? (stage > 1 ? 'completed' : 'active') : ''}">
+                <div class="stepper-circle">${stage > 1 ? '✓' : '1'}</div>
+                <span class="stepper-label">1. Proposal</span>
+              </div>
+
+              <div class="stepper-step ${stage >= 2 ? (stage > 2 ? 'completed' : 'active') : ''}">
+                <div class="stepper-circle">${stage > 2 ? '✓' : '2'}</div>
+                <span class="stepper-label">2. Accepted</span>
+              </div>
+
+              <div class="stepper-step ${stage >= 3 ? (stage > 3 ? 'completed' : 'active') : ''}">
+                <div class="stepper-circle">${stage > 3 ? '✓' : '3'}</div>
+                <span class="stepper-label">3. Hub Visit</span>
+              </div>
+
+              <div class="stepper-step ${stage >= 4 ? (stage > 4 ? 'completed' : 'active') : ''}">
+                <div class="stepper-circle">${stage > 4 ? '✓' : '4'}</div>
+                <span class="stepper-label">4. 10-Pt Triage</span>
+              </div>
+
+              <div class="stepper-step ${stage >= 5 ? 'completed' : ''}">
+                <div class="stepper-circle">${stage >= 5 ? '✓' : '5'}</div>
+                <span class="stepper-label">5. Certified</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        html += `
+          <div class="swap-tracker-card" data-req-id="${escapeHtml(req.id)}">
+            <!-- Top Bar -->
+            <div class="swap-card-topbar">
+              <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                <span class="swap-id-tag">${escapeHtml(req.id)}</span>
+                <span class="swap-date-text">• Submitted ${createdDate}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                ${hasTopup ? `
+                  <span class="status-badge" style="font-size: 0.72rem; background: rgba(0,210,106,0.15); color: var(--emerald-400); border: 1px solid var(--emerald-border);">
+                    🤝 Direct Hub Top-Up
+                  </span>
+                ` : ''}
+                <span class="status-badge ${badgeClass}">${statusLabel}</span>
+              </div>
+            </div>
+
+            <!-- LIVE VISUAL STEPPER -->
+            ${stepperHtml}
+
+            <!-- SAFESWAP PASSCODE CARD (For Active Swaps) -->
+            ${['accepted', 'countered', 'hub_booked', 'inspection_passed', 'completed'].includes(req.status) || stage >= 2 ? `
+              <div class="safeswap-pass-card">
+                <div class="safeswap-pass-header">
+                  <div>
+                    <span style="font-size: 0.72rem; font-weight: 800; color: var(--cyan-400); text-transform: uppercase; letter-spacing: 0.05em; display: block;">
+                      🔒 SafeSwap Handshake Code
+                    </span>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">
+                      Show this 6-digit code to the hub technician upon physical inspection.
+                    </span>
+                  </div>
+                  <button type="button" class="safeswap-code-badge btn-copy-safeswap" data-code="${escapeHtml(safeCode)}" title="Click to copy SafeSwap code" aria-label="Copy SafeSwap passcode ${escapeHtml(safeCode)}" style="cursor: pointer; border: 1px solid rgba(6,182,212,0.35);">
+                    <span>${escapeHtml(safeCode)}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  </button>
+                </div>
+
+                ${isBooked ? `
+                  <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--emerald-border); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; color: #FFF; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <div>
+                      <strong style="color: var(--emerald-400);">📅 Appointment Confirmed:</strong>
+                      <span>${escapeHtml(req.hubBooking.appointmentDate)} &bull; ${escapeHtml(req.hubBooking.appointmentTimeSlot)}</span>
+                      <span style="color: var(--text-muted); font-size: 0.74rem; display: block;">${escapeHtml(req.hubBooking.hubName)}</span>
+                    </div>
+                    ${['accepted', 'hub_booked'].includes(req.status) ? `
+                      <button type="button" class="btn-action-sm btn-open-booking" data-id="${escapeHtml(req.id)}" data-store="${escapeHtml(req.storeName || 'Store')}" style="padding: 6px 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); color: #FFF; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                        Reschedule Slot
+                      </button>
+                    ` : ''}
+                  </div>
+                ` : req.status === 'accepted' ? `
+                  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 8px 12px;">
+                    <span style="font-size: 0.78rem; color: var(--amber-400);">
+                      ⚠️ <strong>Next Step:</strong> Choose your preferred hub arrival time to lock in your slot.
+                    </span>
+                    <button type="button" class="btn-action-sm btn-open-booking" data-id="${escapeHtml(req.id)}" data-store="${escapeHtml(req.storeName || 'Store')}" style="padding: 6px 14px; background: var(--amber-400); color: #000; border: none; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                      📅 Book Hub Visit
+                    </button>
+                  </div>
+                ` : ''}
+
+                <!-- SafeSwap Readiness Checklist -->
+                <div class="safeswap-checklist">
+                  <span class="safeswap-check-item">✓ Sign out iCloud / Google Lock</span>
+                  <span class="safeswap-check-item">✓ Charge to 50%+</span>
+                  <span class="safeswap-check-item">✓ Bring Box / Accessories</span>
+                  <span class="safeswap-check-item">✓ 30-Day Warranty Protected</span>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Device Exchange Layout -->
+            <div class="swap-exchange-layout">
+              <!-- Left: Swapper Device -->
+              <div class="device-box">
+                <span class="device-box-role">Your Current Device</span>
+                <div class="device-box-title">${escapeHtml(req.swapperPhoneModel || req.model || 'Smartphone')}</div>
+                <div class="device-box-specs">
+                  <span>Battery: ${escapeHtml(req.swapperBattery || 'Standard')}</span> • 
+                  <span>Condition: ${escapeHtml(req.swapperPhoneCondition || 'Inspected')}</span>
+                  ${req.imeiNumber ? ` • <span style="font-family: monospace; font-size: 0.76rem;">IMEI: ${escapeHtml(req.imeiNumber.substring(0, 8))}...</span>` : ''}
+                </div>
+              </div>
+
+              <!-- Center: Swap Arrow -->
+              <div class="swap-arrow-divider">
+                <div class="swap-arrow-circle" title="Exchange proposal">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M7 16L3 12M3 12L7 8M3 12L17 12"></path>
+                    <path d="M17 8L21 12M21 12L17 16M21 12L7 12"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Right: Target Phone -->
+              <div class="device-box">
+                <span class="device-box-role" style="color: var(--emerald-400);">Target Upgrade</span>
+                <div class="device-box-title">${escapeHtml(req.targetPhoneModel || 'Target Phone')}</div>
+                <div class="device-box-specs">
+                  ${req.preferredColor ? `<span>Color: ${escapeHtml(req.preferredColor)}</span> • ` : ''}
+                  <span>Store: ${escapeHtml(req.storeName || 'Computer Village Hub')}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Financials Summary -->
+            <div class="swap-financials-bar">
+              <div class="swap-financial-item">
+                <span class="financial-label">Your Trade-In Valuation</span>
+                <span class="financial-value">${escapeHtml(req.tradeInCredit || 'Calculated at Hub')}</span>
+              </div>
+              <div class="swap-financial-item">
+                <span class="financial-label">Agreed Top-Up Cash</span>
+                <span class="financial-value highlight">${escapeHtml(req.topupOffered || '₦0')}</span>
+              </div>
+            </div>
+
+            <!-- TOP-UP SETTLEMENT & OPTIONAL PAYSTACK ESCROW -->
+            ${hasTopup ? `
+              <div class="swap-escrow-box" style="margin-bottom: 18px; padding: 16px 20px; border-radius: var(--radius-lg); border: 1px solid var(--emerald-border); background: linear-gradient(135deg, rgba(0, 210, 106, 0.08), rgba(16, 26, 37, 0.6));">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                  <div style="flex: 1; min-width: 240px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 1.2rem;">🤝</span>
+                      <strong style="color: var(--emerald-400); font-size: 0.95rem;">
+                        Agreed Top-Up Difference: ₦${rawTopupVal.toLocaleString()}
+                      </strong>
+                    </div>
+                    <p style="margin: 6px 0 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.45;">
+                      ${req.paymentStatus === 'paid'
+                        ? `Secured in Paystack Escrow (Ref: ${escapeHtml(req.paymentReference || 'Verified')}). Released to the dealer only after both parties confirm handover.`
+                        : req.paymentStatus === 'refunded'
+                        ? 'Your Paystack escrow payment has been refunded.'
+                        : 'Settle directly at the hub after the 10-point inspection passes, or lock the agreed price now via Paystack Escrow Protection.'}
+                    </p>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    ${req.paymentStatus === 'paid' ? `
+                      <span style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-full); background: rgba(0,210,106,0.16); color: var(--emerald-400); border: 1px solid var(--emerald-border); display: inline-flex; align-items: center; gap: 6px;">
+                        <span>🛡️ Escrow Protected</span>
+                      </span>
+                    ` : req.paymentStatus === 'refunded' ? `
+                      <span style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-full); background: rgba(6,182,212,0.14); color: var(--cyan-400); border: 1px solid rgba(6,182,212,0.35);">
+                        💸 Refunded
+                      </span>
+                    ` : ['accepted', 'hub_booked', 'inspection_passed'].includes(req.status) ? `
+                      <button type="button" class="btn-primary-action btn-pay-escrow" data-id="${escapeHtml(req.id)}" data-amount="${rawTopupVal}" data-model="${escapeHtml(req.targetPhoneModel || 'Smartphone')}" style="padding: 8px 16px; font-size: 0.82rem; font-weight: 800; border-radius: var(--radius-full);">
+                        🔒 Pay via Paystack Escrow
+                      </button>
+                    ` : `
+                      <span style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-full); background: rgba(0,210,106,0.12); color: var(--emerald-400); border: 1px solid var(--emerald-border); display: inline-flex; align-items: center; gap: 6px;">
+                        <span>✓ Hub Settlement Ready</span>
+                      </span>
+                    `}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Hub & Location Details -->
+            <div class="swap-hub-info-box">
+              <div class="hub-meta-text">
+                <span class="hub-name-badge">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-400)" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                  ${escapeHtml(req.storeName || 'Computer Village Hub')}
+                </span>
+                <span style="display: block; margin-top: 3px; font-size: 0.78rem; color: var(--text-faint);">
+                  Otigba Street, Computer Village, Ikeja, Lagos (Official Partner Hub)
+                </span>
+              </div>
+            </div>
+
+            <!-- Attached Media Previews -->
+            ${req.deviceMedia && req.deviceMedia.length > 0 ? `
+              <div style="margin-bottom: 16px;">
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;">
+                  Attached Inspection Media (${req.deviceMedia.length} / 5 files)
+                </span>
+                <div class="swap-thumbnails-row">
+                  ${req.deviceMedia.map((media, idx) => `
+                    <div class="swap-thumb-item">
+                      ${media.isVideo ? `
+                        <video src="${escapeHtml(media.dataUrl)}"></video>
+                        <span class="swap-thumb-video-badge">▶ Video</span>
+                      ` : `
+                        <img src="${escapeHtml(media.dataUrl)}" alt="Inspection photo ${idx + 1}">
+                      `}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Structured Counter-Offer Banner -->
+            ${req.status === 'countered' ? `
+              <div style="width:100%;margin-bottom:12px;padding:14px 16px;border:1px solid rgba(6,182,212,0.4);border-radius:var(--radius-md);background:linear-gradient(135deg, rgba(6,182,212,0.12), rgba(16,185,129,0.06));">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                  <strong style="color:var(--cyan-400);font-size:0.86rem;display:flex;align-items:center;gap:6px;">
+                    <span>🤝</span> Dealer Proposed Counter-Offer
+                  </strong>
+                  <span class="status-badge status-pending" style="font-size: 0.72rem;">Action Required</span>
+                </div>
+                <div style="margin-top: 6px; font-size: 1.15rem; font-weight: 800; color: #FFF;">
+                  Revised Top-Up: <span style="color: var(--emerald-400);">${escapeHtml(typeof req.counterOffer === 'number' ? ('₦' + req.counterOffer.toLocaleString()) : (req.counterOffer || req.topupOffered || '₦0'))}</span>
+                </div>
+                ${req.counterReason ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;"><strong>Reason:</strong> ${escapeHtml(req.counterReason)}</div>` : ''}
+                ${req.counterMessage ? `<p style="margin:6px 0 0;color:var(--text-muted);font-size:0.82rem;font-style:italic;">"${escapeHtml(req.counterMessage)}"</p>` : ''}
+              </div>
+            ` : ''}
+
+            <!-- Card Actions Footer -->
+            <div class="swap-actions-footer">
+              <a href="support.html?swapId=${encodeURIComponent(req.firestoreId || req.id)}&topic=Swap%20Valuation%20%26%20Top-up%20Dispute" class="btn-action-sm" style="display: inline-flex; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--emerald-400); padding: 8px 14px; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; font-size: 0.8rem; margin-right: auto;" title="Contact 24/7 Support about this swap">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Support</span>
+              </a>
+
+              ${!['cancelled', 'rejected', 'completed'].includes(req.status) ? `
+                <button type="button" class="btn-action-sm btn-open-dispute" data-id="${escapeHtml(req.id)}" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted); padding: 8px 16px; border-radius: var(--radius-md); font-weight: 600; cursor: pointer;">
+                  Open Dispute
+                </button>
+              ` : ''}
+
+              ${req.status === 'pending' ? `
+                <button type="button" class="btn-action-sm btn-decline btn-cancel-request" data-id="${escapeHtml(req.id)}" style="background: rgba(244,63,94,0.1); border: 1px solid var(--rose-border); color: var(--rose-400); padding: 8px 16px; border-radius: var(--radius-md); font-weight: 700; cursor: pointer;">
+                  Cancel Proposal
+                </button>
+              ` : ''}
+
+              ${req.status === 'countered' ? `
+                <button type="button" class="btn-primary-action btn-accept-counter" data-id="${escapeHtml(req.id)}" style="padding: 8px 16px; font-size: 0.86rem; border-radius: var(--radius-md); font-weight: 700;">
+                  ✓ Accept Counter-Offer
+                </button>
+                <button type="button" class="btn-action-sm btn-counter-again" data-id="${escapeHtml(req.id)}" style="padding: 8px 14px; border-color: rgba(6,182,212,0.35); color: var(--cyan-400); font-weight: 700;">
+                  Propose Revised Top-Up
+                </button>
+                <button type="button" class="btn-action-sm btn-reject-counter" data-id="${escapeHtml(req.id)}" style="padding: 8px 14px; background: rgba(244,63,94,0.1); border-color: var(--rose-border); color: var(--rose-400); font-weight: 700;">
+                  ✕ Decline Offer
+                </button>
+              ` : ''}
+
+              ${req.status === 'accepted' && !isBooked ? `
+                <button type="button" class="btn-primary-action btn-open-booking" data-id="${escapeHtml(req.id)}" data-store="${escapeHtml(req.storeName || 'Store')}" style="padding: 8px 18px; font-size: 0.86rem; border-radius: var(--radius-md); font-weight: 700;">
+                  📅 Book Hub Visit
+                </button>
+              ` : ''}
+
+              <button type="button" class="btn-action-sm btn-open-chat" data-id="${escapeHtml(req.id)}" data-store="${escapeHtml(req.storeName || 'Store')}" style="padding: 8px 16px; border-radius: var(--radius-md); font-weight: 700; background: linear-gradient(135deg, rgba(0,210,106,0.18), rgba(6,182,212,0.14)); border: 1px solid var(--emerald-border); color: #FFF; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span>In-App Chat</span>
+              </button>
+
+              <a href="https://wa.me/${(req.storeWhatsApp || req.dealerPhone || '2348000000000').replace(/[^0-9]/g, '').startsWith('0') ? '234' + (req.storeWhatsApp || req.dealerPhone || '2348000000000').replace(/[^0-9]/g, '').substring(1) : (req.storeWhatsApp || req.dealerPhone || '2348000000000').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello! Following up on my NaijaSwap proposal for ${req.targetPhoneModel || 'your listing'} (Code: ${req.safeSwapCode || req.id}).`)}" target="_blank" rel="noopener noreferrer" class="btn-action-sm" style="text-decoration: none; padding: 8px 14px; border-radius: var(--radius-md); font-weight: 700; background: rgba(37,211,102,0.15); border: 1px solid rgba(37,211,102,0.4); color: #25D366; display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.11 6.84C8.95 6.84 8.7 6.9 8.5 7.12C8.3 7.34 7.73 7.87 7.73 8.95C7.73 10.03 8.52 11.07 8.63 11.22C8.74 11.37 10.19 13.61 12.41 14.56C14.25 15.36 14.63 15.2 15.03 15.16C15.43 15.12 16.32 14.63 16.51 14.1C16.7 13.57 16.7 13.12 16.64 13.02C16.58 12.92 16.42 12.86 16.17 12.74C15.92 12.62 14.69 12.01 14.46 11.93C14.23 11.85 14.07 11.81 13.91 12.05C13.75 12.29 13.28 12.86 13.14 13.02C13 13.18 12.86 13.2 12.61 13.08C12.36 12.96 11.55 12.7 10.59 11.84C9.84 11.17 9.34 10.35 9.19 10.1C9.04 9.85 9.18 9.71 9.3 9.59C9.41 9.48 9.55 9.3 9.67 9.16C9.79 9.02 9.83 8.92 9.91 8.76C9.99 8.6 9.95 8.46 9.89 8.34C9.83 8.22 9.37 7.08 9.18 6.62C8.99 6.17 8.8 6.23 8.66 6.22C8.53 6.22 8.37 6.22 8.21 6.22"/></svg>
+                <span>WhatsApp</span>
+              </a>
+
+              ${(req.status === 'completed' || req.status === 'inspection_passed' || stage >= 4) ? `
+                <a href="certificate.html?id=${escapeHtml(req.id)}" target="_blank" class="btn-action-sm" style="text-decoration: none; padding: 8px 16px; border-radius: var(--radius-md); font-weight: 700; background: rgba(0,210,106,0.15); border: 1px solid var(--emerald-border); color: var(--emerald-400); display: inline-flex; align-items: center; gap: 6px;">
+                  <span>📜 View Warranty Certificate</span>
+                </a>
+              ` : ''}
+
+              ${req.status === 'completed' ? `
+                <button type="button" class="btn-action-sm btn-rate-swap" data-id="${escapeHtml(req.id)}" data-storeid="${escapeHtml(req.dealerUid || req.storeId)}" data-storename="${escapeHtml(req.storeName || 'Store')}" style="padding: 8px 16px; border-radius: var(--radius-md); font-weight: 700; background: rgba(245,158,11,0.15); border: 1px solid var(--amber-border); color: var(--amber-400); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <span>★ Rate Store</span>
+                </button>
+              ` : ''}
+
+              ${req.targetListingId || req.targetPhoneId ? `
+                <a href="phone-details.html?id=${encodeURIComponent(req.targetListingId || req.targetPhoneId)}" class="btn-action-sm" style="text-decoration: none; padding: 8px 16px; border-radius: var(--radius-md); font-weight: 700; background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border); color: #FFF;">
+                  View Target Phone
+                </a>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      swapsListContainer.innerHTML = html;
+
+      // Bind Copy SafeSwap Code buttons
+      document.querySelectorAll('.btn-copy-safeswap').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const code = btn.dataset.code || '';
+          try {
+            await navigator.clipboard.writeText(code);
+            window.NaijaSwapUI?.showToast(`SafeSwap Code copied: ${code}`, 'success');
+          } catch (_) {
+            window.NaijaSwapUI?.showToast(`SafeSwap Code: ${code}`, 'info');
+          }
+        });
+      });
+
+      // Bind Escrow Payment buttons
+      document.querySelectorAll('.btn-pay-escrow').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const trigger = e.currentTarget;
+          const reqId = trigger.dataset.id;
+          const amount = Number(trigger.dataset.amount);
+          const model = trigger.dataset.model || 'Smartphone';
+          const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === reqId || item.firestoreId === reqId);
+
+          if (!amount || amount <= 0) {
+            window.NaijaSwapUI?.showToast('No top-up payment is required for this straight swap.', 'info');
+            return;
+          }
+
+          setButtonLoading(trigger, true, 'Opening Paystack...');
+          try {
+            await payWithPaystack({
+              email: currentUserEmail || request?.customerEmail || 'customer@naijaswap.ng',
+              amountInNaira: amount,
+              metadata: {
+                requestId: request?.firestoreId || reqId,
+                swapRequestId: request?.firestoreId || reqId,
+                targetDevice: model
+              },
+              onSuccess: async (response) => {
+                try {
+                  if (request?.firestoreId) {
+                    await recordSwapPaymentBackend({
+                      requestId: request.firestoreId,
+                      paymentReference: response.reference,
+                      paymentAmount: amount,
+                      paymentChannel: 'paystack'
+                    });
+                  }
+                  NaijaSwapData.recordSwapPayment(reqId, {
+                    reference: response.reference,
+                    amountInNaira: amount,
+                    channel: 'paystack'
+                  });
+                  window.NaijaSwapUI?.showToast(`Payment Verified (Ref: ${response.reference}). Proceed to your hub inspection.`, 'success', 6000);
+                  renderSwaps();
+                } catch (err) {
+                  console.error('[Payment] Error recording payment:', err);
+                  window.NaijaSwapUI?.showToast(`Payment completed (Ref: ${response.reference}), verification sync error: ${err.message}`, 'warning', 7000);
+                  renderSwaps();
+                }
+              },
+              onCancel: () => {
+                setButtonLoading(trigger, false);
+              }
+            });
+          } catch (err) {
+            window.NaijaSwapUI?.showToast(err.message || 'Could not initiate Paystack payment. Please try again.', 'error');
+          } finally {
+            setButtonLoading(trigger, false);
+          }
+        });
+      });
+
+      // Bind In-App Chat buttons
+      document.querySelectorAll('.btn-open-chat').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const reqId = e.currentTarget.dataset.id;
+          const storeName = e.currentTarget.dataset.store;
+          openChatModal(reqId, storeName);
+        });
+      });
+
+      // Bind Rating & Review buttons
+      document.querySelectorAll('.btn-rate-swap').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const reqId = e.currentTarget.dataset.id;
+          const storeId = e.currentTarget.dataset.storeid;
+          const storeName = e.currentTarget.dataset.storename;
+          openReviewModal(reqId, storeId, storeName);
+        });
+      });
+
+      // Bind Cancel Request buttons
+      document.querySelectorAll('.btn-cancel-request').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const trigger = e.currentTarget;
+          const reqId = trigger.dataset.id;
+          const confirmed = window.NaijaSwapUI?.confirm
+            ? await window.NaijaSwapUI.confirm({
+              title: 'Cancel Swap Proposal',
+              message: 'Are you sure you want to cancel this swap request?',
+              confirmText: 'Yes, Cancel Swap',
+              cancelText: 'Keep Swap',
+              danger: true
+            })
+            : confirm('Are you sure you want to cancel this swap request?');
+          if (confirmed) {
+            const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === reqId);
+            setButtonLoading(trigger, true, 'Cancelling...');
+            try {
+              if (!request?.firestoreId) {
+                throw new Error('This swap is not connected to the live backend yet. Please refresh and try again.');
+              }
+              await updateSwapRequestStatusBackend({
+                requestId: request.firestoreId,
+                status: 'cancelled'
+              });
+              NaijaSwapData.updateSwapRequestStatus(reqId, 'cancelled', request.storeId);
+              window.NaijaSwapUI?.showToast('Swap proposal cancelled.', 'info');
+              renderSwaps();
+            } catch (err) {
+              window.NaijaSwapUI?.showToast(err.message || 'Error cancelling request', 'error');
+            } finally {
+              setButtonLoading(trigger, false);
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll('.btn-accept-counter').forEach(btn => {
+        btn.addEventListener('click', (e) => respondToCounter(btn.dataset.id, 'accepted', e.currentTarget));
+      });
+      document.querySelectorAll('.btn-reject-counter').forEach(btn => {
+        btn.addEventListener('click', (e) => respondToCounter(btn.dataset.id, 'rejected', e.currentTarget));
+      });
+      document.querySelectorAll('.btn-counter-again').forEach(btn => {
+        btn.addEventListener('click', (e) => openCustomerCounterModal(btn.dataset.id));
+      });
+      document.querySelectorAll('.btn-open-booking').forEach(btn => {
+        btn.addEventListener('click', (e) => openHubBookingModal(btn.dataset.id, btn.dataset.store));
+      });
+      document.querySelectorAll('.btn-confirm-handover').forEach(btn => {
+        btn.addEventListener('click', (e) => confirmHandover(btn.dataset.id, e.currentTarget));
+      });
+      document.querySelectorAll('.btn-open-dispute').forEach(btn => {
+        btn.addEventListener('click', () => openDispute(btn.dataset.id));
+      });
+    }
+
+    // =========================================================================
+    // HUB BOOKING & SAFEPASS CONTROLLER
+    // =========================================================================
+    const hubBookingModal = document.getElementById('hubBookingModal');
+    const closeHubBookingModal = document.getElementById('closeHubBookingModal');
+    const hubBookingForm = document.getElementById('hubBookingForm');
+    const bookingRequestId = document.getElementById('bookingRequestId');
+    const bookingDateInput = document.getElementById('bookingDateInput');
+    const bookingTimeSlot = document.getElementById('bookingTimeSlot');
+    const bookingStoreNameText = document.getElementById('bookingStoreNameText');
+    const bookingHubAddressText = document.getElementById('bookingHubAddressText');
+
+    function openHubBookingModal(reqId, storeName) {
+      if (!hubBookingModal) return;
+      if (bookingRequestId) bookingRequestId.value = reqId;
+      
+      const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === reqId || item.firestoreId === reqId);
+      const name = request?.storeName || storeName || 'Verified Partner Store';
+      const address = request?.hubAddress || request?.location || 'Otigba Street, Computer Village, Ikeja, Lagos';
+
+      if (bookingStoreNameText) bookingStoreNameText.textContent = name;
+      if (bookingHubAddressText) bookingHubAddressText.textContent = address;
+
+      // Default date to tomorrow
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const yyyy = tomorrow.getFullYear();
+      const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+      const dd = String(tomorrow.getDate()).padStart(2, '0');
+      if (bookingDateInput) {
+        bookingDateInput.min = `${yyyy}-${mm}-${dd}`;
+        bookingDateInput.value = `${yyyy}-${mm}-${dd}`;
+      }
+
+      hubBookingModal.style.display = 'flex';
+      hubBookingModal.classList.add('active');
+    }
+
+    closeHubBookingModal?.addEventListener('click', () => {
+      if (hubBookingModal) {
+        hubBookingModal.style.display = 'none';
+        hubBookingModal.classList.remove('active');
+      }
+    });
+
+    hubBookingModal?.addEventListener('click', (e) => {
+      if (e.target === hubBookingModal) {
+        hubBookingModal.style.display = 'none';
+        hubBookingModal.classList.remove('active');
+      }
+    });
+
+    hubBookingForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const reqId = bookingRequestId?.value;
+      if (!reqId) return;
+
+      const confirmBtn = document.getElementById('btnConfirmBooking');
+      if (confirmBtn) setButtonLoading(confirmBtn, true, 'Confirming Inspection Slot...');
+
+      try {
+        const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === reqId || item.firestoreId === reqId);
+        const hubName = bookingStoreNameText?.textContent || request?.storeName || 'Verified Partner Store';
+        const hubAddress = bookingHubAddressText?.textContent || request?.hubAddress || 'Otigba Street, Computer Village, Ikeja, Lagos';
+        const appointmentDate = bookingDateInput?.value || new Date().toISOString().split('T')[0];
+        const appointmentTimeSlot = bookingTimeSlot?.value || 'Morning (10:00 AM - 1:00 PM)';
+
+        NaijaSwapData.bookHubAppointment(reqId, {
+          hubName,
+          hubAddress,
+          appointmentDate,
+          appointmentTimeSlot
+        });
+
+        if (request?.firestoreId) {
+          try {
+            await scheduleSwapVisitBackend({
+              requestId: request.firestoreId,
+              appointmentDate,
+              appointmentTimeSlot,
+              hubName
+            });
+          } catch (beErr) {
+            console.warn('[Booking] Backend sync fallback active:', beErr.message);
+          }
+        }
+
+        window.NaijaSwapUI?.showToast(`Physical Inspection Slot Confirmed for ${appointmentDate} (${appointmentTimeSlot}).`, 'success', 6000);
+        if (hubBookingModal) {
+          hubBookingModal.style.display = 'none';
+          hubBookingModal.classList.remove('active');
+        }
+        renderSwaps();
+      } catch (err) {
+        console.error(err);
+        window.NaijaSwapUI?.showToast('Booking note: ' + (err.message || 'Could not record booking.'), 'error');
+      } finally {
+        if (confirmBtn) setButtonLoading(confirmBtn, false);
+      }
+    });
+
+    // =========================================================================
+    // CUSTOMER REVISED COUNTER-OFFER MODAL CONTROLLER
+    // =========================================================================
+    const customerCounterModal = document.getElementById('customerCounterModal');
+    const closeCustomerCounterModal = document.getElementById('closeCustomerCounterModal');
+    const customerCounterForm = document.getElementById('customerCounterForm');
+    const customerCounterReqId = document.getElementById('customerCounterReqId');
+    const customerCounterAmount = document.getElementById('customerCounterAmount');
+    const customerCounterNote = document.getElementById('customerCounterNote');
+
+    function openCustomerCounterModal(reqId) {
+      if (!customerCounterModal) return;
+      const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === reqId);
+      if (customerCounterReqId) customerCounterReqId.value = reqId;
+      if (customerCounterAmount) {
+        const rawTopup = String(request?.counterOffer ?? request?.topupOffered ?? '0').replace(/\D/g, '');
+        customerCounterAmount.value = rawTopup || '';
+      }
+      if (customerCounterNote) customerCounterNote.value = '';
+
+      customerCounterModal.style.display = 'flex';
+      customerCounterModal.classList.add('active');
+    }
+
+    closeCustomerCounterModal?.addEventListener('click', () => {
+      if (customerCounterModal) {
+        customerCounterModal.style.display = 'none';
+        customerCounterModal.classList.remove('active');
+      }
+    });
+
+    customerCounterModal?.addEventListener('click', (e) => {
+      if (e.target === customerCounterModal) {
+        customerCounterModal.style.display = 'none';
+        customerCounterModal.classList.remove('active');
+      }
+    });
+
+    customerCounterForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const reqId = customerCounterReqId?.value;
+      const numVal = parseInt(customerCounterAmount?.value, 10) || 0;
+      const noteVal = (customerCounterNote?.value || '').trim();
+      const submitBtn = document.getElementById('btnSubmitCustomerCounter');
+
+      if (!reqId) return;
+      if (submitBtn) setButtonLoading(submitBtn, true, 'Submitting Counter...');
+
+      try {
+        const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === reqId);
+        const formattedAmount = '₦' + numVal.toLocaleString();
+        
+        NaijaSwapData.proposeCounterOffer(reqId, {
+          counterOffer: formattedAmount,
+          counterMessage: noteVal,
+          counterReason: 'Customer revised top-up offer'
+        }, request?.storeId);
+
+        if (request?.firestoreId) {
+          await persistSwapResponse(request, 'countered', {
+            counterOffer: formattedAmount,
+            counterMessage: noteVal
+          });
+        }
+
+        window.NaijaSwapUI?.showToast('Your revised counter-proposal has been sent to the store!', 'success');
+        if (customerCounterModal) {
+          customerCounterModal.style.display = 'none';
+          customerCounterModal.classList.remove('active');
+        }
+        renderSwaps();
+      } catch (err) {
+        window.NaijaSwapUI?.showToast('Could not send counter-offer: ' + (err.message || 'Error occurred.'), 'error');
+      } finally {
+        if (submitBtn) setButtonLoading(submitBtn, false);
+      }
+    });
+
+    async function persistSwapResponse(request, status, extra = {}) {
+      if (!request?.firestoreId) {
+        NaijaSwapData.updateSwapRequestStatus(request.id, status, request.storeId);
+        renderSwaps();
+        return;
+      }
+      await updateSwapRequestStatusBackend({
+        requestId: request.firestoreId,
+        status: status.toLowerCase(),
+        ...extra
+      });
+      NaijaSwapData.updateSwapRequestStatus(request.id, status, request.storeId);
+      renderSwaps();
+    }
+
+    async function respondToCounter(requestId, status, triggerBtn = null) {
+      const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === requestId);
+      if (!request) return;
+      if (triggerBtn) setButtonLoading(triggerBtn, true, status === 'accepted' ? 'Accepting...' : 'Declining...');
+      try {
+        if (status === 'accepted') {
+          NaijaSwapData.acceptCounterOffer(requestId, currentUserId);
+          if (request.counterOffer !== undefined && request.counterOffer !== null) {
+            const parsed = typeof request.counterOffer === 'number'
+              ? request.counterOffer
+              : (parseFloat(String(request.counterOffer).replace(/[^0-9.]/g, '')) || 0);
+            request.topupAmount = parsed;
+            request.topupOffered = `₦${parsed.toLocaleString()}`;
+          }
+        }
+        await persistSwapResponse(request, status);
+        window.NaijaSwapUI?.showToast(
+          status === 'accepted'
+            ? 'Counter-Offer Accepted! Agreed top-up updated. Book your hub inspection slot or lock price via Escrow.'
+            : 'Counter-Offer declined.',
+          status === 'accepted' ? 'success' : 'info'
+        );
+      } catch (error) {
+        window.NaijaSwapUI?.showToast(error.message || 'Unable to update this swap response.', 'error');
+      } finally {
+        if (triggerBtn) setButtonLoading(triggerBtn, false);
+      }
+    }
+
+    async function confirmHandover(requestId, triggerBtn = null) {
+      const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === requestId);
+      if (!request?.firestoreId) return;
+      const confirmed = window.NaijaSwapUI?.confirm
+        ? await window.NaijaSwapUI.confirm({
+          title: 'Confirm Device Handover',
+          message: 'Confirm that you received the inspected device and completed the handover at the authorized hub?',
+          confirmText: 'Confirm Handover',
+          cancelText: 'Cancel'
+        })
+        : confirm('Confirm that you received the inspected device and completed the handover at the authorized hub?');
+      if (!confirmed) return;
+      if (triggerBtn) setButtonLoading(triggerBtn, true, 'Confirming...');
+      try {
+        await confirmSwapHandoverBackend({ requestId: request.firestoreId });
+        window.NaijaSwapUI?.showToast('Your confirmation was recorded. The dealer must also confirm before completion.', 'success');
+        request.customerConfirmed = true;
+        renderSwaps();
+      } catch (error) {
+        window.NaijaSwapUI?.showToast(error.message || 'Unable to record handover confirmation.', 'error');
+      } finally {
+        if (triggerBtn) setButtonLoading(triggerBtn, false);
+      }
+    }
+
+    function openDispute(requestId) {
+      const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === requestId);
+      if (!request?.firestoreId) {
+        alert('This swap is not connected to the live backend yet.');
+        return;
+      }
+      const disputeModal = document.getElementById('disputeModal');
+      const disputeRequestId = document.getElementById('disputeRequestId');
+      const disputeReason = document.getElementById('disputeReason');
+      
+      disputeRequestId.value = request.firestoreId;
+      disputeReason.value = '';
+      disputeModal.classList.add('active');
+    }
+
+    const disputeModal = document.getElementById('disputeModal');
+    const closeDisputeModal = document.getElementById('closeDisputeModal');
+    const disputeForm = document.getElementById('disputeForm');
+
+    if (closeDisputeModal && disputeModal) {
+      closeDisputeModal.addEventListener('click', () => disputeModal.classList.remove('active'));
+      disputeModal.addEventListener('click', (e) => {
+        if (e.target === disputeModal) disputeModal.classList.remove('active');
+      });
+    }
+
+    if (disputeForm) {
+      disputeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = disputeForm.querySelector('button[type="submit"]');
+        const requestId = document.getElementById('disputeRequestId').value;
+        const reason = document.getElementById('disputeReason').value.trim();
+        if (!reason || !requestId) return;
+        if (submitBtn) setButtonLoading(submitBtn, true, 'Submitting Dispute...');
+        try {
+          await openSwapDisputeBackend({ requestId, reason });
+          alert('Your dispute was opened and the swap has been flagged for review.');
+          disputeModal.classList.remove('active');
+          disputeForm.reset();
+        } catch (error) {
+          alert(error.message || 'Unable to open the dispute.');
+        } finally {
+          if (submitBtn) setButtonLoading(submitBtn, false);
+        }
+      });
+    }
+
+    // =========================================================================
+    // IN-APP CHAT CONTROLLER
+    // =========================================================================
+    const chatModal = document.getElementById('chatModal');
+    const closeChatModal = document.getElementById('closeChatModal');
+    const chatMessageForm = document.getElementById('chatMessageForm');
+    const chatInputText = document.getElementById('chatInputText');
+    const chatMessagesContainer = document.getElementById('chatMessagesContainer');
+    const chatModalTitle = document.getElementById('chatModalTitle');
+    let activeChatStoreLabel = 'Store';
+    let lastModalChatDocs = null;
+
+    function renderModalChatMessages(docs) {
+      if (!docs || !chatMessagesContainer) return;
+      chatMessagesContainer.innerHTML = docs
+        .filter(d => {
+          const m = d.data();
+          return !(m.isInternal === true || m.type === 'internal_note' || m.senderRole === 'internal_staff_note');
+        })
+        .map(d => {
+          const m = d.data();
+          const isMe = m.senderUid === (auth.currentUser ? auth.currentUser.uid : currentUserId);
+          const isSupport = (m.senderRole === 'support' || m.senderRole === 'support_agent' || m.senderRole === 'admin');
+          const timeStr = m.createdAt ? new Date(m.createdAt.seconds ? m.createdAt.seconds * 1000 : m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          let senderLabel = 'You';
+          if (!isMe) {
+            senderLabel = isSupport ? '🛡️ NaijaSwap Official Support' : escapeHtml(activeChatStoreLabel || 'Store');
+          }
+          return `
+            <div style="display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'};">
+              <span style="font-size:0.68rem;color:var(--text-faint);margin-bottom:2px;padding:0 4px;">
+                ${senderLabel} • ${timeStr}
+              </span>
+              <div style="max-width:80%;padding:10px 14px;border-radius:${isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px'};background:${isMe ? 'linear-gradient(135deg,var(--emerald-500),#02944b)' : 'rgba(255,255,255,0.06)'};color:${isMe ? '#021307' : '#FFF'};font-size:0.88rem;font-weight:${isMe ? '700' : '500'};line-height:1.4;box-shadow:0 4px 12px rgba(0,0,0,0.25);word-break:break-word;">
+                ${escapeHtml(m.text)}
+              </div>
+            </div>
+          `;
+        }).join('');
+      chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+    }
+
+    function openChatModal(requestId, storeName) {
+      if (!requestId) return;
+      activeChatRequestId = requestId;
+      lastModalChatDocs = null;
+
+      let reqObj = null;
+      try {
+        const swaps = NaijaSwapData.getUserSwapRequests(currentUserId) || [];
+        reqObj = swaps.find(r => r.id === requestId || r.firestoreId === requestId) || null;
+      } catch (_) {}
+      const dealerUid = reqObj?.dealerUid || reqObj?.storeOwnerUid || reqObj?.storeId || '';
+      activeChatStoreLabel = getCachedStoreName(dealerUid, storeName || reqObj?.storeName || '') || storeName || 'Store';
+
+      if (chatModalTitle) {
+        chatModalTitle.textContent = `Chat with ${activeChatStoreLabel}`;
+      }
+      if (chatModal) {
+        chatModal.style.display = 'flex';
+        chatModal.classList.add('active');
+      }
+
+      if (dealerUid) {
+        getEffectiveStoreName(dealerUid, {
+          swapStoreName: storeName || reqObj?.storeName || '',
+          fallback: activeChatStoreLabel
+        }).then((resolved) => {
+          if (resolved && isSpecificStoreName(resolved) && resolved !== activeChatStoreLabel) {
+            activeChatStoreLabel = resolved;
+            if (chatModalTitle) chatModalTitle.textContent = `Chat with ${resolved}`;
+            if (lastModalChatDocs && lastModalChatDocs.length > 0) {
+              renderModalChatMessages(lastModalChatDocs);
+            }
+          }
+        }).catch(() => {});
+      }
+
+      if (chatUnsubscribe) chatUnsubscribe();
+
+      try {
+        const msgsQuery = query(
+          collection(db, 'swapRequests', requestId, 'messages'),
+          orderBy('createdAt', 'asc')
+        );
+        chatUnsubscribe = onSnapshot(msgsQuery, (snapshot) => {
+          if (snapshot.empty) {
+            lastModalChatDocs = [];
+            chatMessagesContainer.innerHTML = `
+              <div style="text-align:center;padding:32px 16px;color:var(--text-muted);font-size:0.84rem;">
+                <div style="font-size:1.8rem;margin-bottom:6px;">💬</div>
+                <strong>Start a direct conversation</strong>
+                <p style="color:var(--text-faint);font-size:0.78rem;margin-top:4px;">Ask about device condition, battery, or notify the hub when arriving.</p>
+              </div>
+            `;
+            return;
+          }
+          lastModalChatDocs = snapshot.docs;
+          renderModalChatMessages(lastModalChatDocs);
+        }, (err) => {
+          console.warn('[Chat] Snapshot listener error:', err.message);
+        });
+      } catch (e) {
+        console.warn('[Chat] Init error:', e.message);
+      }
+    }
+
+    closeChatModal?.addEventListener('click', () => {
+      chatModal.style.display = 'none';
+      chatModal.classList.remove('active');
+      if (chatUnsubscribe) { chatUnsubscribe(); chatUnsubscribe = null; }
+    });
+
+    chatModal?.addEventListener('click', (e) => {
+      if (e.target === chatModal) {
+        chatModal.style.display = 'none';
+        chatModal.classList.remove('active');
+        if (chatUnsubscribe) { chatUnsubscribe(); chatUnsubscribe = null; }
+      }
+    });
+
+    chatMessageForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = (chatInputText.value || '').trim();
+      if (!text || !activeChatRequestId) return;
+      const sendBtn = chatMessageForm.querySelector('button[type="submit"]');
+      if (sendBtn) setButtonLoading(sendBtn, true, 'Sending...');
+      chatInputText.value = '';
+
+      try {
+        await addDoc(collection(db, 'swapRequests', activeChatRequestId, 'messages'), {
+          requestId: activeChatRequestId,
+          senderUid: auth.currentUser ? auth.currentUser.uid : currentUserId,
+          senderName: currentUserName,
+          senderRole: 'customer',
+          text,
+          type: 'text',
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        alert('Could not send message: ' + err.message);
+      } finally {
+        if (sendBtn) setButtonLoading(sendBtn, false);
+      }
+    });
+
+    // Quick replies chips
+    document.querySelectorAll('.chat-quick-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (chatInputText) {
+          chatInputText.value = pill.dataset.msg;
+          chatInputText.focus();
+        }
+      });
+    });
+
+    // =========================================================================
+    // RATING & REVIEW CONTROLLER
+    // =========================================================================
+    const reviewModal = document.getElementById('reviewModal');
+    const closeReviewModal = document.getElementById('closeReviewModal');
+    const reviewForm = document.getElementById('reviewForm');
+    const reviewRequestId = document.getElementById('reviewRequestId');
+    const reviewStoreId = document.getElementById('reviewStoreId');
+    const reviewStorePrompt = document.getElementById('reviewStorePrompt');
+    const starRatingLabel = document.getElementById('starRatingLabel');
+    let selectedRating = 5;
+
+    const STAR_LABELS = {
+      1: '1 Star - Poor Experience',
+      2: '2 Stars - Below Average',
+      3: '3 Stars - Satisfactory',
+      4: '4 Stars - Very Good Store',
+      5: '5 Stars - Excellent Swap!'
+    };
+
+    function updateStarsUI(rating) {
+      selectedRating = rating;
+      if (starRatingLabel) starRatingLabel.textContent = STAR_LABELS[rating] || `${rating} Stars`;
+      document.querySelectorAll('.star-rate-btn').forEach(b => {
+        const starNum = parseInt(b.dataset.star, 10);
+        b.style.color = starNum <= rating ? '#F59E0B' : 'rgba(255,255,255,0.2)';
+      });
+    }
+
+    document.querySelectorAll('.star-rate-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = parseInt(btn.dataset.star, 10);
+        updateStarsUI(r);
+      });
+    });
+
+    function openReviewModal(requestId, storeId, storeName) {
+      if (reviewRequestId) reviewRequestId.value = requestId;
+      if (reviewStoreId) reviewStoreId.value = storeId || '';
+      if (reviewStorePrompt) reviewStorePrompt.textContent = `How was your swap experience with ${storeName || 'this store'}?`;
+      updateStarsUI(5);
+      const commentInput = document.getElementById('reviewComment');
+      if (commentInput) commentInput.value = '';
+      if (reviewModal) {
+        reviewModal.style.display = 'flex';
+        reviewModal.classList.add('active');
+      }
+    }
+
+    closeReviewModal?.addEventListener('click', () => {
+      if (reviewModal) {
+        reviewModal.style.display = 'none';
+        reviewModal.classList.remove('active');
+      }
+    });
+
+    reviewModal?.addEventListener('click', (e) => {
+      if (e.target === reviewModal) {
+        reviewModal.style.display = 'none';
+        reviewModal.classList.remove('active');
+      }
+    });
+
+    reviewForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const requestId = reviewRequestId.value;
+      const storeId = reviewStoreId.value;
+      const comment = document.getElementById('reviewComment').value.trim();
+      const submitBtn = document.getElementById('btnSubmitReview');
+
+      if (!requestId || !comment) return;
+      if (submitBtn) setButtonLoading(submitBtn, true, 'Submitting Review...');
+
+      try {
+        await createReviewBackend({
+          requestId,
+          storeId,
+          rating: selectedRating,
+          comment,
+          authorName: currentUserName
+        });
+        alert('★ Thank you! Your verified review has been submitted.');
+        reviewModal.style.display = 'none';
+        reviewModal.classList.remove('active');
+      } catch (err) {
+        alert('Review submission failed: ' + err.message);
+      } finally {
+        if (submitBtn) setButtonLoading(submitBtn, false);
+      }
+    });
+
+    // Tab switching between Swap Proposals and My Trade-In Phones
+    const tabBtnProposals = document.getElementById('tabBtnProposals');
+    const tabBtnDevices = document.getElementById('tabBtnDevices');
+    const proposalsViewContainer = document.getElementById('proposalsViewContainer');
+    const devicesViewContainer = document.getElementById('devicesViewContainer');
+    const tabCountProposals = document.getElementById('tabCountProposals');
+    const tabCountDevices = document.getElementById('tabCountDevices');
+    const btnAddDeviceHeaderBtn = document.getElementById('btnAddDeviceHeaderBtn');
+
+    function switchViewTab(tab) {
+      if (tab === 'devices') {
+        if (tabBtnDevices) tabBtnDevices.classList.add('active');
+        if (tabBtnProposals) tabBtnProposals.classList.remove('active');
+        if (devicesViewContainer) devicesViewContainer.style.display = 'block';
+        if (proposalsViewContainer) proposalsViewContainer.style.display = 'none';
+        renderMyDevices();
+      } else {
+        if (tabBtnProposals) tabBtnProposals.classList.add('active');
+        if (tabBtnDevices) tabBtnDevices.classList.remove('active');
+        if (proposalsViewContainer) proposalsViewContainer.style.display = 'block';
+        if (devicesViewContainer) devicesViewContainer.style.display = 'none';
+        renderSwaps();
+      }
+    }
+
+    if (tabBtnProposals) {
+      tabBtnProposals.addEventListener('click', () => switchViewTab('proposals'));
+    }
+    if (tabBtnDevices) {
+      tabBtnDevices.addEventListener('click', () => switchViewTab('devices'));
+    }
+
+    // =========================================================================
+    // MY LISTED TRADE-IN DEVICES CONTROLLER
+    // =========================================================================
+    const userDevicesListContainer = document.getElementById('userDevicesListContainer');
+
+    async function renderMyDevices() {
+      let devices = [];
+      try {
+        devices = await NaijaSwapData.getUserDevicesRemote(currentUserId);
+      } catch (_) {
+        devices = NaijaSwapData.getUserDevices(currentUserId) || [];
+      }
+      if (tabCountDevices) tabCountDevices.textContent = devices.length;
+
+      if (!userDevicesListContainer) return;
+
+      if (devices.length === 0) {
+        userDevicesListContainer.innerHTML = `
+          <div class="empty-state-box" id="emptyDevicesState" style="text-align: center; padding: 48px 20px; background: rgba(255, 255, 255, 0.02); border: 1.5px dashed var(--glass-border); border-radius: var(--radius-xl);">
+            <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(0, 210, 106, 0.12); border: 1px solid var(--emerald-border); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 16px auto;">
+              📱
+            </div>
+            <h3 style="color: #FFF; font-weight: 800; font-size: 1.25rem; margin-bottom: 8px;">No Trade-In Phone Listed Yet</h3>
+            <p style="font-size: 0.88rem; color: var(--text-dim); max-width: 440px; margin: 0 auto 24px auto; line-height: 1.6;">
+              List your phone once with its specifications, battery health, and inspection photos. You will then be able to trade it in for any verified phone across the marketplace in one click!
+            </p>
+            <button type="button" class="btn-primary-action" id="btnEmptyAddDevice" style="padding: 12px 28px; font-weight: 700; margin: 0 auto; display: inline-flex; align-items: center; gap: 8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>+ List Your Phone Now</span>
+            </button>
+          </div>
+        `;
+
+        const btnEmpty = document.getElementById('btnEmptyAddDevice');
+        if (btnEmpty) btnEmpty.addEventListener('click', openAddDeviceModal);
+        return;
+      }
+
+      let html = '<div class="swaps-cards-stack fade-in-content">';
+      devices.forEach(dev => {
+        const photos = Array.isArray(dev.deviceMedia) ? dev.deviceMedia : [];
+        const mainPhoto = photos[0]?.dataUrl || '';
+        const createdDate = dev.createdAt ? new Date(dev.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recently';
+        const estVal = dev.estimatedValue || (NaijaSwapData.calculateTopUp(null, dev).userTradeInCredit) || 0;
+
+        const triage = dev.conditionTriage || {};
+        const triagePills = [];
+        if (triage.powerAndScreen !== false) triagePills.push('<span style="color: var(--emerald-400);">✓ Display Working</span>');
+        if (triage.screenGlass === false) triagePills.push('<span style="color: var(--emerald-400);">✓ No Screen Cracks</span>');
+        if (triage.bodyAndHousing === false) triagePills.push('<span style="color: var(--emerald-400);">✓ Clean Housing</span>');
+        if (triage.hardwareFunctionality !== false) triagePills.push('<span style="color: var(--emerald-400);">✓ Cameras & FaceID OK</span>');
+        if (dev.repairHistory) triagePills.push(`<span style="color: var(--cyan-400);">🔧 ${escapeHtml(dev.repairHistory)}</span>`);
+        if (dev.inclusions && dev.inclusions !== 'Device Only') triagePills.push(`<span style="color: #fbbf24;">📦 ${escapeHtml(dev.inclusions)}</span>`);
+
+        html += `
+          <div class="swap-tracker-card" data-device-id="${escapeHtml(dev.id)}">
+            <!-- Top Bar -->
+            <div class="swap-card-topbar">
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <span class="swap-id-tag">SAVED TRADE-IN DEVICE</span>
+                <span class="swap-date-text">• Added ${createdDate}</span>
+              </div>
+              <span class="status-badge status-accepted" style="background: rgba(0,210,106,0.12); color: var(--emerald-400); border-color: var(--emerald-border);">
+                Ready for Swap
+              </span>
+            </div>
+
+            <!-- Device Specs Header -->
+            <div style="display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap;">
+              <div style="width: 64px; height: 64px; border-radius: var(--radius-md); background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; font-size: 2rem; flex-shrink: 0; overflow: hidden;">
+                ${mainPhoto ? `<img src="${escapeHtml(mainPhoto)}" alt="${escapeHtml(dev.model)}" style="width:100%;height:100%;object-fit:cover;">` : '📱'}
+              </div>
+              <div style="flex: 1; min-width: 200px;">
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: #FFF; margin: 0 0 4px 0;">${escapeHtml(dev.brand || '')} ${escapeHtml(dev.model)}</h3>
+                <div style="display: flex; gap: 8px; font-size: 0.82rem; color: var(--text-dim); flex-wrap: wrap; align-items: center;">
+                  <span style="background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 6px; color: #FFF; font-weight: 600;">${escapeHtml(dev.storageCapacity || dev.storage || '128GB')}</span>
+                  ${dev.color ? `<span style="background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 6px; color: #FFF; font-weight: 600;">${escapeHtml(dev.color)}</span>` : ''}
+                  ${dev.ram ? `<span style="background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 6px; color: #FFF; font-weight: 600;">${escapeHtml(dev.ram)} RAM</span>` : ''}
+                  <span style="color: var(--emerald-400); font-weight: 700;">🔋 ${escapeHtml(dev.batteryHealth || '90%')} Battery</span>
+                  <span style="background: rgba(0,210,106,0.1); border: 1px solid var(--emerald-border); color: var(--emerald-400); padding: 2px 8px; border-radius: 6px; font-weight: 600; font-size: 0.76rem;">${escapeHtml(dev.carrierLock || 'Factory Unlocked')}</span>
+                  <span style="color: var(--cyan-400); font-weight: 600;">• ${escapeHtml(dev.condition || 'Excellent')}</span>
+                </div>
+                <div style="margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 210, 106, 0.1); border: 1.5px solid var(--emerald-border); border-radius: var(--radius-md); padding: 6px 12px;">
+                  <span style="font-size: 0.95rem;">✨</span>
+                  <div>
+                    <span style="font-size: 0.70rem; color: var(--text-dim); display: block; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">AI Market Trade-In Value</span>
+                    <strong style="font-size: 1.05rem; color: var(--emerald-400); font-weight: 800;">₦${Number(estVal).toLocaleString()}</strong>
+                  </div>
+                </div>
+                ${dev.imeiNumber ? `
+                  <div style="font-size: 0.76rem; color: var(--text-faint); margin-top: 6px; font-family: monospace;">
+                    IMEI: ${escapeHtml(dev.imeiNumber)}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Triage Checks Summary -->
+            ${triagePills.length > 0 ? `
+              <div style="background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 14px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; font-weight: 600;">
+                ${triagePills.join('<span style="color: var(--text-faint);">|</span>')}
+              </div>
+            ` : ''}
+
+            <!-- Attached Media Previews -->
+            ${photos.length > 0 ? `
+              <div style="margin-bottom: 16px;">
+                <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;">
+                  Inspection Photos & Videos (${photos.length} files)
+                </span>
+                <div class="swap-thumbnails-row">
+                  ${photos.map((media, idx) => `
+                    <div class="swap-thumb-item">
+                      ${media.isVideo ? `
+                        <video src="${escapeHtml(media.dataUrl)}"></video>
+                        <span class="swap-thumb-video-badge">▶ Video</span>
+                      ` : `
+                        <img src="${escapeHtml(media.dataUrl)}" alt="Device photo ${idx + 1}">
+                      `}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Actions Footer -->
+            <div class="swap-actions-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <button type="button" class="btn-action-sm btn-delete-device" data-id="${escapeHtml(dev.id)}" style="background: rgba(244,63,94,0.08); border: 1px solid var(--rose-border); color: var(--rose-400); padding: 8px 16px; border-radius: var(--radius-md); font-weight: 600; cursor: pointer;">
+                Delete Phone
+              </button>
+
+              <a href="dashboard.html" class="btn-primary-action" style="text-decoration: none; padding: 8px 18px; font-size: 0.86rem; font-weight: 700; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 6px;">
+                <span>Browse Phones to Swap &rarr;</span>
+              </a>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      userDevicesListContainer.innerHTML = html;
+
+      // Bind delete device buttons
+      userDevicesListContainer.querySelectorAll('.btn-delete-device').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const devId = e.currentTarget.dataset.id;
+          if (confirm('Are you sure you want to remove this listed phone?')) {
+            NaijaSwapData.deleteUserDevice(devId, currentUserId);
+            renderMyDevices();
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // ADD DEVICE MODAL & FORM CONTROLLER
+    // =========================================================================
+    const addDeviceModal = document.getElementById('addDeviceModal');
+    const closeAddDeviceModal = document.getElementById('closeAddDeviceModal');
+    const btnCancelAddDevice = document.getElementById('btnCancelAddDevice');
+    const addDeviceForm = document.getElementById('addDeviceForm');
+
+    const deviceBrand = document.getElementById('deviceBrand');
+    const deviceModel = document.getElementById('deviceModel');
+    const deviceStorage = document.getElementById('deviceStorage');
+    const deviceRamGroup = document.getElementById('deviceRamGroup');
+    const deviceBatteryHint = document.getElementById('deviceBatteryHint');
+    const deviceCustomBrandGroup = document.getElementById('deviceCustomBrandGroup');
+    const deviceCustomBrand = document.getElementById('deviceCustomBrand');
+    const deviceCustomModelGroup = document.getElementById('deviceCustomModelGroup');
+    const deviceCustomModel = document.getElementById('deviceCustomModel');
+    const deviceCustomStorageGroup = document.getElementById('deviceCustomStorageGroup');
+    const deviceCustomStorage = document.getElementById('deviceCustomStorage');
+
+    const deviceDropzone = document.getElementById('deviceDropzone');
+    const deviceMediaInput = document.getElementById('deviceMediaInput');
+    const deviceUploadProgress = document.getElementById('deviceUploadProgress');
+    const deviceProgressFill = document.getElementById('deviceProgressFill');
+    const devicePreviewsGrid = document.getElementById('devicePreviewsGrid');
+    const deviceMediaCounter = document.getElementById('deviceMediaCounter');
+
+    const devTriage = {
+      powerAndScreen: true,
+      screenGlass: false,
+      bodyAndHousing: false,
+      hardwareFunctionality: true
+    };
+
+    let devUploadedFiles = [];
+
+    function openAddDeviceModal() {
+      if (addDeviceModal) {
+        const phoneInput = document.getElementById('deviceContactPhone');
+        if (phoneInput && !phoneInput.value) {
+          const cachedUser = (() => {
+            try { return JSON.parse(localStorage.getItem('naijaswap_user') || '{}'); } catch (_) { return {}; }
+          })();
+          const p = getUserPhone(auth.currentUser || cachedUser) || localStorage.getItem('naijaswap_user_whatsapp_' + currentUserId) || '';
+          if (p) phoneInput.value = p;
+        }
+        addDeviceModal.style.display = 'flex';
+        addDeviceModal.classList.add('active');
+        updateLiveDevValuation();
+      }
+    }
+
+    function updateLiveDevValuation() {
+      const brand = (deviceBrand?.value === 'Other' && deviceCustomBrand?.value.trim()) 
+        ? deviceCustomBrand.value.trim() 
+        : (deviceBrand?.value || 'Apple');
+      const isCustomModel = deviceModel?.value === 'Other Model' || deviceModel?.value === 'Other Smartphone';
+      const model = (isCustomModel && deviceCustomModel?.value.trim()) 
+        ? deviceCustomModel.value.trim() 
+        : (deviceModel?.value || '');
+      const storage = (deviceStorage?.value === 'Other' && deviceCustomStorage?.value.trim())
+        ? deviceCustomStorage.value.trim()
+        : (deviceStorage?.value || '128GB');
+      const batVal = parseInt(document.getElementById('deviceBatteryHealth')?.value, 10) || 90;
+      const carrierLock = document.getElementById('deviceCarrierLock')?.value || 'Factory Unlocked';
+
+      const modelLabel = document.getElementById('devLiveValuationModel');
+      const amountLabel = document.getElementById('devLiveValuationAmount');
+      const breakdownLabel = document.getElementById('devLiveValuationBreakdown');
+
+      if (!model || model.includes('--')) {
+        if (modelLabel) modelLabel.textContent = 'Select brand & model above';
+        if (amountLabel) amountLabel.textContent = '₦0';
+        if (breakdownLabel) {
+          breakdownLabel.textContent = 'Live market index across Computer Village & Banex';
+          breakdownLabel.style.color = 'var(--text-dim)';
+        }
+        return;
+      }
+
+      const triagePayload = {
+        powerAndScreen: devTriage.powerAndScreen,
+        screenGlass: devTriage.screenGlass,
+        bodyAndHousing: devTriage.bodyAndHousing,
+        hardwareFunctionality: devTriage.hardwareFunctionality,
+        batteryHealth: batVal,
+        carrierLock
+      };
+
+      const cond = !triagePayload.powerAndScreen || !triagePayload.hardwareFunctionality
+        ? 'Damaged'
+        : triagePayload.screenGlass || triagePayload.bodyAndHousing
+          ? 'Fair'
+          : 'Excellent';
+
+      const calc = NaijaSwapData.calculateTopUp(null, {
+        brand,
+        model,
+        storage,
+        condition: cond,
+        batteryHealth: `${batVal}%`,
+        carrierLock,
+        conditionTriage: triagePayload
+      });
+
+      const estVal = calc.userTradeInCredit || 0;
+      if (modelLabel) modelLabel.textContent = `${brand} ${model} (${storage})`;
+      if (amountLabel) amountLabel.textContent = '₦' + estVal.toLocaleString();
+      if (breakdownLabel) {
+        const deductions = calc.deductionsApplied || [];
+        if (deductions.length > 0) {
+          breakdownLabel.textContent = `Applied factors: ${deductions.join(' • ')}`;
+          breakdownLabel.style.color = 'var(--amber-400)';
+        } else {
+          breakdownLabel.textContent = `Clean Grade A market value in Computer Village & Banex hubs (${carrierLock})`;
+          breakdownLabel.style.color = 'var(--text-dim)';
+        }
+      }
+    }
+
+    function closeAddDeviceModalFn() {
+      if (addDeviceModal) {
+        addDeviceModal.style.display = 'none';
+        addDeviceModal.classList.remove('active');
+      }
+    }
+
+    if (btnAddDeviceHeaderBtn) {
+      btnAddDeviceHeaderBtn.addEventListener('click', openAddDeviceModal);
+    }
+    const mobileNavSwapCta = document.getElementById('mobileNavSwapCta');
+    if (mobileNavSwapCta) {
+      mobileNavSwapCta.addEventListener('click', openAddDeviceModal);
+    }
+    if (closeAddDeviceModal) {
+      closeAddDeviceModal.addEventListener('click', closeAddDeviceModalFn);
+    }
+    if (btnCancelAddDevice) {
+      btnCancelAddDevice.addEventListener('click', closeAddDeviceModalFn);
+    }
+    if (addDeviceModal) {
+      addDeviceModal.addEventListener('click', (e) => {
+        if (e.target === addDeviceModal) closeAddDeviceModalFn();
+      });
+    }
+
+    function updateDevMediaCounter() {
+      if (deviceMediaCounter) {
+        deviceMediaCounter.textContent = `${devUploadedFiles.length} / 5 files`;
+      }
+    }
+
+    function initAddDeviceForm() {
+      if (!deviceBrand) return;
+
+      const brands = NaijaSwapData.getBrands();
+      deviceBrand.innerHTML = '<option value="" disabled selected>-- Select Brand --</option>' +
+        brands.map(b => `<option value="${b}">${b}</option>`).join('') +
+        '';
+
+      deviceBrand.addEventListener('change', () => {
+        const brand = deviceBrand.value;
+        if (brand === 'Other') {
+          if (deviceCustomBrandGroup) deviceCustomBrandGroup.style.display = 'block';
+          deviceModel.disabled = false;
+          deviceModel.innerHTML = '<option value="Other Smartphone" selected>Other Smartphone (Type below)</option>';
+          if (deviceCustomModelGroup) deviceCustomModelGroup.style.display = 'block';
+        } else {
+          if (deviceCustomBrandGroup) deviceCustomBrandGroup.style.display = 'none';
+          const models = NaijaSwapData.getModelsForBrand(brand);
+          deviceModel.disabled = false;
+          if (models.length > 0) {
+            deviceModel.innerHTML = '<option value="" disabled selected>-- Select Model --</option>' +
+              models.map(m => `<option value="${m}">${m}</option>`).join('') +
+              '<option value="Other Model">Other Model (Type custom)</option>';
+          } else {
+            deviceModel.innerHTML = '<option value="Other Smartphone" selected>Other Smartphone</option>';
+          }
+          if (deviceCustomModelGroup) deviceCustomModelGroup.style.display = 'none';
+        }
+
+        const isAndroid = NaijaSwapData.isAndroid(brand);
+        if (deviceRamGroup) {
+          deviceRamGroup.style.display = isAndroid ? 'block' : 'none';
+        }
+        if (deviceBatteryHint) {
+          deviceBatteryHint.textContent = isAndroid 
+            ? 'Estimate approximate battery health capacity %'
+            : 'Settings > Battery > Battery Health (Maximum Capacity %)';
+        }
+      });
+
+      deviceModel.addEventListener('change', () => {
+        const val = deviceModel.value;
+        if (val === 'Other Model' || val === 'Other Smartphone') {
+          if (deviceCustomModelGroup) deviceCustomModelGroup.style.display = 'block';
+        } else {
+          if (deviceCustomModelGroup) deviceCustomModelGroup.style.display = 'none';
+        }
+        updateLiveDevValuation();
+      });
+
+      if (deviceStorage) {
+        deviceStorage.addEventListener('change', () => {
+          if (deviceStorage.value === 'Other') {
+            if (deviceCustomStorageGroup) deviceCustomStorageGroup.style.display = 'block';
+          } else {
+            if (deviceCustomStorageGroup) deviceCustomStorageGroup.style.display = 'none';
+          }
+          updateLiveDevValuation();
+        });
+      }
+
+      deviceBrand.addEventListener('change', updateLiveDevValuation);
+      document.getElementById('deviceBatteryHealth')?.addEventListener('input', updateLiveDevValuation);
+      document.getElementById('deviceCarrierLock')?.addEventListener('change', updateLiveDevValuation);
+      deviceCustomBrand?.addEventListener('input', updateLiveDevValuation);
+      deviceCustomModel?.addEventListener('input', updateLiveDevValuation);
+      deviceCustomStorage?.addEventListener('input', updateLiveDevValuation);
+
+      // Segmented Triage Switches
+      setupDevSegmentedSwitch('switchDevPowerScreen', 'powerAndScreen', true);
+      setupDevSegmentedSwitch('switchDevScreenGlass', 'screenGlass', false);
+      setupDevSegmentedSwitch('switchDevBodyHousing', 'bodyAndHousing', false);
+      setupDevSegmentedSwitch('switchDevHardware', 'hardwareFunctionality', true);
+
+      // Media Dropzone
+      if (deviceDropzone && deviceMediaInput) {
+        deviceDropzone.addEventListener('click', () => deviceMediaInput.click());
+        deviceMediaInput.addEventListener('change', (e) => handleDevMediaFiles(e.target.files));
+
+        deviceDropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          deviceDropzone.classList.add('dragover');
+        });
+        deviceDropzone.addEventListener('dragleave', () => {
+          deviceDropzone.classList.remove('dragover');
+        });
+        deviceDropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          deviceDropzone.classList.remove('dragover');
+          handleDevMediaFiles(e.dataTransfer.files);
+        });
+      }
+
+      // Add Device Form Submit
+      if (addDeviceForm) {
+        addDeviceForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const submitBtn = document.getElementById('btnSubmitAddDevice');
+          if (submitBtn) setButtonLoading(submitBtn, true, 'Saving Phone to Cloud Database...');
+
+          try {
+            const brand = (deviceBrand.value === 'Other' && deviceCustomBrand?.value.trim()) 
+              ? deviceCustomBrand.value.trim() 
+              : deviceBrand.value;
+            const isCustomModel = deviceModel.value === 'Other Model' || deviceModel.value === 'Other Smartphone';
+            const model = (isCustomModel && deviceCustomModel?.value.trim()) 
+              ? deviceCustomModel.value.trim() 
+              : deviceModel.value;
+
+            if (!brand || !model || model.includes('--')) {
+              alert('Please select or specify your phone Brand and Model.');
+              if (submitBtn) setButtonLoading(submitBtn, false);
+              return;
+            }
+
+            const storageCapacity = (deviceStorage.value === 'Other' && deviceCustomStorage?.value.trim())
+              ? deviceCustomStorage.value.trim()
+              : deviceStorage.value;
+            const color = document.getElementById('deviceColor')?.value.trim() || 'Standard';
+            const ram = (NaijaSwapData.isAndroid(brand) && document.getElementById('deviceRam')) 
+              ? document.getElementById('deviceRam').value 
+              : '';
+            const imeiNumber = document.getElementById('deviceImei')?.value.trim() || '';
+            const contactPhone = document.getElementById('deviceContactPhone')?.value.trim() || '';
+            if (contactPhone && currentUserId && currentUserId !== 'user_guest') {
+              try {
+                localStorage.setItem('naijaswap_user_whatsapp_' + currentUserId, contactPhone);
+                localStorage.setItem('naijaswap_phone_' + currentUserId, contactPhone);
+              } catch (_) {}
+            }
+            const batteryHealth = parseInt(document.getElementById('deviceBatteryHealth')?.value) || 90;
+            const carrierLock = document.getElementById('deviceCarrierLock')?.value || 'Factory Unlocked';
+            const repairHistory = document.getElementById('deviceRepairHistory')?.value || 'All Original (Never Repaired)';
+            const inclusions = document.getElementById('deviceInclusions')?.value || 'Device Only';
+            const accountCleanCheck = document.getElementById('deviceAccountCleanCheck')?.checked !== false;
+
+            const triagePayload = {
+              powerAndScreen: devTriage.powerAndScreen,
+              screenGlass: devTriage.screenGlass,
+              bodyAndHousing: devTriage.bodyAndHousing,
+              hardwareFunctionality: devTriage.hardwareFunctionality,
+              batteryHealth,
+              carrierLock,
+              repairHistory,
+              inclusions,
+              accountCleanCheck
+            };
+
+            const condition = !triagePayload.powerAndScreen || !triagePayload.hardwareFunctionality
+              ? 'Damaged'
+              : triagePayload.screenGlass || triagePayload.bodyAndHousing
+                ? 'Fair'
+                : 'Excellent';
+
+            // Upload any local base64 images to Cloudinary so permanent HTTPS URLs persist in Firestore
+            let uploadedMedia = [];
+            if (devUploadedFiles && devUploadedFiles.length > 0) {
+              for (const f of devUploadedFiles) {
+                if (f.dataUrl && (f.dataUrl.startsWith('https://') || f.dataUrl.startsWith('http://'))) {
+                  uploadedMedia.push(f);
+                } else if (f.dataUrl && f.dataUrl.startsWith('data:')) {
+                  try {
+                    const cloudUrl = await uploadToCloudinary(f.dataUrl, `naijaswap/${currentUserId || 'swapper'}/devices`);
+                    uploadedMedia.push({ ...f, dataUrl: cloudUrl || f.dataUrl });
+                  } catch (upErr) {
+                    console.warn('[MySwaps] Cloudinary upload notice:', upErr);
+                    uploadedMedia.push(f);
+                  }
+                } else {
+                  uploadedMedia.push(f);
+                }
+              }
+            }
+
+            const activeUid = (typeof auth !== 'undefined' && auth.currentUser ? auth.currentUser.uid : null) || currentUserId;
+            await NaijaSwapData.addUserDevice(activeUid, {
+              brand,
+              model,
+              storageCapacity,
+              color,
+              ram,
+              condition,
+              batteryHealth: `${batteryHealth}%`,
+              carrierLock,
+              repairHistory,
+              inclusions,
+              accountCleanCheck,
+              imeiNumber,
+              conditionTriage: triagePayload,
+              deviceMedia: uploadedMedia,
+              contactPhone
+            });
+
+            addDeviceForm.reset();
+            devUploadedFiles = [];
+            if (devicePreviewsGrid) devicePreviewsGrid.innerHTML = '';
+            if (deviceCustomBrandGroup) deviceCustomBrandGroup.style.display = 'none';
+            if (deviceCustomModelGroup) deviceCustomModelGroup.style.display = 'none';
+            if (deviceCustomStorageGroup) deviceCustomStorageGroup.style.display = 'none';
+            updateDevMediaCounter();
+
+            closeAddDeviceModalFn();
+            switchViewTab('devices');
+            await renderMyDevices();
+          } catch (err) {
+            console.error('[MySwaps] Failed to list phone:', err);
+            alert(err.message || 'Could not list phone. Please try again.');
+          } finally {
+            if (submitBtn) setButtonLoading(submitBtn, false);
+          }
+        });
+      }
+    }
+
+    function setupDevSegmentedSwitch(switchId, triageKey, positiveIsYes) {
+      const container = document.getElementById(switchId);
+      if (!container) return;
+      const btns = container.querySelectorAll('.segmented-option-btn');
+
+      btns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          btns.forEach(b => b.classList.remove('active-yes', 'active-no'));
+          const val = btn.dataset.val === 'yes';
+          devTriage[triageKey] = val;
+
+          if (positiveIsYes) {
+            btn.classList.add(val ? 'active-yes' : 'active-no');
+          } else {
+            btn.classList.add(val ? 'active-no' : 'active-yes');
+          }
+          updateLiveDevValuation();
+        });
+      });
+    }
+
+    function handleDevMediaFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const remainingSlots = 5 - devUploadedFiles.length;
+      if (remainingSlots <= 0) {
+        alert('You can only upload up to 5 photos and videos.');
+        return;
+      }
+
+      const filesToAdd = Array.from(fileList).slice(0, remainingSlots);
+
+      if (deviceUploadProgress && deviceProgressFill) {
+        deviceUploadProgress.style.display = 'block';
+        deviceProgressFill.style.width = '0%';
+        setTimeout(() => { deviceProgressFill.style.width = '60%'; }, 100);
+        setTimeout(() => { deviceProgressFill.style.width = '100%'; }, 250);
+        setTimeout(() => { deviceUploadProgress.style.display = 'none'; }, 400);
+      }
+
+      filesToAdd.forEach(file => {
+        const reader = new FileReader();
+        const isVideo = file.type.startsWith('video/');
+        reader.onload = (e) => {
+          const fileData = {
+            name: file.name,
+            size: (file.size < 1024 * 1024) ? `${(file.size / 1024).toFixed(0)} KB` : `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+            type: file.type,
+            isVideo,
+            dataUrl: e.target.result
+          };
+          devUploadedFiles.push(fileData);
+          updateDevMediaCounter();
+          renderDevPreviewItem(fileData, devUploadedFiles.length - 1);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderDevPreviewItem(fileData, index) {
+      const card = document.createElement('div');
+      card.className = 'preview-item-card';
+
+      if (fileData.isVideo) {
+        card.innerHTML = `
+          <div class="preview-video-box" style="width: 80px; height: 80px; background: rgba(0,0,0,0.5); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <span style="font-size: 1.5rem;">🎥</span>
+            <span style="font-size: 0.68rem; color: #FFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70px;">${escapeHtml(fileData.name)}</span>
+          </div>
+          <button type="button" class="preview-remove-btn" title="Remove" style="position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #EF4444; color: #FFF; border: none; cursor: pointer; font-size: 0.8rem; line-height: 1;">&times;</button>
+        `;
+      } else {
+        card.innerHTML = `
+          <div style="position: relative; width: 80px; height: 80px; border-radius: 8px; overflow: hidden; border: 1px solid var(--glass-border);">
+            <img src="${fileData.dataUrl}" alt="${escapeHtml(fileData.name)}" style="width: 100%; height: 100%; object-fit: cover;">
+            <button type="button" class="preview-remove-btn" title="Remove" style="position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.7); color: #FFF; border: none; cursor: pointer; font-size: 0.8rem; line-height: 1;">&times;</button>
+          </div>
+        `;
+      }
+
+      card.querySelector('.preview-remove-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        devUploadedFiles = devUploadedFiles.filter((_, i) => i !== index);
+        refreshDevPreviews();
+      });
+
+      if (devicePreviewsGrid) devicePreviewsGrid.appendChild(card);
+    }
+
+    function refreshDevPreviews() {
+      if (devicePreviewsGrid) devicePreviewsGrid.innerHTML = '';
+      devUploadedFiles.forEach((item, idx) => {
+        renderDevPreviewItem(item, idx);
+      });
+      updateDevMediaCounter();
+    }
+
+    // Filter bar tab listeners
+    if (swapFilterBar) {
+      swapFilterBar.querySelectorAll('.swap-filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          swapFilterBar.querySelectorAll('.swap-filter-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          currentFilterStatus = pill.dataset.status;
+          renderSwaps();
+        });
+      });
+    }
+
+    // User Dropdown & Notifications
+    if (userMenuBtn && userDropdown) {
+      userMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userDropdown.classList.toggle('active');
+      });
+      document.addEventListener('click', () => userDropdown.classList.remove('active'));
+    }
+
+    // Notification modal fallback
+    if (notifBtn && notifModal) {
+      notifBtn.addEventListener('click', () => notifModal.classList.add('active'));
+    }
+    if (closeNotifModal && notifModal) {
+      closeNotifModal.addEventListener('click', () => notifModal.classList.remove('active'));
+      notifModal.addEventListener('click', (e) => {
+        if (e.target === notifModal) notifModal.classList.remove('active');
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Initial load
+    initAddDeviceForm();
+    renderSwaps();
+    renderMyDevices();
+  </script>
+</body>
+</html>
