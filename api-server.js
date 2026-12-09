@@ -24,6 +24,29 @@ const DEALER_LEADER_ANNUAL_PRICE_NAIRA = 249000;
 const DEALER_LEADER_ANNUAL_PRICE_KOBO = 24900000;
 const STARTER_MAX_ACTIVE_LISTINGS = 5;
 
+const SUBSCRIPTION_CATALOG = {
+  premium: {
+    monthly: { naira: DEALER_PREMIUM_MONTHLY_PRICE_NAIRA, kobo: DEALER_PREMIUM_MONTHLY_PRICE_KOBO, days: 30, label: 'Premium (Monthly)' },
+    annual: { naira: DEALER_PREMIUM_ANNUAL_PRICE_NAIRA, kobo: DEALER_PREMIUM_ANNUAL_PRICE_KOBO, days: 365, label: 'Premium (Annual)' }
+  },
+  leader: {
+    monthly: { naira: DEALER_LEADER_MONTHLY_PRICE_NAIRA, kobo: DEALER_LEADER_MONTHLY_PRICE_KOBO, days: 30, label: 'Market Leader (Monthly)' },
+    annual: { naira: DEALER_LEADER_ANNUAL_PRICE_NAIRA, kobo: DEALER_LEADER_ANNUAL_PRICE_KOBO, days: 365, label: 'Market Leader (Annual)' }
+  }
+};
+
+function resolveSubscriptionPlan({ amountKobo = null, plan = '', billingCycle = '' } = {}) {
+  const kobo = Number(amountKobo);
+  if (kobo === DEALER_LEADER_ANNUAL_PRICE_KOBO) return { plan: 'leader', billingCycle: 'annual', ...SUBSCRIPTION_CATALOG.leader.annual };
+  if (kobo === DEALER_LEADER_MONTHLY_PRICE_KOBO) return { plan: 'leader', billingCycle: 'monthly', ...SUBSCRIPTION_CATALOG.leader.monthly };
+  if (kobo === DEALER_PREMIUM_ANNUAL_PRICE_KOBO) return { plan: 'premium', billingCycle: 'annual', ...SUBSCRIPTION_CATALOG.premium.annual };
+  if (kobo === DEALER_PREMIUM_MONTHLY_PRICE_KOBO) return { plan: 'premium', billingCycle: 'monthly', ...SUBSCRIPTION_CATALOG.premium.monthly };
+
+  const normPlan = String(plan || '').toLowerCase() === 'leader' ? 'leader' : 'premium';
+  const normCycle = String(billingCycle || '').toLowerCase() === 'annual' ? 'annual' : 'monthly';
+  return { plan: normPlan, billingCycle: normCycle, ...SUBSCRIPTION_CATALOG[normPlan][normCycle] };
+}
+
 // Helper: retrieve dealer subscription and compute plan entitlements
 async function getDealerSubscriptionData(db, dealerUid) {
   try {
@@ -49,11 +72,13 @@ async function getDealerSubscriptionData(db, dealerUid) {
         isExpired = true;
       }
     }
-    const isPremium = data.plan === 'premium' && (data.status === 'active' || data.status === 'cancelled') && !isExpired;
+    const paidPlan = ['premium', 'leader'].includes(String(data.plan || '').toLowerCase()) ? String(data.plan).toLowerCase() : 'starter';
+    const isPremium = paidPlan !== 'starter' && (data.status === 'active' || data.status === 'cancelled') && !isExpired;
     return {
       dealerUid,
-      plan: isPremium ? 'premium' : 'starter',
+      plan: isPremium ? paidPlan : 'starter',
       originalPlan: data.plan || 'starter',
+      billingCycle: data.billingCycle || 'monthly',
       status: isExpired ? 'expired' : (data.status || 'active'),
       isPremium,
       activeListingLimit: isPremium ? Infinity : STARTER_MAX_ACTIVE_LISTINGS,
@@ -64,7 +89,7 @@ async function getDealerSubscriptionData(db, dealerUid) {
       nextBillingDate: data.nextBillingDate || data.currentPeriodEnd || null,
       cancelledAt: data.cancelledAt || null,
       paymentReference: data.paymentReference || null,
-      amount: data.amount || DEALER_PREMIUM_MONTHLY_PRICE_NAIRA,
+      amount: data.amount || (paidPlan === 'leader' ? DEALER_LEADER_MONTHLY_PRICE_NAIRA : DEALER_PREMIUM_MONTHLY_PRICE_NAIRA),
       currency: data.currency || 'NGN'
     };
   } catch (error) {
@@ -333,8 +358,8 @@ router.post('/api/payments/webhook', async (request, response) => {
         }
       }
 
-      // Handle Dealer Premium Subscription Charge
-      if (metadata.type === 'dealer_subscription' || metadata.plan === 'premium') {
+      // Handle Dealer Subscription Charge (Premium or Market Leader, Monthly or Annual)
+      if (metadata.type === 'dealer_subscription' || ['premium', 'leader'].includes(String(metadata.plan || '').toLowerCase())) {
         const dealerUid = metadata.dealerUid || metadata.uid;
         if (dealerUid) {
           const firebase = getFirebaseAdmin();
@@ -347,14 +372,19 @@ router.post('/api/payments/webhook', async (request, response) => {
             .get();
 
           if (existingLogs.empty) {
-            const periodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+            const resolvedPlan = resolveSubscriptionPlan({
+              amountKobo: data.amount,
+              plan: metadata.plan,
+              billingCycle: metadata.billingCycle
+            });
+            const periodEnd = new Date(Date.now() + resolvedPlan.days * 24 * 60 * 60 * 1000);
             await db.collection('dealerSubscriptions').doc(dealerUid).set({
               dealerUid,
-              plan: 'premium',
+              plan: resolvedPlan.plan,
               status: 'active',
-              amount: DEALER_PREMIUM_MONTHLY_PRICE_NAIRA,
+              amount: resolvedPlan.naira,
               currency: 'NGN',
-              billingCycle: 'monthly',
+              billingCycle: resolvedPlan.billingCycle,
               currentPeriodStart: FieldValue.serverTimestamp(),
               currentPeriodEnd: periodEnd,
               nextBillingDate: periodEnd,
@@ -367,13 +397,13 @@ router.post('/api/payments/webhook', async (request, response) => {
 
             await db.collection('dealerProfiles').doc(dealerUid).set({
               isPremium: true,
-              plan: 'premium',
+              plan: resolvedPlan.plan,
               subscriptionStatus: 'active',
               updatedAt: FieldValue.serverTimestamp()
             }, { merge: true });
 
             await db.collection('users').doc(dealerUid).set({
-              dealerPlan: 'premium',
+              dealerPlan: resolvedPlan.plan,
               subscriptionStatus: 'active',
               updatedAt: FieldValue.serverTimestamp()
             }, { merge: true });
@@ -395,8 +425,8 @@ router.post('/api/payments/webhook', async (request, response) => {
 
             await sendNotification(db, dealerUid, {
               type: 'subscription_success',
-              title: '⭐ Premium Subscription Confirmed',
-              message: 'Your Premium dealer plan (₦9,900/mo) has been activated via Paystack. Enjoy unlimited listings and priority search placement!'
+              title: `⭐ ${resolvedPlan.label} Confirmed`,
+              message: `Your ${resolvedPlan.label} dealer plan (₦${resolvedPlan.naira.toLocaleString()}) has been activated via Paystack. Enjoy unlimited listings and priority search placement!`
             });
 
             // Webhook triggered email receipt & welcome
@@ -414,10 +444,10 @@ router.post('/api/payments/webhook', async (request, response) => {
 
                 emailService.sendDealerPaymentReceipt(dealerEmail, {
                   dealerName,
-                  amount: DEALER_PREMIUM_MONTHLY_PRICE_NAIRA,
+                  amount: resolvedPlan.naira,
                   currency: 'NGN',
                   paymentDate: new Date().toLocaleDateString('en-NG'),
-                  billingPeriod: '1 Month',
+                  billingPeriod: resolvedPlan.billingCycle === 'annual' ? '1 Year' : '1 Month',
                   reference,
                   renewalDate: renewalDateStr
                 }).catch(err => console.warn('[API Webhook] Payment receipt email warning:', err.message));
@@ -429,8 +459,10 @@ router.post('/api/payments/webhook', async (request, response) => {
             await db.collection('auditLogs').add({
               action: 'paystack_webhook_dealer_subscription_success',
               dealerUid,
+              plan: resolvedPlan.plan,
+              billingCycle: resolvedPlan.billingCycle,
               reference,
-              amountKobo: data.amount || DEALER_PREMIUM_MONTHLY_PRICE_KOBO,
+              amountKobo: data.amount || resolvedPlan.kobo,
               createdAt: FieldValue.serverTimestamp()
             });
           }
@@ -448,7 +480,7 @@ router.post('/api/payments/webhook', async (request, response) => {
 router.post('/api/cloudinary/sign-upload', authenticate, (request, response) => {
   try {
     const kind = requireString(request.body.kind, 'kind', 40).replace(/[^a-z0-9_-]/gi, '');
-    if (!['government_id', 'proof_of_address', 'device_media', 'listing_media'].includes(kind)) {
+    if (!['proof_of_address', 'device_media', 'listing_media'].includes(kind)) {
       return response.status(400).json({ error: 'Unsupported upload type.' });
     }
     const cloud = configureCloudinary();
@@ -476,9 +508,8 @@ router.post('/api/cloudinary/sign-upload', authenticate, (request, response) => 
 router.post('/api/dealer-verification', authenticate, async (request, response) => {
   try {
     const uid = request.user.uid;
-    const governmentIdUrl = requireString(request.body.governmentIdData, 'governmentIdData', 300);
     const proofOfAddressUrl = requireString(request.body.proofOfAddressData, 'proofOfAddressData', 300);
-    if (!validateCloudinaryAsset(governmentIdUrl, uid) || !validateCloudinaryAsset(proofOfAddressUrl, uid)) {
+    if (!validateCloudinaryAsset(proofOfAddressUrl, uid)) {
       return response.status(400).json({ error: 'Verification documents must be private Cloudinary assets.' });
     }
     const firebase = getFirebaseAdmin();
@@ -489,7 +520,6 @@ router.post('/api/dealer-verification', authenticate, async (request, response) 
       businessEmail: String(request.body.businessEmail || '').trim(),
       phoneNumber: String(request.body.phoneNumber || '').trim(),
       cacNumber: String(request.body.cacNumber || '').trim(),
-      governmentIdData: governmentIdUrl,
       proofOfAddressData: proofOfAddressUrl,
       status: 'pending',
       submittedAt: FieldValue.serverTimestamp(),
@@ -598,7 +628,7 @@ router.post('/api/payments/verify', authenticate, async (request, response) => {
   }
 });
 
-// POST /api/subscription/initialize (Dealer Starter -> Premium Upgrade)
+// POST /api/subscription/initialize (Dealer Starter -> Premium/Leader Upgrade)
 router.post('/api/subscription/initialize', authenticate, async (request, response) => {
   try {
     const uid = request.user.uid;
@@ -606,18 +636,23 @@ router.post('/api/subscription/initialize', authenticate, async (request, respon
     if (!email) {
       return response.status(400).json({ error: 'Valid email is required to initialize subscription.' });
     }
+    const resolved = resolveSubscriptionPlan({
+      plan: request.body.plan,
+      billingCycle: request.body.billingCycle
+    });
     const paystackSecret = process.env.PAYSTACK_SECRET_KEY;
     const reference = `naijaswap_sub_${uid}_${Date.now()}`;
-    const amountKobo = DEALER_PREMIUM_MONTHLY_PRICE_KOBO;
+    const amountKobo = resolved.kobo;
 
     if (!paystackSecret) {
       return response.json({
         authorizationUrl: null,
         accessCode: `mock_sub_code_${Date.now()}`,
         reference,
-        amountNaira: DEALER_PREMIUM_MONTHLY_PRICE_NAIRA,
+        amountNaira: resolved.naira,
         amountKobo,
-        plan: 'premium',
+        plan: resolved.plan,
+        billingCycle: resolved.billingCycle,
         mock: true
       });
     }
@@ -635,9 +670,10 @@ router.post('/api/subscription/initialize', authenticate, async (request, respon
         reference,
         metadata: {
           type: 'dealer_subscription',
-          plan: 'premium',
+          plan: resolved.plan,
+          billingCycle: resolved.billingCycle,
           dealerUid: uid,
-          amountNaira: DEALER_PREMIUM_MONTHLY_PRICE_NAIRA
+          amountNaira: resolved.naira
         }
       })
     });
@@ -651,8 +687,9 @@ router.post('/api/subscription/initialize', authenticate, async (request, respon
       authorizationUrl: result.data.authorization_url,
       accessCode: result.data.access_code,
       reference: result.data.reference,
-      amountNaira: DEALER_PREMIUM_MONTHLY_PRICE_NAIRA,
-      plan: 'premium'
+      amountNaira: resolved.naira,
+      plan: resolved.plan,
+      billingCycle: resolved.billingCycle
     });
   } catch (error) {
     console.error('[API] Subscription initialize failed:', error);
@@ -660,7 +697,7 @@ router.post('/api/subscription/initialize', authenticate, async (request, respon
   }
 });
 
-// POST /api/subscription/verify (Independent backend verification of ₦9,900 Premium subscription)
+// POST /api/subscription/verify (Independent backend verification of Premium/Leader subscription)
 router.post('/api/subscription/verify', authenticate, async (request, response) => {
   try {
     const uid = request.user.uid;
@@ -700,15 +737,17 @@ router.post('/api/subscription/verify', authenticate, async (request, response) 
     const firebase = getFirebaseAdmin();
     const db = getFirestore(firebase);
 
-    const isAnnual = transAmount === DEALER_PREMIUM_ANNUAL_PRICE_KOBO || transAmount === DEALER_LEADER_ANNUAL_PRICE_KOBO;
-    const isLeader = transAmount === DEALER_LEADER_MONTHLY_PRICE_KOBO || transAmount === DEALER_LEADER_ANNUAL_PRICE_KOBO;
-    const plan = isLeader ? 'leader' : 'premium';
-    const billingCycle = isAnnual ? 'annual' : 'monthly';
-    const amountNaira = Math.round(transAmount / 100);
+    const resolved = resolveSubscriptionPlan({
+      amountKobo: transAmount,
+      plan: transactionData.metadata?.plan,
+      billingCycle: transactionData.metadata?.billingCycle
+    });
+    const plan = resolved.plan;
+    const billingCycle = resolved.billingCycle;
+    const amountNaira = resolved.naira;
 
     const now = new Date();
-    const durationDays = isAnnual ? 365 : 30;
-    const periodEnd = new Date(now.getTime() + durationDays * 24 * 60 * 60 * 1000);
+    const periodEnd = new Date(now.getTime() + resolved.days * 24 * 60 * 60 * 1000);
 
     const subRef = db.collection('dealerSubscriptions').doc(uid);
     await subRef.set({
@@ -740,7 +779,7 @@ router.post('/api/subscription/verify', authenticate, async (request, response) 
 
     // Update user document
     await db.collection('users').doc(uid).set({
-      dealerPlan: 'premium',
+      dealerPlan: plan,
       subscriptionStatus: 'active',
       updatedAt: FieldValue.serverTimestamp()
     }, { merge: true });
@@ -763,8 +802,8 @@ router.post('/api/subscription/verify', authenticate, async (request, response) 
     // Send notification to dealer
     await sendNotification(db, uid, {
       type: 'subscription_success',
-      title: '⭐ Premium Dealer Activated!',
-      message: 'Your Premium subscription (₦9,900/month) is active. Enjoy unlimited listings, priority search placement, and featured storefront status.'
+      title: `⭐ ${resolved.label} Activated!`,
+      message: `Your ${resolved.label} subscription (₦${amountNaira.toLocaleString()}) is active. Enjoy unlimited listings, priority search placement, and featured storefront status.`
     });
 
     // Send email receipt & premium welcome
@@ -782,10 +821,10 @@ router.post('/api/subscription/verify', authenticate, async (request, response) 
 
         emailService.sendDealerPaymentReceipt(dealerEmail, {
           dealerName,
-          amount: DEALER_PREMIUM_MONTHLY_PRICE_NAIRA,
+          amount: amountNaira,
           currency: 'NGN',
           paymentDate: new Date().toLocaleDateString('en-NG'),
-          billingPeriod: '1 Month',
+          billingPeriod: billingCycle === 'annual' ? '1 Year' : '1 Month',
           reference,
           renewalDate: renewalDateStr
         }).catch(err => console.warn('[API Email] Payment receipt email warning:', err.message));
@@ -799,18 +838,21 @@ router.post('/api/subscription/verify', authenticate, async (request, response) 
       action: 'dealer_subscription_activated',
       dealerUid: uid,
       reference,
-      amountKobo: DEALER_PREMIUM_MONTHLY_PRICE_KOBO,
-      plan: 'premium',
+      amountKobo: transAmount,
+      plan,
+      billingCycle,
       createdAt: FieldValue.serverTimestamp()
     });
 
     return response.json({
       ok: true,
-      plan: 'premium',
+      plan,
+      billingCycle,
+      amountNaira,
       status: 'active',
       reference,
       currentPeriodEnd: periodEnd,
-      message: 'Premium subscription successfully verified and activated.'
+      message: `${resolved.label} subscription successfully verified and activated.`
     });
   } catch (error) {
     console.error('[API] Subscription verify failed:', error);
@@ -818,7 +860,7 @@ router.post('/api/subscription/verify', authenticate, async (request, response) 
   }
 });
 
-// POST /api/subscription/cancel (Retain Premium until end of paid billing cycle)
+// POST /api/subscription/cancel (Retain Premium/Leader until end of paid billing cycle)
 router.post('/api/subscription/cancel', authenticate, async (request, response) => {
   try {
     const uid = request.user.uid;
@@ -826,8 +868,8 @@ router.post('/api/subscription/cancel', authenticate, async (request, response) 
     const db = getFirestore(firebase);
     const subRef = db.collection('dealerSubscriptions').doc(uid);
     const subSnap = await subRef.get();
-    if (!subSnap.exists || subSnap.data().plan !== 'premium') {
-      return response.status(400).json({ error: 'No active Premium subscription found to cancel.' });
+    if (!subSnap.exists || !['premium', 'leader'].includes(String(subSnap.data().plan || '').toLowerCase())) {
+      return response.status(400).json({ error: 'No active paid subscription found to cancel.' });
     }
     const subData = subSnap.data();
     await subRef.set({
@@ -1043,17 +1085,70 @@ async function sendNotification(db, recipientUid, notification) {
 // Helper: validate swap status transition
 function isValidTransition(from, to) {
   const transitions = {
-    pending: ['reviewed', 'rejected', 'cancelled'],
-    reviewed: ['accepted', 'countered', 'rejected', 'cancelled'],
-    countered: ['accepted', 'countered', 'rejected', 'cancelled'],
-    accepted: ['under_inspection', 'cancelled'],
-    under_inspection: ['inspection_passed', 'cancelled'],
+    pending: ['reviewed', 'accepted', 'countered', 'rejected', 'cancelled', 'hub_booked', 'expired'],
+    reviewed: ['accepted', 'countered', 'rejected', 'cancelled', 'hub_booked', 'expired'],
+    countered: ['accepted', 'countered', 'rejected', 'cancelled', 'hub_booked', 'expired'],
+    accepted: ['hub_booked', 'under_inspection', 'cancelled'],
+    hub_booked: ['hub_booked', 'under_inspection', 'inspection_passed', 'inspection_failed', 'cancelled'],
+    under_inspection: ['inspection_passed', 'inspection_failed', 'cancelled'],
+    inspection_failed: ['countered', 'cancelled', 'disputed'],
     inspection_passed: ['completed', 'cancelled'],
     completed: [],
     rejected: [],
-    cancelled: []
+    cancelled: [],
+    expired: []
   };
   return (transitions[from] || []).includes(to);
+}
+
+// Helper: safely decrement listing stock on swap completion (transactional when supported)
+async function decrementListingStock(db, data) {
+  try {
+    const listingId = data.targetDevice?.listingId || data.targetListingId || data.targetDevice?.id;
+    let listingRef = null;
+    if (listingId) {
+      const docRef = db.collection('listings').doc(listingId);
+      const snapCheck = await docRef.get();
+      if (snapCheck.exists) listingRef = docRef;
+    }
+    if (!listingRef && data.dealerUid && data.targetDevice?.model) {
+      const matchSnap = await db.collection('listings')
+        .where('storeOwnerUid', '==', data.dealerUid)
+        .where('model', '==', data.targetDevice.model)
+        .limit(1).get();
+      if (!matchSnap.empty) listingRef = matchSnap.docs[0].ref;
+    }
+    if (!listingRef) return;
+
+    const applyDecrement = async (lData) => {
+      const curQty = Math.max(0, Number(lData?.quantityInStock ?? 1));
+      const newQty = Math.max(0, curQty - 1);
+      return {
+        quantityInStock: newQty,
+        status: newQty === 0 ? 'out_of_stock' : 'active',
+        updatedAt: FieldValue.serverTimestamp()
+      };
+    };
+
+    if (typeof db.runTransaction === 'function') {
+      await db.runTransaction(async (tx) => {
+        const lSnap = await tx.get(listingRef);
+        if (!lSnap.exists) return;
+        const nextFields = await applyDecrement(lSnap.data());
+        tx.set(listingRef, nextFields, { merge: true });
+      });
+    } else {
+      const lSnap = await listingRef.get();
+      const nextFields = await applyDecrement(lSnap.data ? lSnap.data() : {});
+      await listingRef.set(nextFields, { merge: true });
+    }
+  } catch (stockErr) {
+    console.warn('[API] Listing stock decrement warning:', stockErr.message);
+  }
+}
+
+function normalizeHandshakeCode(val) {
+  return String(val || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
 // POST /api/swap/create
@@ -1132,6 +1227,8 @@ router.post('/api/swap/create', authenticate, async (request, response) => {
     }
     const topupAmount = validateAmount(payload.topupAmount || 0);
     const offeredPrice = validateAmount(payload.offeredPrice || 0);
+    const safeSwapCode = String(payload.safeSwapCode || `NS-${crypto.randomInt(100000, 999999)}`).trim().slice(0, 20);
+    const hubAddress = String(payload.hubAddress || listing.hubAddress || listing.location || 'Otigba Street, Computer Village, Ikeja, Lagos').trim().slice(0, 240);
     const doc = {
       customerUid: uid,
       dealerUid: storeUid,
@@ -1147,6 +1244,8 @@ router.post('/api/swap/create', authenticate, async (request, response) => {
       topupAmount,
       message: String(payload.message || '').trim().slice(0, 500),
       deviceMedia: Array.isArray(payload.deviceMedia) ? payload.deviceMedia.slice(0, 5) : [],
+      safeSwapCode,
+      hubAddress,
       disputeStatus: 'none',
       paymentStatus: topupAmount > 0 ? 'unpaid' : 'not_required',
       createdAt: FieldValue.serverTimestamp(),
@@ -1191,7 +1290,7 @@ router.post('/api/swap/create', authenticate, async (request, response) => {
       uid, action: 'swap_request_created', requestId: ref.id,
       createdAt: FieldValue.serverTimestamp()
     });
-    return response.json({ ok: true, requestId: ref.id, status: 'pending' });
+    return response.json({ ok: true, requestId: ref.id, status: 'pending', safeSwapCode, hubAddress });
   } catch (error) {
     console.error('[API] Swap create failed:', error);
     return response.status(error.statusCode || 503).json({ error: error.message });
@@ -1237,42 +1336,31 @@ router.post('/api/swap/status', authenticate, async (request, response) => {
       }
 
       // Decrement listing stock & mark out_of_stock if exhausted
-      try {
-        const listingId = data.targetDevice?.listingId || data.targetDevice?.id;
-        let listingRef = null;
-        if (listingId) {
-          const docRef = db.collection('listings').doc(listingId);
-          const snapCheck = await docRef.get();
-          if (snapCheck.exists) listingRef = docRef;
-        }
-        if (!listingRef && data.dealerUid && data.targetDevice?.model) {
-          const matchSnap = await db.collection('listings')
-            .where('storeOwnerUid', '==', data.dealerUid)
-            .where('model', '==', data.targetDevice.model)
-            .limit(1).get();
-          if (!matchSnap.empty) listingRef = matchSnap.docs[0].ref;
-        }
-        if (listingRef) {
-          const lSnap = await listingRef.get();
-          const curQty = Math.max(0, Number(lSnap.data().quantityInStock || 1));
-          const newQty = Math.max(0, curQty - 1);
-          await listingRef.set({
-            quantityInStock: newQty,
-            status: newQty === 0 ? 'out_of_stock' : 'active',
-            updatedAt: FieldValue.serverTimestamp()
-          }, { merge: true });
-        }
-      } catch (stockErr) {
-        console.warn('[API] Listing stock decrement warning:', stockErr.message);
-      }
+      await decrementListingStock(db, data);
     }
     const update = {
       status,
       lastUpdatedBy: uid,
       updatedAt: FieldValue.serverTimestamp()
     };
-    if (request.body.counterOffer) update.counterOffer = validateAmount(request.body.counterOffer);
+    if (request.body.counterOffer !== undefined && request.body.counterOffer !== null && request.body.counterOffer !== '') {
+      update.counterOffer = validateAmount(request.body.counterOffer);
+    }
     if (request.body.counterMessage) update.counterMessage = String(request.body.counterMessage).trim().slice(0, 500);
+    if (request.body.counterReason) update.counterReason = String(request.body.counterReason).trim().slice(0, 200);
+    if (request.body.hubBooking && typeof request.body.hubBooking === 'object') {
+      update.hubBooking = request.body.hubBooking;
+    }
+
+    // Synchronize agreed topupAmount when a counter-offer is accepted
+    if (status === 'accepted' && prevStatus === 'countered' && data.counterOffer !== undefined && data.counterOffer !== null) {
+      const agreedTopup = validateAmount(data.counterOffer);
+      update.topupAmount = agreedTopup;
+      if (data.paymentStatus !== 'paid') {
+        update.paymentStatus = agreedTopup > 0 ? 'unpaid' : 'not_required';
+      }
+    }
+
     await requestRef.set(update, { merge: true });
     const recipientUid = uid === data.customerUid ? data.dealerUid : data.customerUid;
     if (recipientUid) {
@@ -1368,9 +1456,19 @@ router.post('/api/swap/confirm-handover', authenticate, async (request, response
       update.status = 'completed';
       update.completedAt = FieldValue.serverTimestamp();
 
-      // Queue escrow payout if top-up payment was secured in escrow
+      // Decrement listing stock once when handover completes the swap
+      if (data.status !== 'completed') {
+        await decrementListingStock(db, data);
+      }
+
+      // Queue escrow payout idempotently if top-up payment was secured in escrow
       const topup = Number(data.topupAmount || 0);
-      if (topup > 0 && (data.paymentStatus === 'paid' || data.escrowStatus === 'held_in_escrow')) {
+      if (
+        topup > 0
+        && (data.paymentStatus === 'paid' || data.escrowStatus === 'held_in_escrow')
+        && data.escrowStatus !== 'disbursement_pending'
+        && data.escrowStatus !== 'disbursed'
+      ) {
         update.escrowStatus = 'disbursement_pending';
         let dealerBankName = '';
         let dealerBankAccount = '';
@@ -1483,7 +1581,18 @@ router.post('/api/swap/inspection', authenticate, async (request, response) => {
     const snap = await requestRef.get();
     if (!snap.exists) return response.status(404).json({ error: 'Swap request not found.' });
     const data = snap.data();
-    
+
+    // Verify SafeSwap handshake code when supplied
+    if (request.body.safeSwapCode !== undefined && data.safeSwapCode) {
+      const providedCode = normalizeHandshakeCode(request.body.safeSwapCode);
+      const expectedCode = normalizeHandshakeCode(data.safeSwapCode);
+      if (!providedCode || providedCode !== expectedCode) {
+        return response.status(403).json({
+          error: 'SafeSwap handshake code does not match the customer passcode for this swap.'
+        });
+      }
+    }
+
     // Auto-generate certified report ID if not provided
     const reportId = String(request.body.inspectionReportId || ('NS-CERT-' + crypto.randomBytes(3).toString('hex').toUpperCase())).trim().slice(0, 128);
     const diagnostics = typeof request.body.diagnostics === 'object' && request.body.diagnostics ? request.body.diagnostics : {};
@@ -1508,10 +1617,11 @@ router.post('/api/swap/inspection', authenticate, async (request, response) => {
       updatedAt: FieldValue.serverTimestamp()
     };
 
-    // If passed and swap is currently accepted or under_inspection, transition to inspection_passed
     const currentStatus = String(data.status || '').toLowerCase();
-    if (passed && ['accepted', 'under_inspection'].includes(currentStatus)) {
+    if (passed && ['accepted', 'hub_booked', 'under_inspection'].includes(currentStatus)) {
       inspectionUpdate.status = 'inspection_passed';
+    } else if (!passed && ['accepted', 'hub_booked', 'under_inspection'].includes(currentStatus)) {
+      inspectionUpdate.status = 'inspection_failed';
     }
 
     await requestRef.set(inspectionUpdate, { merge: true });
@@ -1525,12 +1635,199 @@ router.post('/api/swap/inspection', authenticate, async (request, response) => {
         title: passed ? '✓ Inspection Passed & Certified' : 'Inspection Failed',
         message: passed 
           ? `Device passed all diagnostic checks. Digital certificate #${reportId} issued. You can proceed with handover.` 
-          : 'Device did not pass physical inspection. Please review technician notes or contact support.'
+          : 'Device did not pass physical inspection. Review technician notes, propose a post-inspection price adjustment, or cancel.'
       });
     }
     return response.json({ ok: true, requestId, inspectionStatus: passed ? 'passed' : 'failed', inspectionReportId: reportId });
   } catch (error) {
     console.error('[API] Inspection record failed:', error);
+    return response.status(error.statusCode || 503).json({ error: error.message });
+  }
+});
+
+// POST /api/swap/schedule (Book or reschedule hub visit slot)
+router.post('/api/swap/schedule', authenticate, async (request, response) => {
+  try {
+    const uid = request.user.uid;
+    const requestId = requireString(request.body.requestId, 'requestId', 128);
+    const appointmentDate = requireString(request.body.appointmentDate, 'appointmentDate', 40);
+    const appointmentTimeSlot = requireString(request.body.appointmentTimeSlot, 'appointmentTimeSlot', 60);
+    const hubName = String(request.body.hubName || 'Computer Village Hub, Ikeja').trim().slice(0, 120);
+    const rescheduleReason = String(request.body.rescheduleReason || '').trim().slice(0, 300);
+
+    const firebase = getFirebaseAdmin();
+    const db = getFirestore(firebase);
+    const requestRef = db.collection('swapRequests').doc(requestId);
+    const snap = await requestRef.get();
+    if (!snap.exists) return response.status(404).json({ error: 'Swap request not found.' });
+    const data = snap.data();
+
+    if (data.customerUid !== uid && data.dealerUid !== uid) {
+      return response.status(403).json({ error: 'You are not a participant in this swap.' });
+    }
+    const curStatus = String(data.status || 'pending').toLowerCase();
+    if (!['accepted', 'hub_booked'].includes(curStatus)) {
+      return response.status(409).json({ error: `Cannot schedule a hub visit while swap is '${curStatus}'.` });
+    }
+
+    const hubBooking = {
+      appointmentDate,
+      appointmentTimeSlot,
+      hubName,
+      rescheduleReason,
+      scheduledBy: uid,
+      updatedAt: new Date().toISOString()
+    };
+
+    await requestRef.set({
+      status: 'hub_booked',
+      hubBooking,
+      lastUpdatedBy: uid,
+      updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    const recipientUid = uid === data.customerUid ? data.dealerUid : data.customerUid;
+    if (recipientUid) {
+      await sendNotification(db, recipientUid, {
+        type: 'hub_booked',
+        requestId,
+        title: data.hubBooking ? '📅 Hub Visit Rescheduled' : '📅 Hub Visit Booked',
+        message: `Inspection scheduled at ${hubName} for ${appointmentDate} (${appointmentTimeSlot}).`
+      });
+    }
+
+    return response.json({ ok: true, requestId, status: 'hub_booked', hubBooking });
+  } catch (error) {
+    console.error('[API] Swap schedule failed:', error);
+    return response.status(error.statusCode || 503).json({ error: error.message });
+  }
+});
+
+// POST /api/swap/post-inspection-adjust (Dealer proposes revised top-up after physical inspection findings)
+router.post('/api/swap/post-inspection-adjust', authenticate, async (request, response) => {
+  try {
+    const uid = request.user.uid;
+    const requestId = requireString(request.body.requestId, 'requestId', 128);
+    const revisedTopup = validateAmount(request.body.revisedTopup);
+    const reason = requireString(request.body.reason || 'Physical inspection findings', 'reason', 500);
+
+    const firebase = getFirebaseAdmin();
+    const db = getFirestore(firebase);
+    const requestRef = db.collection('swapRequests').doc(requestId);
+    const snap = await requestRef.get();
+    if (!snap.exists) return response.status(404).json({ error: 'Swap request not found.' });
+    const data = snap.data();
+
+    if (data.dealerUid !== uid && request.user.admin !== true) {
+      return response.status(403).json({ error: 'Only the listing dealer or admin can submit a post-inspection adjustment.' });
+    }
+
+    const curStatus = String(data.status || '').toLowerCase();
+    if (!['hub_booked', 'under_inspection', 'inspection_failed'].includes(curStatus)) {
+      return response.status(409).json({ error: `Post-inspection adjustment is not allowed in '${curStatus}' status.` });
+    }
+
+    await requestRef.set({
+      status: 'countered',
+      counterOffer: revisedTopup,
+      counterReason: 'Post-Inspection Adjustment',
+      counterMessage: reason,
+      postInspectionAdjusted: true,
+      lastUpdatedBy: uid,
+      updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    if (data.customerUid) {
+      await sendNotification(db, data.customerUid, {
+        type: 'swap_countered',
+        requestId,
+        title: '🔧 Post-Inspection Quote Updated',
+        message: `Following hub inspection, the store proposed a revised top-up of ₦${revisedTopup.toLocaleString()} (${reason}). Review in My Swaps.`
+      });
+    }
+
+    return response.json({ ok: true, requestId, status: 'countered', counterOffer: revisedTopup });
+  } catch (error) {
+    console.error('[API] Post-inspection adjust failed:', error);
+    return response.status(error.statusCode || 503).json({ error: error.message });
+  }
+});
+
+// POST /api/payments/refund (Refund verified escrow payment via Paystack on cancellation/dispute)
+router.post('/api/payments/refund', authenticate, async (request, response) => {
+  try {
+    const uid = request.user.uid;
+    const requestId = requireString(request.body.requestId, 'requestId', 128);
+    const reason = String(request.body.reason || 'Swap cancelled or dispute resolved in buyer favor').trim().slice(0, 500);
+
+    const firebase = getFirebaseAdmin();
+    const db = getFirestore(firebase);
+    if (!(await verifyAdminCaller(request, db))) {
+      return response.status(403).json({ error: 'Admin authorization is required to process escrow refunds.' });
+    }
+
+    const swapRef = db.collection('swapRequests').doc(requestId);
+    const snap = await swapRef.get();
+    if (!snap.exists) return response.status(404).json({ error: 'Swap request not found.' });
+    const data = snap.data();
+
+    if (data.paymentStatus !== 'paid' && data.escrowStatus !== 'held_in_escrow') {
+      return response.status(409).json({ error: 'No paid escrow transaction found for this swap.' });
+    }
+    if (data.escrowStatus === 'refunded' || data.paymentStatus === 'refunded') {
+      return response.status(409).json({ error: 'This escrow payment has already been refunded.' });
+    }
+
+    const reference = data.paymentReference;
+    const paystackSecret = process.env.PAYSTACK_SECRET_KEY;
+    let gatewayRefundData = null;
+
+    if (paystackSecret && reference) {
+      const res = await fetch('https://api.paystack.co/refund', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${paystackSecret}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ transaction: reference, merchant_note: reason })
+      });
+      const json = await res.json();
+      if (!res.ok || !json.status) {
+        return response.status(502).json({ error: json.message || 'Paystack refund failed.' });
+      }
+      gatewayRefundData = json.data || null;
+    }
+
+    await swapRef.set({
+      paymentStatus: 'refunded',
+      escrowStatus: 'refunded',
+      refundReason: reason,
+      refundedBy: uid,
+      refundedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    if (data.customerUid) {
+      await sendNotification(db, data.customerUid, {
+        type: 'payment_refunded',
+        requestId,
+        title: '💸 Escrow Refund Initiated',
+        message: `Your escrow payment (Ref: ${reference || requestId}) has been queued for refund.`
+      });
+    }
+
+    await db.collection('auditLogs').add({
+      uid,
+      action: 'escrow_payment_refunded',
+      requestId,
+      reference: reference || null,
+      reason,
+      createdAt: FieldValue.serverTimestamp()
+    });
+
+    return response.json({ ok: true, requestId, paymentStatus: 'refunded', refund: gatewayRefundData });
+  } catch (error) {
+    console.error('[API] Refund failed:', error);
     return response.status(error.statusCode || 503).json({ error: error.message });
   }
 });
@@ -1586,7 +1883,9 @@ router.post('/api/listing/create', authenticate, async (request, response) => {
       deviceStatus: String(request.body.deviceStatus || ''),
       color: String(request.body.color || ''),
       battery: String(request.body.battery || (request.body.batteryHealth ? `${request.body.batteryHealth}% Battery` : '')),
-      batteryHealth: Number.isFinite(Number(request.body.batteryHealth)) ? Number(request.body.batteryHealth) : null,
+      batteryHealth: request.body.batteryHealth !== null && request.body.batteryHealth !== '' && Number.isFinite(Number(request.body.batteryHealth))
+        ? Number(request.body.batteryHealth)
+        : null,
       price: marketValue,
       cashOutrightPrice: marketValue,
       marketValue,
@@ -1623,6 +1922,7 @@ router.post('/api/listing/create', authenticate, async (request, response) => {
       faceIdStatus: String(request.body.faceIdStatus || '').slice(0, 50),
       touchIdStatus: String(request.body.touchIdStatus || '').slice(0, 50),
       fingerprintStatus: String(request.body.fingerprintStatus || '').slice(0, 50),
+      securityLocksCleared: String(request.body.securityLocksCleared || '').slice(0, 80),
       securityNotes: String(request.body.securityNotes || '').slice(0, 250),
       testFrontCamera: String(request.body.testFrontCamera || '').slice(0, 40),
       testRearCamera: String(request.body.testRearCamera || '').slice(0, 40),
@@ -1653,7 +1953,7 @@ router.post('/api/listing/create', authenticate, async (request, response) => {
       inclusions: Array.isArray(request.body.inclusions) ? request.body.inclusions : [],
       boxIncludes: String(request.body.boxIncludes || (Array.isArray(request.body.inclusions) ? request.body.inclusions.join(', ') : '')).slice(0, 200),
       accessoriesNotes: String(request.body.accessoriesNotes || '').slice(0, 250),
-      hasWarranty: Boolean(request.body.hasWarranty !== false),
+      hasWarranty: typeof request.body.hasWarranty === 'boolean' ? request.body.hasWarranty : null,
       warranty: String(request.body.warranty || request.body.storeWarranty || '30 Days Full Hub Guarantee').slice(0, 100),
       storeWarranty: String(request.body.storeWarranty || request.body.warranty || '30 Days Full Hub Guarantee').slice(0, 100),
       warrantyTerms: String(request.body.warrantyTerms || '').slice(0, 500),
@@ -1737,7 +2037,7 @@ router.post('/api/listing/update', authenticate, async (request, response) => {
       'screenType', 'screenStatus', 'screenOriginal', 'screenReplaced', 'screenReplacementDetails',
       'screenTouch', 'displayCondition', 'trueToneStatus', 'screenDefects',
       'batteryOriginal', 'batteryReplaced', 'batteryPerformance', 'batteryNotes',
-      'biometrics', 'faceIdStatus', 'touchIdStatus', 'fingerprintStatus', 'securityNotes',
+      'biometrics', 'faceIdStatus', 'touchIdStatus', 'fingerprintStatus', 'securityLocksCleared', 'securityNotes',
       'testFrontCamera', 'testRearCamera', 'testFlash', 'testLoudspeaker', 'testMicrophone',
       'testEarpiece', 'testChargingPort', 'testButtons', 'testVibration', 'testWifi',
       'testBluetooth', 'testMobileNetwork', 'camera', 'hardwareSummary',
@@ -1766,23 +2066,11 @@ router.post('/api/swapper/listing/create', (request, response) => {
 });
 
 // POST /api/swapper/device - Save swapper trade-in device to Firestore (swapperDevices + users/{uid}/devices)
-router.post('/api/swapper/device', async (request, response) => {
+router.post('/api/swapper/device', authenticate, async (request, response) => {
   try {
     const firebase = getFirebaseAdmin();
     const db = getFirestore(firebase);
-
-    // Optional user token
-    let uid = 'user_guest';
-    const authHeader = request.headers.authorization;
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      try {
-        const decoded = await firebase.auth().verifyIdToken(authHeader.split('Bearer ')[1]);
-        if (decoded && decoded.uid) uid = decoded.uid;
-      } catch (_) {}
-    }
-    if (uid === 'user_guest' && request.body.userId && request.body.userId !== 'user_guest') {
-      uid = String(request.body.userId).trim();
-    }
+    const uid = request.user.uid;
 
     const {
       brand,
@@ -1883,21 +2171,27 @@ router.get('/api/swapper/devices', async (request, response) => {
 });
 
 // DELETE /api/swapper/device/:id - Remove a swapper device
-router.delete('/api/swapper/device/:id', async (request, response) => {
+router.delete('/api/swapper/device/:id', authenticate, async (request, response) => {
   try {
     const firebase = getFirebaseAdmin();
     const db = getFirestore(firebase);
     const deviceId = request.params.id;
-    const userId = request.query.userId || request.body?.userId;
+    const uid = request.user.uid;
+
+    const existingSnap = await db.collection('swapperDevices').doc(deviceId).get();
+    if (existingSnap.exists && existingSnap.data().userId && existingSnap.data().userId !== uid) {
+      const isAdminCaller = await verifyAdminCaller(request, db);
+      if (!isAdminCaller) {
+        return response.status(403).json({ error: 'You do not have permission to delete this device.' });
+      }
+    }
 
     if (db.collection('swapperDevices').doc(deviceId).delete) {
       await db.collection('swapperDevices').doc(deviceId).delete().catch(() => {});
     }
-    if (userId && userId !== 'user_guest') {
-      const userDoc = db.collection('users').doc(userId).collection('devices').doc(deviceId);
-      if (userDoc.delete) {
-        await userDoc.delete().catch(() => {});
-      }
+    const userDoc = db.collection('users').doc(uid).collection('devices').doc(deviceId);
+    if (userDoc.delete) {
+      await userDoc.delete().catch(() => {});
     }
     return response.json({ ok: true, message: 'Device deleted successfully.' });
   } catch (err) {
@@ -2066,6 +2360,185 @@ router.post('/api/admin/escrow-payouts/disburse', authenticate, async (request, 
   }
 });
 
+// POST /api/onboarding/survey (Record user onboarding survey responses)
+router.post('/api/onboarding/survey', async (request, response) => {
+  try {
+    const header = request.get('authorization') || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    let authUid = null;
+    let authUser = null;
+
+    if (token) {
+      try {
+        const firebase = getFirebaseAdmin();
+        authUser = await getAuth(firebase).verifyIdToken(token);
+        authUid = authUser.uid;
+      } catch (_) {}
+    }
+
+    const uid = authUid || String(request.body.uid || '').trim();
+    if (!uid) {
+      return response.status(400).json({ error: 'User UID is required.' });
+    }
+
+    const hearAboutUs = String(request.body.hearAboutUs || '').trim();
+    const hearAboutUsOther = String(request.body.hearAboutUsOther || '').trim();
+    const reasonForJoining = String(request.body.reasonForJoining || '').trim();
+    const reasonOther = String(request.body.reasonOther || '').trim();
+    const targetBrand = String(request.body.targetBrand || '').trim();
+    const dealerVolume = String(request.body.dealerVolume || '').trim();
+    const role = String(request.body.role || 'customer').trim().toLowerCase();
+    const displayName = String(request.body.displayName || authUser?.name || '').trim();
+    const email = String(request.body.email || authUser?.email || '').trim();
+    const phoneNumber = String(request.body.phoneNumber || '').trim();
+    const storeName = String(request.body.storeName || '').trim();
+    const preferredHub = String(request.body.preferredHub || '').trim();
+
+    if (!hearAboutUs && !reasonForJoining) {
+      return response.status(400).json({ error: 'Survey requires at least one answer.' });
+    }
+
+    const firebase = getFirebaseAdmin();
+    const db = getFirestore(firebase);
+    const nowIso = new Date().toISOString();
+
+    const surveyDoc = {
+      id: uid,
+      uid,
+      displayName: displayName || (role === 'dealer' ? (storeName || 'Dealer Store') : 'Swapper'),
+      email,
+      phoneNumber,
+      role: role === 'dealer' ? 'dealer' : 'customer',
+      accountType: role === 'dealer' ? 'dealer' : 'customer',
+      hearAboutUs,
+      hearAboutUsOther,
+      reasonForJoining,
+      reasonOther,
+      targetBrand,
+      dealerVolume,
+      storeName,
+      preferredHub,
+      submittedAt: nowIso,
+      createdAt: nowIso,
+      updatedAt: nowIso
+    };
+
+    // 1. Save to onboardingSurveys collection
+    await db.collection('onboardingSurveys').doc(uid).set(surveyDoc, { merge: true });
+
+    // 2. Merge into users collection
+    const userUpdate = {
+      referralSource: hearAboutUs,
+      referralSourceDetail: hearAboutUsOther,
+      signupReason: reasonForJoining,
+      signupReasonDetail: reasonOther,
+      targetBrand,
+      onboardingSurvey: {
+        hearAboutUs,
+        hearAboutUsOther,
+        reasonForJoining,
+        reasonOther,
+        targetBrand,
+        dealerVolume,
+        submittedAt: nowIso
+      },
+      surveyCompleted: true,
+      onboardingCompleted: true,
+      updatedAt: nowIso
+    };
+    if (displayName) userUpdate.displayName = displayName;
+    if (phoneNumber) userUpdate.phoneNumber = phoneNumber;
+    if (preferredHub) userUpdate.preferredHub = preferredHub;
+
+    await db.collection('users').doc(uid).set(userUpdate, { merge: true });
+
+    // 3. If dealer, also update dealers and dealerProfiles
+    if (role === 'dealer') {
+      await Promise.allSettled([
+        db.collection('dealers').doc(uid).set({
+          referralSource: hearAboutUs,
+          signupReason: reasonForJoining,
+          onboardingSurvey: userUpdate.onboardingSurvey,
+          onboardingCompleted: true,
+          updatedAt: nowIso
+        }, { merge: true }),
+        db.collection('dealerProfiles').doc(uid).set({
+          referralSource: hearAboutUs,
+          signupReason: reasonForJoining,
+          dealerVolume,
+          onboardingSurvey: userUpdate.onboardingSurvey,
+          onboardingCompleted: true,
+          updatedAt: nowIso
+        }, { merge: true })
+      ]);
+    }
+
+    return response.json({ ok: true, survey: surveyDoc });
+  } catch (error) {
+    console.error('[API] Onboarding survey submission failed:', error);
+    return response.status(500).json({ error: error.message });
+  }
+});
+
+// GET /api/admin/onboarding-surveys (Admin: list all onboarding surveys)
+router.get('/api/admin/onboarding-surveys', authenticate, async (request, response) => {
+  try {
+    const uid = request.user.uid;
+    const firebase = getFirebaseAdmin();
+    const db = getFirestore(firebase);
+    let isAdminUser = IS_TESTING_MODE || request.user.admin === true;
+    if (!isAdminUser) {
+      const userSnap = await db.collection('users').doc(uid).get();
+      isAdminUser = userSnap.exists && userSnap.data().role === 'admin' && userSnap.data().accountType === 'admin';
+    }
+    if (!isAdminUser) return response.status(403).json({ error: 'Admin access required.' });
+
+    const snap = await db.collection('onboardingSurveys').orderBy('submittedAt', 'desc').limit(500).get();
+    const surveys = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    return response.json({ ok: true, surveys });
+  } catch (error) {
+    console.error('[API] Admin onboarding surveys failed:', error);
+    return response.status(error.statusCode || 503).json({ error: error.message });
+  }
+});
+
+const GENERIC_CHAT_STORE_NAMES = new Set([
+  'partner store', 'partner store hub', 'verified partner hub', 'verified partner store',
+  'store', 'dealer', 'dealer store', 'my phone store', 'my store',
+  'my gadget store', 'my gadget hub', 'computer village hub'
+]);
+
+function isSpecificChatStoreName(val) {
+  if (!val || typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('user_') || trimmed.startsWith('store_') || trimmed.startsWith('dealer_')) return false;
+  return !GENERIC_CHAT_STORE_NAMES.has(trimmed.toLowerCase());
+}
+
+async function resolveDealerStoreName(db, dealerUid, swapStoreName = '') {
+  if (dealerUid) {
+    const collections = ['dealerProfiles', 'dealerVerification', 'dealers', 'users'];
+    const snaps = await Promise.allSettled(collections.map(col => db.collection(col).doc(dealerUid).get()));
+    const candidates = [];
+    for (const s of snaps) {
+      if (s.status === 'fulfilled' && s.value?.exists) {
+        const d = s.value.data() || {};
+        if (d.storeName) candidates.push(d.storeName);
+        if (d.businessName) candidates.push(d.businessName);
+        if (d.shopName) candidates.push(d.shopName);
+      }
+    }
+    const specific = candidates.find(isSpecificChatStoreName);
+    if (specific) return specific.trim();
+    if (isSpecificChatStoreName(swapStoreName)) return swapStoreName.trim();
+    const nonEmpty = candidates.find(c => typeof c === 'string' && c.trim());
+    if (nonEmpty) return nonEmpty.trim();
+  }
+  if (typeof swapStoreName === 'string' && swapStoreName.trim()) return swapStoreName.trim();
+  return 'Partner Store';
+}
+
 // POST /api/swap/messages (in-app chat)
 router.post('/api/swap/messages', authenticate, async (request, response) => {
   try {
@@ -2078,12 +2551,16 @@ router.post('/api/swap/messages', authenticate, async (request, response) => {
     const snap = await requestRef.get();
     if (!snap.exists) return response.status(404).json({ error: 'Swap request not found.' });
     const data = snap.data();
-    if (data.customerUid !== uid && data.dealerUid !== uid && !request.user.admin) {
+    const dealerUid = data.dealerUid || data.storeOwnerUid || data.storeId || '';
+    if (data.customerUid !== uid && dealerUid !== uid && !request.user.admin) {
       return response.status(403).json({ error: 'You are not a participant in this swap.' });
     }
     const isCustomer = uid === data.customerUid;
-    const senderRole = isCustomer ? 'customer' : (uid === data.dealerUid ? 'dealer' : 'admin');
-    const senderName = String(request.body.senderName || (isCustomer ? (data.customerName || 'Customer') : (data.storeName || 'Store'))).slice(0, 100);
+    const isDealer = uid === dealerUid;
+    const senderRole = isCustomer ? 'customer' : (isDealer ? 'dealer' : 'admin');
+    const senderName = senderRole === 'dealer'
+      ? (await resolveDealerStoreName(db, uid, data.storeName)).slice(0, 100)
+      : String(request.body.senderName || (isCustomer ? (data.customerName || 'Customer') : 'NaijaSwap Support')).slice(0, 100);
     const messageDoc = {
       requestId,
       senderUid: uid,
@@ -2095,7 +2572,7 @@ router.post('/api/swap/messages', authenticate, async (request, response) => {
     };
     const ref = await requestRef.collection('messages').add(messageDoc);
     // Notify counterparty
-    const recipientUid = isCustomer ? data.dealerUid : data.customerUid;
+    const recipientUid = isCustomer ? dealerUid : data.customerUid;
     if (recipientUid) {
       await sendNotification(db, recipientUid, {
         type: 'chat_message',
@@ -2108,7 +2585,9 @@ router.post('/api/swap/messages', authenticate, async (request, response) => {
       try {
         const recipientSnap = await db.collection('users').doc(recipientUid).get();
         const recipientEmail = (recipientSnap.exists && recipientSnap.data().email) || (recipientUid === data.customerUid ? data.customerEmail : null);
-        const recipientName = (recipientSnap.exists && (recipientSnap.data().displayName || recipientSnap.data().shopName)) || 'there';
+        const recipientName = isCustomer
+          ? await resolveDealerStoreName(db, recipientUid, data.storeName)
+          : ((recipientSnap.exists && recipientSnap.data().displayName) || data.customerName || 'there');
         if (recipientEmail) {
           emailService.sendNewMessageAlert(recipientEmail, {
             recipientName,
@@ -2139,12 +2618,22 @@ router.get('/api/swap/messages', authenticate, async (request, response) => {
     const snap = await db.collection('swapRequests').doc(requestId).get();
     if (!snap.exists) return response.status(404).json({ error: 'Swap not found.' });
     const data = snap.data();
-    if (data.customerUid !== uid && data.dealerUid !== uid && !request.user.admin) {
+    const dealerUid = data.dealerUid || data.storeOwnerUid || data.storeId || '';
+    if (data.customerUid !== uid && dealerUid !== uid && !request.user.admin) {
       return response.status(403).json({ error: 'Unauthorized to view messages.' });
     }
+    const dealerStoreName = await resolveDealerStoreName(db, dealerUid, data.storeName);
     const msgsSnap = await db.collection('swapRequests').doc(requestId)
       .collection('messages').orderBy('createdAt', 'asc').limit(100).get();
-    const messages = msgsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const messages = msgsSnap.docs.map(d => {
+      const m = d.data();
+      const isDealerMsg = m.senderRole === 'dealer' || (dealerUid && m.senderUid === dealerUid);
+      return {
+        id: d.id,
+        ...m,
+        ...(isDealerMsg ? { senderName: dealerStoreName } : {})
+      };
+    });
     return response.json({ ok: true, messages });
   } catch (error) {
     console.error('[API] Get messages failed:', error);

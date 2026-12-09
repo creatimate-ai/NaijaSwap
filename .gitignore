@@ -14,3 +14,13 @@ node_modules/
 .env.local
 .env.*.local
 all_dealer_audit_logs.json
+
+# Mobile / Capacitor build artifacts
+www/
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab

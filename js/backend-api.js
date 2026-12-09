@@ -18,16 +18,70 @@ import {
   sendDealerPaymentReceiptBrevo
 } from './brevo-client.js';
 
+function isNativeCapacitor() {
+  return typeof window !== 'undefined' && Boolean(window.Capacitor?.isNativePlatform?.());
+}
+
 export const API_BASE_URL = (() => {
   if (typeof window === 'undefined') return '';
+  if (window.NAIJASWAP_API_URL) {
+    return String(window.NAIJASWAP_API_URL).replace(/\/$/, '');
+  }
   if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
     return '';
   }
   // Returns Render URL only if explicitly overridden via window.NAIJASWAP_API_URL.
   // Left empty by default so the app uses Firestore exclusively and avoids CORS
   // errors from the sleeping Render free-tier instance.
-  return window.NAIJASWAP_API_URL || '';
+  return '';
 })();
+
+function isBackendApiReachable() {
+  if (typeof window === 'undefined') return false;
+  if (API_BASE_URL) return true;
+  // Capacitor Android serves static assets from https://localhost with no local Express API
+  if (isNativeCapacitor()) return false;
+  const host = window.location.hostname;
+  const port = window.location.port;
+  // Local Live Server (5500) is static-only; Node server runs on 10000/3000/8080/etc.
+  return (host === 'localhost' || host === '127.0.0.1') && port !== '5500';
+}
+
+async function tryApiPost(endpoint, payload, user) {
+  if (!isBackendApiReachable()) {
+    return { handled: false, data: null };
+  }
+  try {
+    const idToken = await user.getIdToken();
+    const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${idToken}`
+      },
+      body: JSON.stringify(payload)
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return { handled: false, data: null };
+    }
+    const json = await res.json().catch(() => ({}));
+    if (res.ok) {
+      return { handled: true, data: json };
+    }
+    if (res.status >= 400 && res.status < 500 && json?.error) {
+      const err = new Error(json.error);
+      err.statusCode = res.status;
+      throw err;
+    }
+    return { handled: false, data: null };
+  } catch (err) {
+    if (err.statusCode && err.statusCode >= 400 && err.statusCode < 500) {
+      throw err;
+    }
+    return { handled: false, data: null };
+  }
+}
 
 function requireUser() {
   if (!auth.currentUser) throw new Error('Please sign in and try again.');
@@ -132,21 +186,21 @@ export async function createListingBackend(payload = {}) {
       where('status', '==', 'active')
     );
     const activeListingsSnap = await getDocs(activeListingsQuery);
-    if (activeListingsSnap.size >= 25) {
+    if (activeListingsSnap.size >= 5) {
       try {
         if (user.email) {
           sendDealerStarterLimitReachedBrevo({
             email: user.email,
             dealerName: cleanString(payload.storeName, 120) || 'Dealer',
             currentCount: activeListingsSnap.size,
-            maxLimit: 25
+            maxLimit: 5
           });
         }
       } catch (_) {}
-      const error = new Error("You've reached your Starter plan listing limit (25 phones). Upgrade to Premium to unlock unlimited phone listings and additional dealer benefits.");
+      const error = new Error("You've reached your Starter plan listing limit (5 active phones). Upgrade to Premium to unlock unlimited phone listings and additional dealer benefits.");
       error.limitReached = true;
       error.activeCount = activeListingsSnap.size;
-      error.limit = 25;
+      error.limit = 5;
       throw error;
     }
   }
@@ -166,7 +220,9 @@ export async function createListingBackend(payload = {}) {
     deviceStatus: cleanString(payload.deviceStatus, 60),
     color: cleanString(payload.color, 50),
     battery: cleanString(payload.battery || (payload.batteryHealth ? `${payload.batteryHealth}% Battery` : ''), 40),
-    batteryHealth: Number.isFinite(Number(payload.batteryHealth)) ? Number(payload.batteryHealth) : null,
+    batteryHealth: payload.batteryHealth !== null && payload.batteryHealth !== '' && Number.isFinite(Number(payload.batteryHealth))
+      ? Number(payload.batteryHealth)
+      : null,
     price: marketValue,
     cashOutrightPrice: marketValue,
     marketValue,
@@ -203,6 +259,7 @@ export async function createListingBackend(payload = {}) {
     faceIdStatus: cleanString(payload.faceIdStatus, 50),
     touchIdStatus: cleanString(payload.touchIdStatus, 50),
     fingerprintStatus: cleanString(payload.fingerprintStatus, 50),
+    securityLocksCleared: cleanString(payload.securityLocksCleared, 80),
     securityNotes: cleanString(payload.securityNotes, 250),
     testFrontCamera: cleanString(payload.testFrontCamera, 40),
     testRearCamera: cleanString(payload.testRearCamera, 40),
@@ -233,7 +290,7 @@ export async function createListingBackend(payload = {}) {
     inclusions: Array.isArray(payload.inclusions) ? payload.inclusions : [],
     boxIncludes: cleanString(payload.boxIncludes || (Array.isArray(payload.inclusions) ? payload.inclusions.join(', ') : ''), 200),
     accessoriesNotes: cleanString(payload.accessoriesNotes, 250),
-    hasWarranty: Boolean(payload.hasWarranty !== false),
+    hasWarranty: typeof payload.hasWarranty === 'boolean' ? payload.hasWarranty : null,
     warranty: cleanString(payload.warranty || payload.storeWarranty || '30 Days Full Hub Guarantee', 100),
     storeWarranty: cleanString(payload.storeWarranty || payload.warranty || '30 Days Full Hub Guarantee', 100),
     warrantyTerms: cleanString(payload.warrantyTerms, 500),
@@ -267,7 +324,7 @@ export async function updateListingBackend(listingId, payload = {}) {
     'screenType', 'screenStatus', 'screenOriginal', 'screenReplaced', 'screenReplacementDetails',
     'screenTouch', 'displayCondition', 'trueToneStatus', 'screenDefects',
     'batteryOriginal', 'batteryReplaced', 'batteryPerformance', 'batteryNotes',
-    'biometrics', 'faceIdStatus', 'touchIdStatus', 'fingerprintStatus', 'securityNotes',
+    'biometrics', 'faceIdStatus', 'touchIdStatus', 'fingerprintStatus', 'securityLocksCleared', 'securityNotes',
     'testFrontCamera', 'testRearCamera', 'testFlash', 'testLoudspeaker', 'testMicrophone',
     'testEarpiece', 'testChargingPort', 'testButtons', 'testVibration', 'testWifi',
     'testBluetooth', 'testMobileNetwork', 'camera', 'hardwareSummary',
@@ -414,13 +471,37 @@ export async function createSwapRequestBackend(payload = {}) {
     updatedAt: serverTimestamp()
   };
 
+  const apiAttempt = await tryApiPost('/api/swap/create', {
+    ...payload,
+    storeUid,
+    targetListingId,
+    targetDevice,
+    currentDevice: request.currentDevice,
+    offeredPrice: request.offeredPrice,
+    topupAmount,
+    safeSwapCode: request.safeSwapCode,
+    hubAddress: request.hubAddress
+  }, user);
+  if (apiAttempt.handled && apiAttempt.data?.requestId) {
+    return {
+      ok: true,
+      requestId: apiAttempt.data.requestId,
+      status: apiAttempt.data.status || 'pending',
+      safeSwapCode: apiAttempt.data.safeSwapCode || request.safeSwapCode
+    };
+  }
+
   let referenceId = null;
   try {
     const reference = await addDoc(collection(db, 'swapRequests'), request);
     referenceId = reference?.id;
   } catch (firestoreErr) {
-    console.warn('[BackendAPI] Remote Firestore swapRequests write notice:', firestoreErr);
-    referenceId = 'req_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+    console.error('[BackendAPI] Remote Firestore swapRequests write failed:', firestoreErr);
+    throw new Error('Could not submit your swap request right now. Check your connection and try again.');
+  }
+
+  if (!referenceId) {
+    throw new Error('Swap request could not be confirmed by the server. Please try again.');
   }
 
   // Notify dealer of incoming swap request via Brevo
@@ -452,12 +533,13 @@ export async function updateSwapRequestStatusBackend(payload = {}) {
   const status = requestedStatus === 'declined' ? 'rejected' : (requestedStatus || data.status);
   
   const transitions = {
-    pending: ['reviewed', 'accepted', 'countered', 'rejected', 'cancelled', 'hub_booked', 'under_inspection', 'completed'],
-    reviewed: ['accepted', 'countered', 'rejected', 'cancelled', 'hub_booked', 'under_inspection', 'completed'],
-    countered: ['accepted', 'countered', 'rejected', 'cancelled', 'hub_booked', 'under_inspection', 'completed'],
-    accepted: ['hub_booked', 'under_inspection', 'inspection_passed', 'completed', 'cancelled', 'accepted'],
-    hub_booked: ['accepted', 'under_inspection', 'inspection_passed', 'completed', 'cancelled', 'hub_booked'],
-    under_inspection: ['inspection_passed', 'completed', 'cancelled'],
+    pending: ['reviewed', 'accepted', 'countered', 'rejected', 'cancelled', 'hub_booked', 'expired'],
+    reviewed: ['accepted', 'countered', 'rejected', 'cancelled', 'hub_booked', 'expired'],
+    countered: ['accepted', 'countered', 'rejected', 'cancelled', 'hub_booked', 'expired'],
+    accepted: ['hub_booked', 'under_inspection', 'inspection_passed', 'cancelled', 'accepted'],
+    hub_booked: ['accepted', 'under_inspection', 'inspection_passed', 'inspection_failed', 'cancelled', 'hub_booked'],
+    under_inspection: ['inspection_passed', 'inspection_failed', 'completed', 'cancelled'],
+    inspection_failed: ['countered', 'cancelled', 'disputed'],
     inspection_passed: ['completed', 'cancelled'],
     completed: []
   };
@@ -482,6 +564,19 @@ export async function updateSwapRequestStatusBackend(payload = {}) {
     throw new Error('Dealers cannot cancel a customer swap request.');
   }
 
+  // Prefer server endpoint so transitions, topupAmount sync & stock decrements are atomic
+  const apiStatusAttempt = await tryApiPost('/api/swap/status', {
+    requestId: payload.requestId,
+    status,
+    counterOffer: payload.counterOffer,
+    counterMessage: payload.counterMessage,
+    counterReason: payload.counterReason,
+    hubBooking: payload.hubBooking
+  }, user);
+  if (apiStatusAttempt.handled) {
+    return { ok: true, requestId: payload.requestId, status };
+  }
+
   const update = { status, lastUpdatedBy: user.uid, updatedAt: serverTimestamp() };
   if (payload.counterOffer !== undefined) update.counterOffer = amountAsNumber(payload.counterOffer);
   if (payload.counterMessage !== undefined) update.counterMessage = cleanString(payload.counterMessage, 500);
@@ -490,6 +585,14 @@ export async function updateSwapRequestStatusBackend(payload = {}) {
   if (payload.triageResults !== undefined) update.triageResults = payload.triageResults;
   if (payload.safeSwapCode !== undefined) update.safeSwapCode = cleanString(payload.safeSwapCode, 20);
   if (payload.certificateId !== undefined) update.certificateId = cleanString(payload.certificateId, 50);
+
+  if (status === 'accepted' && data.status === 'countered' && data.counterOffer !== undefined && data.counterOffer !== null) {
+    const agreedTopup = amountAsNumber(data.counterOffer);
+    update.topupAmount = agreedTopup;
+    if (data.paymentStatus !== 'paid') {
+      update.paymentStatus = agreedTopup > 0 ? 'pending_escrow' : 'not_required';
+    }
+  }
 
   await updateDoc(ref, update);
 
@@ -558,36 +661,25 @@ export async function recordSwapPaymentBackend(payload = {}) {
   const paymentAmount = amountAsNumber(payload.paymentAmount || payload.amount || data.topupAmount);
   const paymentChannel = cleanString(payload.paymentChannel || 'paystack', 40);
 
-  // 1. Try secure backend server verification first
-  let serverVerified = false;
-  try {
-    const idToken = await user.getIdToken();
-    const apiRes = await fetch(`${API_BASE_URL}/api/payments/verify`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${idToken}`
-      },
-      body: JSON.stringify({
-        reference: paymentReference,
-        requestId: id
-      })
-    });
-    if (apiRes.ok) {
-      serverVerified = true;
-    }
-  } catch (_) {
-    // Backend API offline or running static
-  }
+  // 1. Verify securely on the backend when Express API server is reachable
+  const apiPayAttempt = await tryApiPost('/api/payments/verify', {
+    reference: paymentReference,
+    requestId: id
+  }, user);
+  const serverVerified = apiPayAttempt.handled;
 
-  // 2. Client fallback: Record reference and set escrow to held_in_escrow
-  if (!serverVerified) {
+  if (serverVerified) {
+    try {
+      localStorage.removeItem('naijaswap_pending_escrow_ref');
+      localStorage.removeItem('naijaswap_pending_escrow_req');
+      localStorage.removeItem('naijaswap_pending_escrow_amount');
+    } catch (_) {}
+  } else {
+    // Serverless static-hosting fallback: record submitted reference awaiting Paystack webhook verification
     await updateDoc(ref, {
       paymentReference,
       paymentChannel,
-      paymentStatus: 'paid',
-      escrowStatus: 'held_in_escrow',
-      paidAt: serverTimestamp(),
+      paymentStatus: 'payment_submitted',
       updatedAt: serverTimestamp()
     });
   }
@@ -663,21 +755,8 @@ export async function confirmSwapHandoverBackend(payload = {}) {
   }
 
   // 1. Try secure backend handover confirmation & escrow payout trigger
-  let serverHandled = false;
-  try {
-    const idToken = await user.getIdToken();
-    const res = await fetch(`${API_BASE_URL}/api/swap/confirm-handover`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${idToken}`
-      },
-      body: JSON.stringify({ requestId: id, confirmed: true })
-    });
-    if (res.ok) {
-      serverHandled = true;
-    }
-  } catch (_) {}
+  const apiHandoverAttempt = await tryApiPost('/api/swap/confirm-handover', { requestId: id, confirmed: true }, user);
+  const serverHandled = apiHandoverAttempt.handled;
 
   const field = user.uid === data.customerUid ? 'customerConfirmed' : 'dealerConfirmed';
   const otherField = user.uid === data.customerUid ? 'dealerConfirmed' : 'customerConfirmed';
@@ -693,36 +772,6 @@ export async function confirmSwapHandoverBackend(payload = {}) {
       }
     }
     await updateDoc(ref, update);
-
-    if (isBothConfirmed && Number(data.topupAmount || 0) > 0) {
-      try {
-        let dealerBankName = '';
-        let dealerBankAccount = '';
-        try {
-          const dealerVerifSnap = await getDoc(doc(db, 'dealerVerification', data.dealerUid));
-          if (dealerVerifSnap.exists()) {
-            dealerBankName = dealerVerifSnap.data().bankName || '';
-            dealerBankAccount = dealerVerifSnap.data().bankAccountNumber || '';
-          }
-        } catch (_) {}
-
-        await addDoc(collection(db, 'escrowPayouts'), {
-          requestId: id,
-          dealerUid: data.dealerUid,
-          dealerName: data.storeName || 'Dealer',
-          customerUid: data.customerUid,
-          amountNaira: Number(data.topupAmount),
-          paymentReference: data.paymentReference || '',
-          bankName: dealerBankName,
-          bankAccountNumber: dealerBankAccount,
-          status: 'pending_disbursement',
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-      } catch (payoutErr) {
-        console.warn('[BackendAPI] Could not queue escrow payout record:', payoutErr);
-      }
-    }
   }
 
   if (isBothConfirmed) {
@@ -761,6 +810,33 @@ export async function confirmSwapHandoverBackend(payload = {}) {
   }
 
   return { ok: true, requestId: id, isBothConfirmed };
+}
+
+export async function scheduleSwapVisitBackend({ requestId, appointmentDate, appointmentTimeSlot, hubName, rescheduleReason } = {}) {
+  const user = requireUser();
+  const apiAttempt = await tryApiPost('/api/swap/schedule', { requestId, appointmentDate, appointmentTimeSlot, hubName, rescheduleReason }, user);
+  if (apiAttempt.handled) {
+    return apiAttempt.data;
+  }
+  const hubBooking = { appointmentDate, appointmentTimeSlot, hubName, rescheduleReason: rescheduleReason || '', updatedAt: new Date().toISOString() };
+  await updateSwapRequestStatusBackend({ requestId, status: 'hub_booked', hubBooking });
+  return { ok: true, requestId, status: 'hub_booked', hubBooking };
+}
+
+export async function postInspectionAdjustBackend({ requestId, revisedTopup, reason } = {}) {
+  const user = requireUser();
+  const apiAttempt = await tryApiPost('/api/swap/post-inspection-adjust', { requestId, revisedTopup, reason }, user);
+  if (apiAttempt.handled) {
+    return apiAttempt.data;
+  }
+  await updateSwapRequestStatusBackend({
+    requestId,
+    status: 'countered',
+    counterOffer: revisedTopup,
+    counterMessage: reason || 'Post-Inspection Adjustment',
+    counterReason: 'Post-Inspection Adjustment'
+  });
+  return { ok: true, requestId, status: 'countered', counterOffer: revisedTopup };
 }
 
 export async function openSwapDisputeBackend(payload = {}) {

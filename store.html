@@ -128,6 +128,41 @@
       font-size: 0.82rem;
     }
 
+    .store-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .store-detail-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .store-detail-label {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+    }
+
+    .store-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
     .back-nav {
       display: inline-flex;
       align-items: center;
@@ -587,6 +622,14 @@
       const storeName = escapeHtml(store.storeName || 'Verified Partner Hub');
       const location = escapeHtml(store.displayLocation || store.address || store.location || 'Lagos, Nigeria');
       const photo = store.profilePhoto || store.photoURL || store.logoUrl || '';
+      const address = escapeHtml(store.address || store.shopAddress || store.location || 'Address not provided');
+      const hours = escapeHtml(store.openingHours || store.businessHours || 'Opening hours not provided');
+      const phone = store.phone || store.contactPhone || store.whatsappNumber || '';
+      const phoneHref = phone ? `tel:${String(phone).replace(/[^+\d]/g, '')}` : '';
+      const whatsapp = store.whatsappNumber || store.phone || '';
+      const whatsappHref = whatsapp
+        ? `https://wa.me/${String(whatsapp).replace(/\D/g, '')}`
+        : '';
 
       let logoHtml = `<div class="store-profile-logo">${storeName.charAt(0).toUpperCase()}</div>`;
       if (photo) {
@@ -607,11 +650,19 @@
               </div>
             </div>
           </div>
-          <div>
+          <div class="store-actions">
+            ${phoneHref ? `<a href="${phoneHref}" class="back-nav-btn" style="margin:0;text-decoration:none;font-weight:700;color:var(--emerald-400);border-color:rgba(16,185,129,0.3);">Call Store</a>` : ''}
+            ${whatsappHref ? `<a href="${whatsappHref}" target="_blank" rel="noopener" class="back-nav-btn" style="margin:0;text-decoration:none;font-weight:700;color:#34d399;border-color:rgba(52,211,153,0.3);">WhatsApp</a>` : ''}
+            <a href="support.html?topic=dealer_report&storeId=${encodeURIComponent(storeId)}" class="back-nav-btn" style="margin:0;text-decoration:none;font-weight:700;color:#f87171;border-color:rgba(248,113,113,0.3);">Report Dealer</a>
             <a href="dealer-profile.html?storeId=${encodeURIComponent(storeId)}" class="back-nav-btn" style="margin-bottom:0;text-decoration:none;font-weight:700;color:var(--cyan-400);border-color:rgba(6,182,212,0.3);">
               View Full Dealer Profile & Inventory &rarr;
             </a>
           </div>
+        </div>
+        <div class="store-detail-grid">
+          <div class="store-detail-item"><span class="store-detail-label">Physical address</span>${address}</div>
+          <div class="store-detail-item"><span class="store-detail-label">Opening hours</span>${hours}</div>
+          <div class="store-detail-item"><span class="store-detail-label">Contact</span>${phone ? escapeHtml(phone) : 'Not provided'}</div>
         </div>
       `;
     }
@@ -772,5 +823,6 @@
     // Initialize
     loadStoreProfile();
   </script>
+  <script type="module" src="js/a11y-ui.js"></script>
 </body>
 </html>

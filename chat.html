@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>SafeSwap Direct Messaging — NaijaSwap</title>
   <meta name="description" content="Encrypted real-time messaging for smartphone trade-ins, counter negotiations, and inspection hub coordination.">
   <meta name="robots" content="noindex, nofollow">
@@ -510,9 +510,9 @@
         gap: 8px;
       }
       .chat-back-btn {
-        width: 36px;
-        height: 36px;
-        min-width: 36px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
       }
       .chat-counterpart-avatar {
         width: 36px;
@@ -588,17 +588,17 @@
         gap: 6px;
       }
       .chat-attach-btn {
-        width: 38px;
-        height: 38px;
-        min-width: 38px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
       }
       .chat-send-btn {
-        width: 38px;
-        height: 38px;
-        min-width: 38px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
       }
       .chat-text-input {
-        height: 38px;
+        height: 44px;
         padding: 0 14px;
         font-size: 16px;
       }
@@ -682,7 +682,7 @@
     </section>
 
     <!-- 3. Real-Time Messages Stream -->
-    <main class="chat-messages-container" id="chatMessagesContainer" aria-label="Message History">
+    <main class="chat-messages-container" id="chatMessagesContainer" aria-label="Message History" aria-live="polite" aria-relevant="additions">
       <div style="text-align: center; color: var(--text-faint); padding: 40px 16px; font-size: 0.85rem;">
         <div class="skeleton-box skeleton-shimmer" style="width: 140px; height: 16px; margin: 0 auto 10px; border-radius: 4px;"></div>
         Connecting to encrypted real-time chat...
@@ -766,12 +766,13 @@
   </div>
 
   <!-- Image Lightbox Modal -->
-  <div class="chat-image-lightbox" id="chatImageLightbox">
-    <button class="chat-lightbox-close" id="closeLightbox" aria-label="Close photo preview">&times;</button>
+  <div class="chat-image-lightbox" id="chatImageLightbox" role="dialog" aria-modal="true" aria-label="Enlarged photo preview" aria-hidden="true">
+    <button type="button" class="chat-lightbox-close" id="closeLightbox" aria-label="Close photo preview">&times;</button>
     <img id="lightboxImg" src="" alt="Enlarged photo attachment">
   </div>
 
   <!-- Scripts -->
+  <script type="module" src="js/a11y-ui.js"></script>
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/app-enhancements.js"></script>
   <script type="module">
@@ -779,6 +780,8 @@
     import { NaijaSwapData } from './js/dashboard-data.js';
     import { playMessageChime } from './js/app-enhancements.js';
     import { sendNewMessageReceivedBrevo } from './js/brevo-client.js';
+    import { getCachedStoreName, getEffectiveStoreName, isSpecificStoreName } from './js/profile.js';
+    import { uploadToCloudinary } from './js/cloudinary-config.js';
 
     // State
     let currentUserId = 'user_guest';
@@ -786,6 +789,8 @@
     let currentUserRole = 'customer';
     let activeRequestId = '';
     let currentSwapData = null;
+    let resolvedDealerStoreName = '';
+    let lastMessagesSnapshot = null;
     let chatUnsubscribe = null;
 
     // Elements
@@ -815,10 +820,15 @@
       if (storedUser) {
         const u = JSON.parse(storedUser);
         currentUserId = u.uid || 'user_guest';
-        currentUserName = u.displayName || (u.email ? u.email.split('@')[0] : 'Swapper');
+        const storedRole = localStorage.getItem('naijaswap_role_' + currentUserId) || localStorage.getItem('naijaswap_role');
+        if (storedRole) currentUserRole = storedRole;
+        currentUserName = (currentUserRole === 'dealer')
+          ? (getCachedStoreName(currentUserId) || 'Partner Store')
+          : (u.displayName || (u.email ? u.email.split('@')[0] : 'Swapper'));
+      } else {
+        const storedRole = localStorage.getItem('naijaswap_role');
+        if (storedRole) currentUserRole = storedRole;
       }
-      const storedRole = localStorage.getItem('naijaswap_role_' + currentUserId) || localStorage.getItem('naijaswap_role');
-      if (storedRole) currentUserRole = storedRole;
     } catch (_) {}
 
     // Smart Back Button Navigation
@@ -882,23 +892,23 @@
               }
             }
 
-            let resolvedStoreName = targetPhoneObj?.storeName || '';
             let resolvedStoreId = storeParam || targetPhoneObj?.storeOwnerUid || targetPhoneObj?.storeId || '';
             let hubAddressStr = targetPhoneObj?.hubAddress || targetPhoneObj?.location || 'Lagos Inspection Hub';
 
-            if ((!resolvedStoreName || resolvedStoreName.startsWith('user_') || resolvedStoreName.startsWith('store_')) && resolvedStoreId) {
+            if (resolvedStoreId) {
               try {
                 const profSnap = await getDoc(doc(db, 'dealerProfiles', resolvedStoreId));
                 if (profSnap.exists()) {
                   const p = profSnap.data();
-                  resolvedStoreName = p.storeName || p.businessName || resolvedStoreName;
                   hubAddressStr = p.address || p.location || hubAddressStr;
                 }
               } catch (_) {}
             }
-            if (!resolvedStoreName || resolvedStoreName.startsWith('user_')) {
-              resolvedStoreName = 'Verified Partner Hub';
-            }
+
+            const resolvedStoreName = await getEffectiveStoreName(resolvedStoreId, {
+              swapStoreName: targetPhoneObj?.storeName || '',
+              fallback: 'Verified Partner Hub'
+            });
 
             const modelName = targetPhoneObj ? `${targetPhoneObj.brand || ''} ${targetPhoneObj.model || ''}`.trim() : 'Phone Inquiry';
             const newReqObj = {
@@ -906,6 +916,7 @@
               customerName: currentUserName,
               customerEmail: auth.currentUser?.email || '',
               customerPhone: localStorage.getItem('naijaswap_user_phone_' + currentUserId) || '',
+              dealerUid: resolvedStoreId,
               storeId: resolvedStoreId,
               storeOwnerUid: resolvedStoreId,
               storeName: resolvedStoreName,
@@ -994,6 +1005,41 @@
       }
       renderSwapHeaderAndBanner(req);
       initRealtimeMessages();
+
+      // Asynchronously resolve canonical store name from dealer profile so personal names never appear
+      const dealerUid = getSwapDealerUid(req);
+      if (dealerUid) {
+        getEffectiveStoreName(dealerUid, {
+          swapStoreName: req?.storeName || '',
+          fallback: 'Partner Store Hub'
+        }).then((storeName) => {
+          if (!storeName) return;
+          const prevResolved = resolvedDealerStoreName;
+          resolvedDealerStoreName = storeName;
+          if (currentSwapData && isSpecificStoreName(storeName)) {
+            currentSwapData.storeName = storeName;
+          }
+          if (isCurrentUserDealerInSwap(currentSwapData)) {
+            currentUserName = storeName;
+          } else if (prevResolved !== storeName) {
+            renderSwapHeaderAndBanner(currentSwapData);
+          }
+          if (prevResolved !== storeName && lastMessagesSnapshot) {
+            renderChatMessages(lastMessagesSnapshot);
+          }
+        }).catch(() => {});
+      }
+    }
+
+    function getSwapDealerUid(req) {
+      return req?.dealerUid || req?.storeOwnerUid || req?.storeId || '';
+    }
+
+    function isCurrentUserDealerInSwap(req) {
+      const dealerUid = getSwapDealerUid(req);
+      if (currentUserId && dealerUid && currentUserId === dealerUid) return true;
+      if (currentUserRole === 'dealer' && (!req || currentUserId !== req.customerUid)) return true;
+      return false;
     }
 
     function renderSwapHeaderAndBanner(req) {
@@ -1002,8 +1048,14 @@
         return;
       }
 
-      const isCustomer = (currentUserId === req.customerUid) || (currentUserRole !== 'dealer');
-      const counterpartyName = isCustomer ? (req.storeName || 'Partner Store Hub') : (req.customerName || 'Verified Swapper');
+      const dealerUid = getSwapDealerUid(req);
+      const isCustomer = !isCurrentUserDealerInSwap(req);
+      const cachedStore = getCachedStoreName(dealerUid, req.storeName || '');
+      if (cachedStore && !resolvedDealerStoreName) {
+        resolvedDealerStoreName = cachedStore;
+      }
+      const displayStoreName = resolvedDealerStoreName || cachedStore || req.storeName || 'Partner Store Hub';
+      const counterpartyName = isCustomer ? displayStoreName : (req.customerName || 'Verified Swapper');
       const initial = counterpartyName.charAt(0).toUpperCase();
 
       if (chatTitle) chatTitle.textContent = counterpartyName;
@@ -1062,6 +1114,73 @@
 
     let initialMessagesLoaded = false;
 
+    function renderChatMessages(docs) {
+      if (!docs || docs.length === 0) return;
+      const dealerUid = getSwapDealerUid(currentSwapData);
+      const storeLabel = resolvedDealerStoreName || getCachedStoreName(dealerUid, currentSwapData?.storeName || '') || currentSwapData?.storeName || 'Partner Store';
+
+      chatMessagesContainer.innerHTML = docs
+        .filter(d => {
+          const m = d.data();
+          // Hide internal staff notes from public chat
+          if (m.isInternal === true || m.type === 'internal_note' || m.senderRole === 'internal_staff_note') {
+            return false;
+          }
+          return true;
+        })
+        .map(d => {
+          const m = d.data();
+          const isMe = m.senderUid === (auth.currentUser ? auth.currentUser.uid : currentUserId);
+          const isSupport = (m.senderRole === 'support' || m.senderRole === 'support_agent' || m.senderRole === 'admin');
+          const isDealerMsg = !isSupport && (m.senderRole === 'dealer' || (dealerUid && m.senderUid === dealerUid));
+          const timeStr = m.createdAt ? new Date(m.createdAt.seconds ? m.createdAt.seconds * 1000 : m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          let senderLabel;
+          if (isMe) {
+            senderLabel = 'You';
+          } else if (isSupport) {
+            senderLabel = '🛡️ NaijaSwap Official Support';
+          } else if (isDealerMsg) {
+            senderLabel = escapeHtml(storeLabel);
+          } else {
+            senderLabel = escapeHtml(m.senderName || 'Swapper');
+          }
+
+          const imageHtml = m.imageUrl ? `
+            <button type="button" class="chat-image-wrapper" data-img="${escapeHtml(m.imageUrl)}" aria-label="View attached photo in full screen" style="background:none;border:none;padding:0;cursor:pointer;display:block;">
+              <img class="chat-image-preview" src="${escapeHtml(m.imageUrl)}" alt="Attached photo from ${senderLabel}" loading="lazy">
+            </button>
+          ` : '';
+
+          const textHtml = m.text ? `<div>${escapeHtml(m.text)}</div>` : '';
+          const supportBubbleStyle = isSupport ? 'style="border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08);"' : '';
+
+          return `
+            <div class="chat-bubble-row ${isMe ? 'me' : 'them'}">
+              <span class="chat-bubble-header" style="${isSupport ? 'color: var(--emerald-400); font-weight: 700;' : ''}">${senderLabel} • ${timeStr}</span>
+              <div class="chat-bubble" ${supportBubbleStyle}>
+                ${textHtml}
+                ${imageHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      // Bind lightbox click to chat images
+      chatMessagesContainer.querySelectorAll('.chat-image-wrapper').forEach(wrap => {
+        wrap.addEventListener('click', () => {
+          const src = wrap.dataset.img;
+          if (src && lightboxImg && chatImageLightbox) {
+            lightboxImg.src = src;
+            chatImageLightbox.classList.add('active');
+            chatImageLightbox.setAttribute('aria-hidden', 'false');
+            closeLightbox?.focus();
+          }
+        });
+      });
+
+      chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+    }
+
     function initRealtimeMessages() {
       if (!activeRequestId) return;
       if (chatUnsubscribe) chatUnsubscribe();
@@ -1077,6 +1196,7 @@
 
         chatUnsubscribe = onSnapshot(msgsQuery, (snapshot) => {
           if (snapshot.empty) {
+            lastMessagesSnapshot = [];
             chatMessagesContainer.innerHTML = `
               <div style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 0.88rem;">
                 <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6,182,212,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 12px;">💬</div>
@@ -1105,58 +1225,9 @@
             }
           }
 
-          chatMessagesContainer.innerHTML = snapshot.docs
-            .filter(d => {
-              const m = d.data();
-              // Hide internal staff notes from public chat
-              if (m.isInternal === true || m.type === 'internal_note' || m.senderRole === 'internal_staff_note') {
-                return false;
-              }
-              return true;
-            })
-            .map(d => {
-              const m = d.data();
-              const isMe = m.senderUid === (auth.currentUser ? auth.currentUser.uid : currentUserId);
-              const isSupport = (m.senderRole === 'support' || m.senderRole === 'support_agent' || m.senderRole === 'admin');
-              const timeStr = m.createdAt ? new Date(m.createdAt.seconds ? m.createdAt.seconds * 1000 : m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-              let senderLabel = isMe ? 'You' : escapeHtml(m.senderName || (m.senderRole === 'dealer' ? 'Partner Store' : 'Swapper'));
-              if (isSupport) {
-                senderLabel = '🛡️ NaijaSwap Official Support';
-              }
-
-              const imageHtml = m.imageUrl ? `
-                <div class="chat-image-wrapper" data-img="${escapeHtml(m.imageUrl)}">
-                  <img class="chat-image-preview" src="${escapeHtml(m.imageUrl)}" alt="Attached photo" loading="lazy">
-                </div>
-              ` : '';
-
-              const textHtml = m.text ? `<div>${escapeHtml(m.text)}</div>` : '';
-              const supportBubbleStyle = isSupport ? 'style="border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08);"' : '';
-
-              return `
-                <div class="chat-bubble-row ${isMe ? 'me' : 'them'}">
-                  <span class="chat-bubble-header" style="${isSupport ? 'color: var(--emerald-400); font-weight: 700;' : ''}">${senderLabel} • ${timeStr}</span>
-                  <div class="chat-bubble" ${supportBubbleStyle}>
-                    ${textHtml}
-                    ${imageHtml}
-                  </div>
-                </div>
-              `;
-            }).join('');
-
-          // Bind lightbox click to chat images
-          chatMessagesContainer.querySelectorAll('.chat-image-wrapper').forEach(wrap => {
-            wrap.addEventListener('click', () => {
-              const src = wrap.dataset.img;
-              if (src && lightboxImg && chatImageLightbox) {
-                lightboxImg.src = src;
-                chatImageLightbox.classList.add('active');
-              }
-            });
-          });
-
+          lastMessagesSnapshot = snapshot.docs;
+          renderChatMessages(lastMessagesSnapshot);
           initialMessagesLoaded = true;
-          chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
         }, (err) => {
           console.warn('[Chat] Messages listener notice:', err.message);
         });
@@ -1176,13 +1247,15 @@
       chatFileInput?.click();
     });
 
-    closeLightbox?.addEventListener('click', () => {
-      chatImageLightbox?.classList.remove('active');
-    });
+    function closeImageLightbox() {
+      if (!chatImageLightbox) return;
+      chatImageLightbox.classList.remove('active');
+      chatImageLightbox.setAttribute('aria-hidden', 'true');
+    }
+
+    closeLightbox?.addEventListener('click', closeImageLightbox);
     chatImageLightbox?.addEventListener('click', (e) => {
-      if (e.target === chatImageLightbox) {
-        chatImageLightbox.classList.remove('active');
-      }
+      if (e.target === chatImageLightbox) closeImageLightbox();
     });
 
     async function compressImageFile(file) {
@@ -1222,12 +1295,25 @@
     const ATTACH_ICON_SVG = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" ry="4"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`;
     const SEND_ICON_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`;
 
+    async function resolveSenderIdentity(uid) {
+      const isDealerSender = isCurrentUserDealerInSwap(currentSwapData);
+      if (isDealerSender) {
+        const storeName = await getEffectiveStoreName(uid, {
+          swapStoreName: currentSwapData?.storeName || '',
+          fallback: 'Partner Store'
+        });
+        currentUserName = storeName;
+        return { senderName: storeName, senderRole: 'dealer' };
+      }
+      return { senderName: currentUserName || 'Swapper', senderRole: 'customer' };
+    }
+
     chatFileInput?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file || !activeRequestId) return;
 
       if (!auth.currentUser) {
-        alert('Please log in to your account to attach photos.');
+        window.NaijaSwapUI?.showToast('Please log in to your account to attach photos.', 'warning');
         chatFileInput.value = '';
         return;
       }
@@ -1239,21 +1325,32 @@
 
       try {
         const compressedBase64 = await compressImageFile(file);
-        
+        let finalImageUrl = compressedBase64;
+        try {
+          const cloudUrl = await uploadToCloudinary(compressedBase64, `NaijaSwap/chat/${activeRequestId}`);
+          if (cloudUrl && cloudUrl.startsWith('https://')) {
+            finalImageUrl = cloudUrl;
+          }
+        } catch (cloudErr) {
+          console.warn('[Chat] Cloudinary upload fallback to compressed data URL:', cloudErr.message);
+        }
+
+        const { senderName, senderRole } = await resolveSenderIdentity(auth.currentUser.uid);
+
         await addDoc(collection(db, 'swapRequests', activeRequestId, 'messages'), {
           requestId: activeRequestId,
           senderUid: auth.currentUser.uid,
-          senderName: currentUserName,
-          senderRole: currentUserRole === 'dealer' ? 'dealer' : 'customer',
+          senderName,
+          senderRole,
           text: 'Photo attachment (Condition / Verification)',
-          imageUrl: compressedBase64,
+          imageUrl: finalImageUrl,
           type: 'image',
           createdAt: serverTimestamp()
         });
 
       } catch (err) {
         console.error('[Photo Upload Error]', err);
-        alert('Could not attach image: ' + (err.message || 'Permission denied'));
+        window.NaijaSwapUI?.showToast('Could not attach image: ' + (err.message || 'Permission denied'), 'error');
       } finally {
         if (btnChatAttach) {
           btnChatAttach.disabled = false;
@@ -1306,7 +1403,7 @@
       if (!text || !activeRequestId) return;
 
       if (!auth.currentUser) {
-        alert('Please log in to your account to send messages.');
+        window.NaijaSwapUI?.showToast('Please log in to your account to send messages.', 'warning');
         return;
       }
 
@@ -1317,11 +1414,13 @@
       chatInputText.value = '';
 
       try {
+        const { senderName, senderRole } = await resolveSenderIdentity(auth.currentUser.uid);
+
         await addDoc(collection(db, 'swapRequests', activeRequestId, 'messages'), {
           requestId: activeRequestId,
           senderUid: auth.currentUser.uid,
-          senderName: currentUserName,
-          senderRole: currentUserRole === 'dealer' ? 'dealer' : 'customer',
+          senderName,
+          senderRole,
           text,
           type: 'text',
           createdAt: serverTimestamp()
@@ -1330,14 +1429,15 @@
         // Send offline email notification via Brevo
         try {
           if (currentSwapData) {
-            const isCustomer = auth.currentUser.uid === currentSwapData.customerUid;
+            const isCustomer = senderRole !== 'dealer';
             let recipientEmail = '';
             let recipientName = '';
 
             if (isCustomer) {
-              recipientName = currentSwapData.storeName || 'Dealer';
-              if (currentSwapData.dealerUid) {
-                const dDoc = await getDoc(doc(db, 'users', currentSwapData.dealerUid));
+              const dealerId = getSwapDealerUid(currentSwapData);
+              recipientName = resolvedDealerStoreName || currentSwapData.storeName || 'Partner Store';
+              if (dealerId) {
+                const dDoc = await getDoc(doc(db, 'users', dealerId));
                 if (dDoc.exists()) recipientEmail = dDoc.data().email || '';
               }
             } else {
@@ -1350,11 +1450,11 @@
             }
 
             if (recipientEmail) {
-              const phoneTitle = `${currentSwapData.targetDevice?.brand || ''} ${currentSwapData.targetDevice?.model || ''}`.trim();
+              const phoneTitle = `${currentSwapData.targetDevice?.brand || ''} ${currentSwapData.targetDevice?.model || ''}`.trim() || currentSwapData.targetPhone || 'Swap Phone';
               sendNewMessageReceivedBrevo({
                 email: recipientEmail,
                 recipientName,
-                senderName: currentUserName,
+                senderName,
                 targetPhone: phoneTitle,
                 requestId: activeRequestId
               });
@@ -1365,7 +1465,7 @@
         }
       } catch (err) {
         console.error(err);
-        alert('Could not send message: ' + (err.message || 'Permission denied'));
+        window.NaijaSwapUI?.showToast('Could not send message: ' + (err.message || 'Permission denied'), 'error');
       } finally {
         if (btnSendChat) {
           btnSendChat.disabled = false;
@@ -1375,15 +1475,32 @@
       }
     });
 
-    // Modal toggles
+    // Modal toggles with Escape & focus management
     btnOpenDealModal?.addEventListener('click', () => {
-      if (dealDetailModal) dealDetailModal.classList.add('active');
+      if (dealDetailModal) {
+        if (window.NaijaSwapUI?.openModal) {
+          window.NaijaSwapUI.openModal(dealDetailModal, () => window.NaijaSwapUI.closeModal(dealDetailModal));
+        } else {
+          dealDetailModal.classList.add('active');
+        }
+      }
     });
     closeDealModal?.addEventListener('click', () => {
-      if (dealDetailModal) dealDetailModal.classList.remove('active');
+      if (dealDetailModal) {
+        if (window.NaijaSwapUI?.closeModal) window.NaijaSwapUI.closeModal(dealDetailModal);
+        else dealDetailModal.classList.remove('active');
+      }
     });
     dealDetailModal?.addEventListener('click', (e) => {
-      if (e.target === dealDetailModal) dealDetailModal.classList.remove('active');
+      if (e.target === dealDetailModal) {
+        if (window.NaijaSwapUI?.closeModal) window.NaijaSwapUI.closeModal(dealDetailModal);
+        else dealDetailModal.classList.remove('active');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && chatImageLightbox?.classList.contains('active')) {
+        closeImageLightbox();
+      }
     });
 
     function escapeHtml(str) {
@@ -1441,11 +1558,18 @@
     });
 
     // User Ready hook
-    window.onNaijaSwapUserReady = (user, role) => {
+    window.onNaijaSwapUserReady = async (user, role) => {
       if (user) {
         currentUserId = user.uid;
-        currentUserName = user.displayName || user.email?.split('@')[0] || 'Swapper';
         if (role) currentUserRole = role;
+        if (currentUserRole === 'dealer') {
+          currentUserName = await getEffectiveStoreName(user.uid, {
+            swapStoreName: currentSwapData?.storeName || '',
+            fallback: 'Partner Store'
+          });
+        } else {
+          currentUserName = user.displayName || user.email?.split('@')[0] || 'Swapper';
+        }
         loadSwapContext();
       }
     };

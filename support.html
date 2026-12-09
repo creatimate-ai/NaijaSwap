@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Customer Support & Help Center — NaijaSwap Nigeria</title>
-  <meta name="description" content="Contact NaijaSwap 24/7 customer support, track your tickets in real-time, get swap dispute assistance, hub appointment guidance, and device verification help.">
+  <meta name="description" content="Submit a NaijaSwap support ticket, track your case, and find help with listings, swap requests, payments, and account issues.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="theme-color" content="#080C0E">
   <link rel="canonical" href="https://naijaswap.web.app/support.html">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NaijaSwap">
   <meta property="og:title" content="Support & Help Center — NaijaSwap Nigeria">
-  <meta property="og:description" content="Contact NaijaSwap 24/7 customer support, track tickets, resolve swap disputes, and access verified hub guides.">
+  <meta property="og:description" content="Submit and track support cases for listings, swap requests, payments, and account issues.">
   <meta property="og:url" content="https://naijaswap.web.app/support.html">
   <meta property="og:image" content="https://naijaswap.web.app/assets/og-banner.svg">
 
@@ -256,7 +256,7 @@
         <div class="support-form-header">
           <span class="tag-badge tag-verified">Live Operations Desk</span>
           <h2 class="support-form-title" style="margin-top: 6px;">Submit an Official Support Ticket</h2>
-          <p class="support-form-sub">Your request is logged directly to our operations portal for fast triage and SLA monitoring.</p>
+          <p class="support-form-sub">Your request is logged for support review. Track its status and replies in your ticket history.</p>
         </div>
 
         <!-- Alert Notification Banner -->
@@ -342,7 +342,7 @@
             <div class="form-group">
               <label class="form-label" for="ticketPriority">Urgency Level</label>
               <select id="ticketPriority" class="support-select">
-                <option value="normal" selected>Normal — Standard 2-4 hrs response</option>
+                <option value="normal" selected>Normal — Standard priority</option>
                 <option value="high">High — Active trade in progress</option>
                 <option value="urgent">Urgent — In Hub Inspection or Funds held</option>
               </select>
@@ -725,10 +725,10 @@
           const swaps = [];
           snap.forEach(d => swaps.push({ id: d.id, ...d.data() }));
           dropdown.innerHTML = swaps.map(s => `
-            <div onclick="selectUserSwap('${s.id}')" style="padding: 6px 10px; cursor: pointer; border-radius: 6px; font-size: 0.78rem; color: #E2E8F0; hover: background: rgba(255,255,255,0.05);">
+            <button type="button" onclick="selectUserSwap('${s.id}')" style="display:block;width:100%;text-align:left;background:transparent;border:none;padding:8px 10px;cursor:pointer;border-radius:6px;font-size:0.78rem;color:#E2E8F0;">
               <span style="font-family: monospace; color: var(--emerald-400); font-weight: 700;">${s.id.slice(0, 8)}...</span>
               <span> - ${s.currentDevice?.model || 'Device'} ➔ ${s.targetDevice?.model || 'Upgrade'}</span>
-            </div>
+            </button>
           `).join('');
 
           inputSwapId?.addEventListener('focus', () => { dropdown.style.display = 'block'; });
@@ -928,7 +928,7 @@
         const timeStr = t.lastActivityAt ? new Date(t.lastActivityAt).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 
         return `
-          <div class="ticket-card" onclick="openTicketDrawer('${t.id}')">
+          <button type="button" class="ticket-card" onclick="openTicketDrawer('${t.id}')" style="width:100%;text-align:left;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
               <div>
                 <span style="font-family: monospace; font-size: 0.8rem; font-weight: 700; color: var(--emerald-400);">${escapeHtml(t.ticketNumber || 'TKT')}</span>
@@ -949,7 +949,7 @@
               <span>${t.swapId ? `Swap: <strong style="color:var(--text-white); font-family:monospace;">${escapeHtml(t.swapId)}</strong>` : 'General Inquiry'}</span>
               <span>Updated: ${timeStr}</span>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
     }
@@ -1191,6 +1191,7 @@
         .replace(/'/g, '&#039;');
     }
   </script>
+  <script type="module" src="js/a11y-ui.js"></script>
 
 </body>
 </html>

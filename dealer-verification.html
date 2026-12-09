@@ -175,14 +175,6 @@
           </div>
           <div class="field-hint" id="hintNin">Mandatory &mdash; must be exactly 11 digits</div>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="inputBvn">Bank Verification Number (BVN) <span style="color:var(--text-faint);font-weight:500;">(Optional)</span></label>
-          <div class="input-eye-wrap">
-            <input id="inputBvn" class="form-input" type="password" inputmode="numeric" maxlength="11" placeholder="11-digit BVN (optional)" autocomplete="off">
-            <button type="button" class="input-eye-btn" data-target="inputBvn" aria-label="Toggle BVN visibility"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
-          </div>
-          <div class="field-hint" id="hintBvn">Optional &mdash; leave blank or enter 11 digits</div>
-        </div>
         <div class="wizard-nav-row">
           <button type="button" class="btn-primary-action" id="step1Next">Continue &#8594;</button>
         </div>
@@ -218,21 +210,6 @@
         <div class="step-panel-header">
           <div class="step-panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
           <div><div class="step-panel-title">Document Uploads (Optional for Initial Listing)</div><div class="step-panel-sub">Upload now or present physically during first store hub inspection</div></div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Government-Issued ID <span style="color:var(--text-faint);font-weight:500;">(Optional &mdash; verified via NIN)</span></label>
-          <div class="upload-zone" id="govIdZone">
-            <input type="file" id="inputGovernmentId" accept="image/*,.pdf">
-            <div class="upload-zone-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
-            <div class="upload-zone-title">Tap or drag to upload Government ID</div>
-            <div class="upload-zone-sub">NIN Slip, Voter's Card, or International Passport &middot; JPG, PNG, or PDF &middot; Max 10MB</div>
-          </div>
-          <div class="file-preview-wrap" id="govIdPreviewWrap">
-            <img class="file-preview-img" id="govIdPreviewImg" src="" alt="Government ID preview">
-            <div class="file-preview-name" id="govIdPreviewName"></div>
-            <button type="button" class="file-preview-remove" id="govIdRemoveBtn">Remove &amp; re-upload</button>
-          </div>
-          <div class="field-hint" id="hintGovId">Optional &mdash; can be verified via physical check at hub</div>
         </div>
         <div class="form-group">
           <label class="form-label">Proof of Address <span style="color:var(--text-faint);font-weight:500;">(Optional for quick onboarding)</span></label>
@@ -368,7 +345,7 @@
   </main>
   <div id="bottomNavContainer"></div>
   <script type="module">
-    import { auth, onAuthStateChanged, db, doc, getDoc, setDoc } from './js/firebase-config.js';
+    import { auth, onAuthStateChanged, db, doc, getDoc, setDoc, deleteField } from './js/firebase-config.js';
     import { getStoredProfile, saveStoredProfile, compressImageFile, getStoredRole } from './js/profile.js';
     import { showAuthAlert, clearAuthAlert, setButtonLoading } from './js/auth.js';
     import { uploadPrivateKycDocument } from './js/private-storage.js?v=direct-cloudinary-2';
@@ -376,7 +353,7 @@
 
     let currentUser = null, currentStep = 1, isEditMode = false;
     const TOTAL_STEPS = 6;
-    const data = { nin:'',bvn:'',businessName:'',businessEmail:'',cacNumber:'',governmentIdData:null,proofOfAddressData:null,govIdFileName:'',poaFileName:'',shopAddress:'',geoTag:'',bankName:'',bankAccountNumber:'' };
+    const data = { nin:'',businessName:'',businessEmail:'',cacNumber:'',proofOfAddressData:null,poaFileName:'',shopAddress:'',geoTag:'',bankName:'',bankAccountNumber:'' };
     const STEP_LABELS = ['Identity','Business','Documents','Location','Banking','Review'];
     const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"></polyline></svg>';
     const STEP_ICONS = [
@@ -445,8 +422,6 @@
 
     const ninInput=document.getElementById('inputNin'), hintNin=document.getElementById('hintNin');
     ninInput.addEventListener('input',()=>{const v=ninInput.value.replace(/\D/g,'').slice(0,11);ninInput.value=v;if(!v)return setFieldState(ninInput,hintNin,'neutral','Must be exactly 11 digits (Mandatory)');if(v.length<11)return setFieldState(ninInput,hintNin,'error',`${v.length}/11 digits entered`);setFieldState(ninInput,hintNin,'valid','\u2713 Valid 11-digit NIN');});
-    const bvnInput=document.getElementById('inputBvn'), hintBvn=document.getElementById('hintBvn');
-    bvnInput.addEventListener('input',()=>{const v=bvnInput.value.replace(/\D/g,'').slice(0,11);bvnInput.value=v;if(!v)return setFieldState(bvnInput,hintBvn,'neutral','Optional — leave blank or enter 11 digits');if(v.length<11)return setFieldState(bvnInput,hintBvn,'error',`${v.length}/11 digits entered`);setFieldState(bvnInput,hintBvn,'valid','\u2713 Valid BVN format');});
     const bizNameInput=document.getElementById('inputBusinessName'), hintBizName=document.getElementById('hintBusinessName');
     bizNameInput.addEventListener('input',()=>{const v=bizNameInput.value.trim();if(!v)return setFieldState(bizNameInput,hintBizName,'neutral','');if(v.length<3)return setFieldState(bizNameInput,hintBizName,'error','Business name too short');setFieldState(bizNameInput,hintBizName,'valid');});
     const bizEmailInput=document.getElementById('inputBusinessEmail'), hintBizEmail=document.getElementById('hintBusinessEmail');
@@ -477,7 +452,6 @@
       }
       removeBtn.addEventListener('click',()=>{data[dataKey]=null;data[fileKey]='';inp.value='';wrap.classList.remove('show');zone.style.display='';setFieldState(inp,hintEl,'neutral','');});
     }
-    setupUploadZone('inputGovernmentId','govIdZone','govIdPreviewWrap','govIdPreviewImg','govIdPreviewName','govIdRemoveBtn','hintGovId','governmentIdData','govIdFileName');
     setupUploadZone('inputProofOfAddress','poaZone','poaPreviewWrap','poaPreviewImg','poaPreviewName','poaRemoveBtn','hintPoa','proofOfAddressData','poaFileName');
 
     const geoInput=document.getElementById('inputGeoTag'), geoLink=document.getElementById('geoMapLink');
@@ -515,33 +489,28 @@
         return `<span class="review-field-value val-ok">${v}</span>`;
       };
       const row=(label,v)=>`<div class="review-field-row"><span class="review-field-label">${label}</span>${v}</div>`;
-      el.innerHTML=`<div class="review-section-head">\uD83C\uDFAB Personal Identity</div>${row('NIN (Mandatory)',val(data.nin?mask(data.nin):null))}${row('BVN (Optional)',data.bvn?val(mask(data.bvn)):'<span style="color:var(--text-faint)">Not provided (Optional)</span>')}<div class="review-section-head">\uD83C\uDFE2 Business Details</div>${row('Business Name',val(data.businessName))}${row('Business Email',val(data.businessEmail))}${row('CAC Number',data.cacNumber?val(data.cacNumber):'<span style="color:var(--text-faint)">Optional</span>')}<div class="review-section-head">\uD83D\uDCC4 Documents</div>${row('Government ID',data.governmentIdData?val(data.governmentIdData,true):'<span style="color:var(--text-faint)">Pending physical hub check</span>')}${row('Proof of Address',data.proofOfAddressData?val(data.proofOfAddressData,true):'<span style="color:var(--text-faint)">Pending physical hub check</span>')}<div class="review-section-head">\uD83D\uDCCD Location</div>${row('Shop Address',val(data.shopAddress))}${row('Geo-tag',val(data.geoTag))}<div class="review-section-head">\uD83C\uDFE6 Banking</div>${row('Bank',val(data.bankName))}${row('Account No.',val(data.bankAccountNumber?mask(data.bankAccountNumber):null))}`;
+      el.innerHTML=`<div class="review-section-head">\uD83C\uDFAB Personal Identity</div>${row('NIN (Mandatory)',val(data.nin?mask(data.nin):null))}<div class="review-section-head">\uD83C\uDFE2 Business Details</div>${row('Business Name',val(data.businessName))}${row('Business Email',val(data.businessEmail))}${row('CAC Number',data.cacNumber?val(data.cacNumber):'<span style="color:var(--text-faint)">Optional</span>')}<div class="review-section-head">\uD83D\uDCC4 Documents</div>${row('Proof of Address',data.proofOfAddressData?val(data.proofOfAddressData,true):'<span style="color:var(--text-faint)">Pending physical hub check</span>')}<div class="review-section-head">\uD83D\uDCCD Location</div>${row('Shop Address',val(data.shopAddress))}${row('Geo-tag',val(data.geoTag))}<div class="review-section-head">\uD83C\uDFE6 Banking</div>${row('Bank',val(data.bankName))}${row('Account No.',val(data.bankAccountNumber?mask(data.bankAccountNumber):null))}`;
     }
 
     const collect = {
-      step1(){data.nin=ninInput.value.trim();data.bvn=bvnInput.value.trim();},
+      step1(){data.nin=ninInput.value.trim();},
       step2(){data.businessName=bizNameInput.value.trim();data.businessEmail=bizEmailInput.value.trim();data.cacNumber=document.getElementById('inputCacNumber').value.trim();},
       step4(){data.shopAddress=shopAddrInput.value.trim();data.geoTag=geoInput.value.trim();},
       step5(){data.bankName=bankNameSel.value;data.bankAccountNumber=bankAccInput.value.trim();}
     };
 
     function validateStep1(){
-      const nin=ninInput.value.replace(/\D/g,''),bvn=bvnInput.value.replace(/\D/g,'');
+      const nin=ninInput.value.replace(/\D/g,'');
       if(!validDigits(nin,11)){
         showAuthAlert('verificationAlert','National ID Number (NIN) is mandatory and must be exactly 11 digits.');
         setFieldState(ninInput,hintNin,'error','Mandatory — must be exactly 11 digits');
-        return false;
-      }
-      if(bvn && !validDigits(bvn,11)){
-        showAuthAlert('verificationAlert','BVN must be exactly 11 digits if provided.');
-        setFieldState(bvnInput,hintBvn,'error','Must be exactly 11 digits');
         return false;
       }
       return true;
     }
     function validateStep2(){const name=bizNameInput.value.trim(),email=bizEmailInput.value.trim();if(!name||name.length<3){showAuthAlert('verificationAlert','Please enter your registered business name.');setFieldState(bizNameInput,hintBizName,'error','Business name too short');return false;}if(!validEmail(email)){showAuthAlert('verificationAlert','Please enter a valid business email.');setFieldState(bizEmailInput,hintBizEmail,'error','Enter a valid email address');return false;}return true;}
     function validateStep3(){
-      // Government ID & Proof of Address can be uploaded now or checked physically at hub
+      // Proof of Address can be uploaded now or checked physically at hub
       return true;
     }
     function validateStep4(){const addr=shopAddrInput.value.trim(),geo=geoInput.value.trim();if(!addr||addr.length<10){showAuthAlert('verificationAlert','Please enter your full physical shop address.');setFieldState(shopAddrInput,hintShopAddr,'error','Please enter your full address');return false;}if(!geo){showAuthAlert('verificationAlert','Please enter a geo-tag or pin your GPS location.');setFieldState(geoInput,hintGeoTag,'error','Geo-tag is required');return false;}return true;}
@@ -565,17 +534,6 @@
       if (!uid) { showAuthAlert('verificationAlert','Session expired. Please log in again.'); return; }
       
       try {
-        // Upload Government ID to secure storage if it's new base64 data
-        if (data.governmentIdData && data.governmentIdData.startsWith('data:')) {
-          setButtonLoading(submitBtn, true, 'Uploading Government ID to secure storage\u2026');
-          const cloudUrl = await uploadPrivateKycDocument(data.governmentIdData, uid, 'government_id');
-          if (cloudUrl) {
-            data.governmentIdData = cloudUrl;
-          } else {
-            throw new Error('Government ID upload failed. Please try again.');
-          }
-        }
-
         // Upload Proof of Address to secure storage if it's new base64 data
         if (data.proofOfAddressData && data.proofOfAddressData.startsWith('data:')) {
           setButtonLoading(submitBtn, true, 'Uploading Proof of Address to secure storage\u2026');
@@ -590,9 +548,9 @@
         setButtonLoading(submitBtn, true, 'Saving your details\u2026');
         const profile = getStoredProfile(uid);
         const maskedNin = data.nin ? ('***' + String(data.nin).slice(-4)) : '';
-        const maskedBvn = data.bvn ? ('***' + String(data.bvn).slice(-4)) : '';
-        Object.assign(profile, { nin:maskedNin, bvn:maskedBvn, businessName:data.businessName, businessEmail:data.businessEmail, cacNumber:data.cacNumber, shopAddress:data.shopAddress, geoTag:data.geoTag, bankName:data.bankName, bankAccountNumber:data.bankAccountNumber });
-        if (data.governmentIdData) profile.governmentIdData = data.governmentIdData;
+        delete profile.bvn;
+        delete profile.governmentIdData;
+        Object.assign(profile, { nin:maskedNin, businessName:data.businessName, businessEmail:data.businessEmail, cacNumber:data.cacNumber, shopAddress:data.shopAddress, geoTag:data.geoTag, bankName:data.bankName, bankAccountNumber:data.bankAccountNumber });
         if (data.proofOfAddressData) profile.proofOfAddressData = data.proofOfAddressData;
         saveStoredProfile(uid, profile);
 
@@ -609,12 +567,10 @@
           businessEmail: data.businessEmail,
           cacNumber: data.cacNumber,
           nin: data.nin ? ('***' + String(data.nin).slice(-4)) : '',
-          bvn: data.bvn ? ('***' + String(data.bvn).slice(-4)) : '',
           shopAddress: data.shopAddress,
           geoTag: data.geoTag,
           bankName: data.bankName,
           bankAccountNumber: data.bankAccountNumber,
-          governmentIdData: data.governmentIdData ? 'submitted' : '',
           proofOfAddressData: data.proofOfAddressData ? 'submitted' : '',
           status: 'pending',
           submittedAt: new Date().toISOString()
@@ -628,8 +584,8 @@
         }
         localStorage.setItem('naijaswap_verifications', JSON.stringify(queue));
 
-        // Mark status as pending review & mark onboarding complete
-        localStorage.setItem('naijaswap_dealer_nin_' + uid, data.nin);
+        // Mark status as pending review & mark onboarding complete (never store raw NIN in localStorage)
+        localStorage.setItem('naijaswap_dealer_nin_' + uid, maskedNin);
         localStorage.setItem('naijaswap_dealer_status_' + uid, 'pending');
         localStorage.setItem('naijaswap_dealer_verified_' + uid, 'pending');
         localStorage.setItem('naijaswap_last_uid', uid);
@@ -647,19 +603,18 @@
 
         // Sync application directly to Firestore (no Render API needed)
         try {
-          const governmentIdUrl = data.governmentIdData || 'PENDING_PHYSICAL_HUB_CHECK';
           const proofOfAddressUrl = data.proofOfAddressData || 'PENDING_PHYSICAL_HUB_CHECK';
           const now = new Date();
           await setDoc(doc(db, 'dealerVerification', uid), {
             uid,
             nin: maskedNin,
-            bvn: maskedBvn,
             storeName: data.businessName,
             businessEmail: data.businessEmail,
             phoneNumber: data.phoneNumber || '',
             cacNumber: data.cacNumber,
-            governmentIdData: governmentIdUrl,
             proofOfAddressData: proofOfAddressUrl,
+            bvn: deleteField(),
+            governmentIdData: deleteField(),
             status: 'pending',
             submittedAt: now,
             updatedAt: now
@@ -714,10 +669,10 @@
         }
 
         setButtonLoading(submitBtn, false, 'Submit Verification');
-        showAuthAlert('verificationAlert', '🎉 Mandatory NIN & store details saved! Your store is activated to list inventory. Directing to inventory management...', 'success');
+        showAuthAlert('verificationAlert', '🎉 Mandatory NIN & store details submitted! Our verification team is reviewing your store. Once approved, your listings will go live on the marketplace.', 'success');
         setTimeout(() => {
-          window.location.href = 'dealer-listings.html?action=new';
-        }, 1500);
+          window.location.href = 'dealer-dashboard.html';
+        }, 1800);
       } catch(err) { setButtonLoading(submitBtn, false, 'Submit Verification'); showAuthAlert('verificationAlert', err.message || 'Error saving details. Please try again.'); }
     });
 
@@ -725,24 +680,9 @@
       const p = getStoredProfile(uid); if(!p||!Object.keys(p).length) return;
       isEditMode = !!(p.nin||p.businessName);
       if(p.nin){data.nin=p.nin;ninInput.value=p.nin;setFieldState(ninInput,hintNin,'valid','\u2713 Saved \u2014 tap eye to view');}
-      if(p.bvn){data.bvn=p.bvn;bvnInput.value=p.bvn;setFieldState(bvnInput,hintBvn,'valid','\u2713 Saved \u2014 tap eye to view');}
       if(p.businessName){data.businessName=p.businessName;bizNameInput.value=p.businessName;setFieldState(bizNameInput,hintBizName,'valid');}
       if(p.businessEmail){data.businessEmail=p.businessEmail;bizEmailInput.value=p.businessEmail;setFieldState(bizEmailInput,hintBizEmail,'valid');}
       if(p.cacNumber){data.cacNumber=p.cacNumber;document.getElementById('inputCacNumber').value=p.cacNumber;}
-      if(p.governmentIdData){
-        data.governmentIdData=p.governmentIdData;
-        document.getElementById('govIdZone').style.display='none';
-        if(p.governmentIdData.startsWith('http')){
-          document.getElementById('govIdPreviewImg').src=p.governmentIdData;
-          document.getElementById('govIdPreviewImg').style.display='block';
-          document.getElementById('govIdPreviewName').innerHTML=`<a href="${p.governmentIdData}" target="_blank" rel="noopener" style="color:var(--emerald-400);text-decoration:underline;">&#x2713; Government ID on Cloudinary (View)</a>`;
-        } else {
-          document.getElementById('govIdPreviewImg').style.display='none';
-          document.getElementById('govIdPreviewName').textContent='\u2713 Government ID already on file';
-        }
-        document.getElementById('govIdPreviewWrap').classList.add('show');
-        setFieldState(document.getElementById('inputGovernmentId'),document.getElementById('hintGovId'),'valid','\u2713 On file \u2014 re-upload only to replace');
-      }
       if(p.proofOfAddressData){
         data.proofOfAddressData=p.proofOfAddressData;
         document.getElementById('poaZone').style.display='none';
@@ -847,10 +787,8 @@
         ${row('Store Name', data.businessName || '---')}
         ${row('Business Email', data.businessEmail || '---')}
         ${row('NIN', data.nin ? mask(data.nin) : '---')}
-        ${row('BVN', data.bvn ? mask(data.bvn) : '---')}
         ${row('Shop Address', data.shopAddress || '---')}
         ${row('Bank Settlement', data.bankName ? data.bankName + ' (' + mask(data.bankAccountNumber) + ')' : '---')}
-        ${row('Government ID', data.governmentIdData ? '<span style="color:var(--emerald-400)">\u2713 Stored on Secure Cloud</span>' : '---')}
         ${row('Proof of Address', data.proofOfAddressData ? '<span style="color:var(--emerald-400)">\u2713 Stored on Secure Cloud</span>' : '---')}
       `;
     }
@@ -900,5 +838,6 @@
       if (!cachedUid) initWizard(user.uid);
     });
   </script>
+  <script type="module" src="js/a11y-ui.js"></script>
 </body>
 </html>

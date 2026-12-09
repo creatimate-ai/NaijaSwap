@@ -150,12 +150,12 @@ export function getDealerStoreName(user) {
   if (uid) {
     const shopName = localStorage.getItem('naijaswap_shop_' + uid);
     if (shopName) return shopName;
+    try {
+      const profile = JSON.parse(localStorage.getItem('naijaswap_profile_' + uid) || '{}');
+      const profStore = profile.businessName || profile.storeName || profile.shopName;
+      if (profStore) return profStore;
+    } catch (_) {}
   }
-  if (user?.displayName) return user.displayName + "'s Store";
-  try {
-    const profile = JSON.parse(localStorage.getItem('naijaswap_profile_' + uid || '') || '{}');
-    if (profile.businessName) return profile.businessName;
-  } catch (_) {}
   return '';
 }
 

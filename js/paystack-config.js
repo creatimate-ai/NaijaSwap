@@ -12,8 +12,14 @@ export const PAYSTACK_CONFIG = {
  * Attempts to sync the public key from the backend environment
  */
 async function syncPublicKeyFromBackend() {
+  const apiUrl = (typeof window !== 'undefined' && window.NAIJASWAP_API_URL)
+    ? String(window.NAIJASWAP_API_URL).replace(/\/$/, '')
+    : '';
+  if (typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.() && !apiUrl) {
+    return;
+  }
   try {
-    const res = await fetch('/api/config/paystack');
+    const res = await fetch(`${apiUrl}/api/config/paystack`);
     if (res.ok) {
       const data = await res.json();
       if (data && data.publicKey) {
@@ -28,8 +34,8 @@ async function syncPublicKeyFromBackend() {
 /**
  * Loads the Paystack Inline SDK script if it is not already loaded
  */
-export function loadPaystackInlineScript() {
-  syncPublicKeyFromBackend();
+export async function loadPaystackInlineScript() {
+  await syncPublicKeyFromBackend();
   return new Promise((resolve, reject) => {
     if (window.PaystackPop) {
       resolve(window.PaystackPop);
@@ -69,6 +75,13 @@ export async function payWithPaystack({ email, amountInNaira, reference, metadat
 
   const customerEmail = String(email || '').trim() || 'customer@naijaswap.ng';
   const paystackRef = reference || (`NS-ESCROW-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`);
+
+  // Persist pending escrow reference for recovery if network drops on callback
+  try {
+    localStorage.setItem('naijaswap_pending_escrow_ref', paystackRef);
+    localStorage.setItem('naijaswap_pending_escrow_req', String(metadata.requestId || metadata.swapRequestId || ''));
+    localStorage.setItem('naijaswap_pending_escrow_amount', String(amount));
+  } catch (_) {}
 
   // Ensure Paystack SDK is ready
   await loadPaystackInlineScript();

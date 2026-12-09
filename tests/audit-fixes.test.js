@@ -233,13 +233,44 @@ describe('NigerSwap Audit Fixes Verification Suite', () => {
         .post('/api/dealer-verification')
         .set('Authorization', 'Bearer valid-user-token')
         .send({
-          governmentIdData: 'https://res.cloudinary.com/jra2fgxo/image/upload/v1234567/naijaswap/user_123/government_id/doc_1.jpg',
           proofOfAddressData: 'https://res.cloudinary.com/jra2fgxo/image/upload/v1234567/naijaswap/user_123/proof_of_address/doc_2.jpg'
         });
 
       expect(res.statusCode).toBe(200);
       expect(res.body.ok).toBe(true);
       expect(res.body.status).toBe('pending');
+    });
+  });
+
+  describe('Mobile Header Plus Button UX Fixes', () => {
+    const fs = require('fs');
+    const path = require('path');
+
+    it('verifies dashboard.html headerListPhoneBtn has header-swap-btn class and clean text', () => {
+      const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+      expect(html).toContain('id="headerListPhoneBtn"');
+      expect(html).toContain('class="btn-primary-action header-swap-btn"');
+      expect(html).toContain('class="header-swap-btn-text">Swap My Phone</span>');
+      // No duplicate '+' before Swap My Phone
+      expect(html).not.toContain('class="header-swap-btn-text">+ Swap My Phone</span>');
+      expect(html).toContain('aria-label="Swap My Phone"');
+    });
+
+    it('verifies css/dashboard.css defines clean circular plus button on mobile view', () => {
+      const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'dashboard.css'), 'utf8');
+      expect(css).toContain('.header-swap-btn');
+      expect(css).toContain('.header-swap-btn-text');
+      expect(css).toContain('.header-swap-btn-icon');
+      // Media query for mobile view circular plus button
+      expect(css).toMatch(/\.header-swap-btn\s*\{[^}]*width:\s*38px\s*!important/s);
+      expect(css).toMatch(/\.header-swap-btn\s*\{[^}]*border-radius:\s*50%\s*!important/s);
+      expect(css).toMatch(/\.header-swap-btn-text[^{]*\{[^}]*display:\s*none\s*!important/s);
+    });
+
+    it('verifies my-swaps.html btnAddDeviceHeaderBtn has mobile plus classes', () => {
+      const html = fs.readFileSync(path.join(__dirname, '..', 'my-swaps.html'), 'utf8');
+      expect(html).toContain('btn-add-swap-plus');
+      expect(html).toContain('btn-swap-text');
     });
   });
 });

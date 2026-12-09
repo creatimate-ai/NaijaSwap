@@ -9,6 +9,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  getAdditionalUserInfo,
   signInWithPhoneNumber,
   RecaptchaVerifier,
   signOut,
@@ -470,18 +471,30 @@ export function mapAuthError(error) {
 export function setButtonLoading(button, isLoading, loadingText = "Processing...") {
   if (!button) return;
   if (isLoading) {
+    if (!button.dataset.originalHtml) {
+      button.dataset.originalDisabled = String(button.disabled);
+      button.dataset.originalAriaBusy = button.getAttribute("aria-busy") || "";
+    }
     button.disabled = true;
     if (!button.dataset.originalHtml) {
       button.dataset.originalHtml = button.innerHTML;
     }
+    button.setAttribute("aria-busy", "true");
     button.classList.add("is-loading");
     button.innerHTML = `
       <span class="btn-spinner" aria-hidden="true"></span>
       <span>${loadingText}</span>
     `;
   } else {
-    button.disabled = false;
+    button.disabled = button.dataset.originalDisabled === "true";
     button.classList.remove("is-loading");
+    if (button.dataset.originalAriaBusy) {
+      button.setAttribute("aria-busy", button.dataset.originalAriaBusy);
+    } else {
+      button.removeAttribute("aria-busy");
+    }
+    delete button.dataset.originalDisabled;
+    delete button.dataset.originalAriaBusy;
     if (button.dataset.originalHtml) {
       button.innerHTML = button.dataset.originalHtml;
       delete button.dataset.originalHtml;
@@ -863,6 +876,9 @@ export function initSignupForm() {
         sessionStorage.setItem("naijaswap_first_signup", "true");
         const result = await signInWithPopup(auth, googleProvider);
         const user = result.user;
+        if (!getAdditionalUserInfo(result)?.isNewUser) {
+          sessionStorage.removeItem("naijaswap_first_signup");
+        }
 
         // Persist role
         await saveUserRole(user, selectedRole, shopName);
@@ -1063,6 +1079,11 @@ export function initPhoneAuth() {
       try {
         setButtonLoading(verifyCodeBtn, true, "Verifying code...");
         const result = await confirmationResult.confirm(code);
+        if (getAdditionalUserInfo(result)?.isNewUser) {
+          sessionStorage.setItem("naijaswap_first_signup", "true");
+        } else {
+          sessionStorage.removeItem("naijaswap_first_signup");
+        }
         await redirectUserAfterAuth(result.user);
       } catch (err) {
         console.error("Firebase verifyCode error:", err);
@@ -1260,7 +1281,7 @@ export function initRouteProtection() {
       const storeAvatarFallback = document.getElementById("storeAvatarFallback");
       const moreAvatarNode = document.getElementById("moreAvatarNode");
 
-      if (globalHeaderName) globalHeaderName.textContent = displayName;
+      if (globalHeaderName) globalHeaderName.textContent = effectiveName;
       if (topStoreName && effectiveName) topStoreName.textContent = effectiveName;
 
       [globalHeaderAvatar, storeAvatarFallback, moreAvatarNode].forEach(el => {

@@ -782,9 +782,9 @@
             <div id="inspectCustomerLocation" style="font-size: 0.78rem; color: var(--text-faint); margin-top: 2px;">Lagos, Nigeria</div>
           </div>
           <div style="display: flex; gap: 8px;" id="customerDirectContactGroup">
-            <button type="button" class="btn-action-sm" id="inspectChatBtn" style="background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.35); color: var(--cyan-400); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 700;">
+            <a href="chat.html" class="btn-action-sm" id="inspectChatBtn" style="background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.35); color: var(--cyan-400); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; text-decoration: none;">
               <span>💬 Message Customer</span>
-            </button>
+            </a>
             <a href="#" class="btn-action-sm" id="inspectCallBtn" style="text-decoration: none;">
               <span>📞 Call</span>
             </a>
@@ -1126,56 +1126,15 @@
     </div>
   </div>
 
-  <!-- ==========================================================================
-       MODAL: IN-APP CHAT (DEALER & CUSTOMER)
-       ========================================================================== -->
-  <div class="modal-backdrop" id="chatModal" role="dialog" aria-modal="true" style="display:none;">
-    <div class="modal-card" style="max-width: 580px; height: 80vh; max-height: 640px; display: flex; flex-direction: column; padding: 0; overflow: hidden;">
-      <div class="modal-header" style="padding: 16px 20px; border-bottom: 1px solid var(--glass-border); background: rgba(13, 21, 30, 0.85);">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div class="user-avatar" style="width:36px;height:36px;font-size:0.85rem;background:linear-gradient(135deg,var(--cyan-400),var(--emerald-400));">👤</div>
-          <div>
-            <h3 class="modal-title" id="chatModalTitle" style="font-size:1.05rem;margin:0;">Chat Customer</h3>
-            <div style="font-size:0.75rem;color:var(--emerald-400);display:flex;align-items:center;gap:4px;">
-              <span style="width:6px;height:6px;border-radius:50%;background:var(--emerald-400);display:inline-block;"></span>
-              <span>Encrypted Safe Deal Chat</span>
-            </div>
-          </div>
-        </div>
-        <button type="button" class="modal-close-btn" id="closeChatModal" aria-label="Close chat">&times;</button>
-      </div>
-
-      <!-- Quick Reply Shortcuts Bar -->
-      <div id="chatQuickReplies" style="display:flex;gap:6px;overflow-x:auto;padding:8px 16px;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.04);scrollbar-width:none;">
-        <button type="button" class="swap-filter-pill chat-quick-pill" data-msg="Device is ready at the hub for inspection.">📍 Ready at hub</button>
-        <button type="button" class="swap-filter-pill chat-quick-pill" data-msg="Please ensure you back up and sign out of iCloud/Google.">🔒 Remember to sign out iCloud</button>
-        <button type="button" class="swap-filter-pill chat-quick-pill" data-msg="Can you provide receipt or box if available?">📦 Box/accessories available?</button>
-        <button type="button" class="swap-filter-pill chat-quick-pill" data-msg="We accept your trade-in offer!">✓ Offer accepted</button>
-      </div>
-
-      <!-- Messages Thread Scroll Area -->
-      <div id="chatMessagesContainer" style="flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at top right, rgba(6,182,212,0.03), transparent 70%);">
-        <div style="text-align:center;color:var(--text-faint);font-size:0.8rem;padding:20px;">Loading chat messages...</div>
-      </div>
-
-      <!-- Message Input Form -->
-      <form id="chatMessageForm" style="display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--glass-border);background:rgba(10, 16, 23, 0.95);">
-        <input type="text" id="chatInputText" class="form-input" placeholder="Message the customer..." autocomplete="off" style="flex:1;border-radius:var(--radius-full);padding-left:18px;" required>
-        <button type="submit" class="btn-primary-action" id="btnSendChat" style="padding:0 20px;border-radius:var(--radius-full);">
-          Send
-        </button>
-      </form>
-    </div>
-  </div>
-
   <!-- Scripts -->
+  <script type="module" src="js/a11y-ui.js"></script>
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/app-enhancements.js"></script>
   <script type="module">
-    import { auth, db, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from './js/firebase-config.js';
+    import { db } from './js/firebase-config.js';
     import { NaijaSwapData } from './js/dashboard-data.js';
     import { resolveMedia, renderAvatarElement } from './js/profile.js';
-    import { updateSwapRequestStatusBackend, confirmSwapHandoverBackend, openSwapDisputeBackend } from './js/backend-api.js';
+    import { updateSwapRequestStatusBackend, confirmSwapHandoverBackend, openSwapDisputeBackend, postInspectionAdjustBackend } from './js/backend-api.js';
     import { setButtonLoading } from './js/auth.js';
 
     let currentStoreId = '';
@@ -1438,9 +1397,9 @@
             </button>
 
             <div class="req-actions-group">
-              <button type="button" class="btn-action-sm btn-card-chat" data-id="${req.id}" style="background: linear-gradient(135deg, rgba(6,182,212,0.18), rgba(0,210,106,0.14)); border: 1px solid var(--cyan-border); color: #FFF; display: inline-flex; align-items: center; gap: 5px;">
+              <a href="chat.html?id=${encodeURIComponent(req.firestoreId || req.id)}" class="btn-action-sm btn-card-chat" data-id="${escapeHtml(req.firestoreId || req.id)}" style="background: linear-gradient(135deg, rgba(6,182,212,0.18), rgba(0,210,106,0.14)); border: 1px solid var(--cyan-border); color: #FFF; display: inline-flex; align-items: center; gap: 5px; text-decoration: none;">
                 <span>💬 Chat</span>
-              </button>
+              </a>
               ${(req.inspectionReportId || req.inspectionStatus === 'passed' || req.status === 'inspection_passed' || req.status === 'completed') ? `
                 <a href="certificate.html?id=${escapeHtml(req.id)}" target="_blank" class="btn-action-sm" style="text-decoration: none; padding: 6px 12px; border-radius: var(--radius-md); font-weight: 700; background: rgba(0,210,106,0.15); border: 1px solid var(--emerald-border); color: var(--emerald-400); display: inline-flex; align-items: center; gap: 4px;">
                   <span>📜 View Certificate</span>
@@ -1451,9 +1410,14 @@
                 <button type="button" class="btn-action-sm btn-counter-open" data-id="${req.id}" style="border-color: rgba(6,182,212,0.35); color: var(--cyan-400); font-weight: 700;">Counter-Offer</button>
                 <button type="button" class="btn-action-sm btn-decline" data-id="${req.id}">Decline</button>
               ` : ''}
-              ${(req.status === 'accepted' || req.status === 'under_inspection' || (req.hubBooking && req.hubBooking.booked)) && req.status !== 'completed' ? `
+              ${(req.status === 'accepted' || req.status === 'hub_booked' || req.status === 'under_inspection' || (req.hubBooking && req.hubBooking.booked)) && req.status !== 'completed' ? `
                 <button type="button" class="btn-action-sm btn-open-triage" data-id="${req.id}" style="background: linear-gradient(135deg, var(--emerald-500), #02944b); color: #021307; font-weight: 800; border: none; padding: 7px 14px; box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);">
                   🔍 10-Pt Triage &amp; Handshake
+                </button>
+              ` : ''}
+              ${['hub_booked', 'under_inspection', 'inspection_failed'].includes(req.status) ? `
+                <button type="button" class="btn-action-sm btn-post-inspect-adjust" data-id="${req.id}" style="border-color: rgba(245,158,11,0.4); color: var(--amber-400); font-weight: 700;">
+                  🔧 Adjust Quote
                 </button>
               ` : ''}
               ${req.status === 'inspection_passed' && !req.dealerConfirmed ? `
@@ -1467,11 +1431,11 @@
         `;
 
         // Card button event bindings
-        card.querySelector('.btn-card-chat')?.addEventListener('click', () => openDealerChat(req.id, req.customerName));
         card.querySelector('.btn-inspect')?.addEventListener('click', () => openInspectionModal(req));
         card.querySelector('.btn-accept')?.addEventListener('click', (e) => handleAcceptRequest(req.id, e.currentTarget));
         card.querySelector('.btn-counter-open')?.addEventListener('click', () => openDealerCounterModal(req));
         card.querySelector('.btn-open-triage')?.addEventListener('click', () => openHubTriageModal(req));
+        card.querySelector('.btn-post-inspect-adjust')?.addEventListener('click', (e) => handlePostInspectionAdjust(req, e.currentTarget));
         card.querySelector('.btn-decline')?.addEventListener('click', (e) => handleDeclineRequest(req.id, e.currentTarget));
         card.querySelector('.btn-confirm-handover')?.addEventListener('click', (e) => handleConfirmHandover(req.id, e.currentTarget));
         card.querySelector('.btn-dispute')?.addEventListener('click', (e) => handleDispute(req.id, e.currentTarget));
@@ -1500,23 +1464,33 @@
         await syncSwapStatus(reqId, 'Accepted');
         NaijaSwapData.updateSwapRequestStatus(reqId, 'Accepted', currentStoreId);
         renderRequests();
-        alert('✓ Swap Request Accepted! Customer notified to book hub inspection.');
+        window.NaijaSwapUI?.showToast('Swap Request Accepted! Customer notified to book hub inspection.', 'success');
       } catch (error) {
-        alert(error.message || 'Could not accept this request.');
+        window.NaijaSwapUI?.showToast(error.message || 'Could not accept this request.', 'error');
       } finally {
         if (triggerBtn) setButtonLoading(triggerBtn, false);
       }
     }
 
     async function handleDeclineRequest(reqId, triggerBtn = null) {
-      if (confirm('Decline this customer swap request?')) {
+      const confirmed = window.NaijaSwapUI?.confirm
+        ? await window.NaijaSwapUI.confirm({
+          title: 'Decline Swap Request',
+          message: 'Decline this customer swap request? The customer will be notified.',
+          confirmText: 'Decline Request',
+          cancelText: 'Keep',
+          danger: true
+        })
+        : confirm('Decline this customer swap request?');
+      if (confirmed) {
         if (triggerBtn) setButtonLoading(triggerBtn, true, 'Declining...');
         try {
           await syncSwapStatus(reqId, 'Declined');
           NaijaSwapData.updateSwapRequestStatus(reqId, 'Declined', currentStoreId);
+          window.NaijaSwapUI?.showToast('Swap request declined.', 'info');
           renderRequests();
         } catch (error) {
-          alert(error.message || 'Could not decline this request.');
+          window.NaijaSwapUI?.showToast(error.message || 'Could not decline this request.', 'error');
         } finally {
           if (triggerBtn) setButtonLoading(triggerBtn, false);
         }
@@ -1525,16 +1499,60 @@
 
     async function handleConfirmHandover(reqId, triggerBtn = null) {
       const req = NaijaSwapData.getStoreSwapRequests(currentStoreId).find(item => item.id === reqId);
-      if (!req?.firestoreId || !confirm('Confirm that the inspected devices and any agreed top-up were handed over at the authorized hub?')) return;
+      if (!req?.firestoreId) return;
+      const confirmed = window.NaijaSwapUI?.confirm
+        ? await window.NaijaSwapUI.confirm({
+          title: 'Confirm Device Handover',
+          message: 'Confirm that the inspected devices and any agreed top-up were handed over at the authorized hub?',
+          confirmText: 'Confirm Handover',
+          cancelText: 'Cancel'
+        })
+        : confirm('Confirm that the inspected devices and any agreed top-up were handed over at the authorized hub?');
+      if (!confirmed) return;
       if (triggerBtn) setButtonLoading(triggerBtn, true, 'Confirming...');
       try {
         await confirmSwapHandoverBackend({ requestId: req.firestoreId });
-        alert('Your confirmation was recorded. The swapper must also confirm before completion.');
+        window.NaijaSwapUI?.showToast('Your confirmation was recorded. The swapper must also confirm before completion.', 'success');
         req.status = 'inspection_passed';
         renderRequests();
       } catch (err) {
         console.error(err);
-        alert('Error: ' + err.message);
+        window.NaijaSwapUI?.showToast('Error: ' + err.message, 'error');
+      } finally {
+        if (triggerBtn) setButtonLoading(triggerBtn, false);
+      }
+    }
+
+    async function handlePostInspectionAdjust(req, triggerBtn = null) {
+      const targetId = req?.firestoreId || req?.id;
+      if (!targetId) return;
+      const amountStr = window.NaijaSwapUI?.prompt
+        ? await window.NaijaSwapUI.prompt({
+          title: 'Post-Inspection Quote Adjustment',
+          message: 'Enter the revised top-up amount (₦) and brief physical inspection finding (e.g. "185000 - Battery at 78%").',
+          label: 'Revised Top-Up (₦) & Finding',
+          placeholder: 'e.g. 185000 - Screen replaced with aftermarket LCD',
+          confirmText: 'Send Revised Quote'
+        })
+        : prompt('Enter revised top-up amount in Naira and finding (e.g. 185000 - Battery 78%):');
+      if (!amountStr) return;
+
+      const numericMatch = amountStr.match(/\d[\d,]*/);
+      const revisedTopup = numericMatch ? parseInt(numericMatch[0].replace(/,/g, ''), 10) : 0;
+      const reason = amountStr.replace(/^[\d,\s₦-]+/, '').trim() || 'Physical inspection findings adjusted quote';
+
+      if (triggerBtn) setButtonLoading(triggerBtn, true, 'Sending Quote...');
+      try {
+        await postInspectionAdjustBackend({ requestId: targetId, revisedTopup, reason });
+        NaijaSwapData.proposeCounterOffer(req.id, {
+          counterOffer: `₦${revisedTopup.toLocaleString()}`,
+          counterMessage: reason,
+          counterReason: 'Post-Inspection Adjustment'
+        }, currentStoreId);
+        window.NaijaSwapUI?.showToast(`Post-inspection quote of ₦${revisedTopup.toLocaleString()} sent to customer.`, 'success');
+        renderRequests();
+      } catch (err) {
+        window.NaijaSwapUI?.showToast(err.message || 'Could not submit post-inspection adjustment.', 'error');
       } finally {
         if (triggerBtn) setButtonLoading(triggerBtn, false);
       }
@@ -1545,16 +1563,24 @@
       const req = allReqs.find(item => item.id === reqId || item.firestoreId === reqId);
       const targetId = req?.firestoreId || req?.id || reqId;
       if (!targetId) {
-        alert('Could not locate the swap request to dispute.');
+        window.NaijaSwapUI?.showToast('Could not locate the swap request to dispute.', 'error');
         return;
       }
-      const reason = prompt('Please enter a reason for the dispute:');
+      const reason = window.NaijaSwapUI?.prompt
+        ? await window.NaijaSwapUI.prompt({
+          title: 'Open Swap Dispute',
+          message: 'Describe the issue for our moderation and hub inspection team.',
+          label: 'Dispute Reason',
+          placeholder: 'Describe what happened during inspection or negotiation...',
+          confirmText: 'Submit Dispute'
+        })
+        : prompt('Please enter a reason for the dispute:');
       if (!reason) return;
       
       if (triggerBtn) setButtonLoading(triggerBtn, true, 'Filing Dispute...');
       try {
         await openSwapDisputeBackend({ requestId: targetId, reason });
-        alert('Dispute opened successfully. Admin will review it shortly.');
+        window.NaijaSwapUI?.showToast('Dispute opened successfully. Admin will review it shortly.', 'warning');
         if (req) req.disputeStatus = 'open';
         renderRequests();
         requestInspectionModal?.classList.remove('active');
@@ -1588,7 +1614,7 @@
       if (counterModalTargetModel) counterModalTargetModel.textContent = req.targetPhone || req.targetPhoneModel || 'Store Phone';
       if (counterModalCurrentTopup) counterModalCurrentTopup.textContent = req.topupOffered || '₦0';
 
-      const rawAmount = (req.counterOffer || req.topupOffered || '0').replace(/\D/g, '');
+      const rawAmount = String(req.counterOffer ?? req.topupOffered ?? '0').replace(/\D/g, '');
       if (dealerCounterAmountInput) dealerCounterAmountInput.value = rawAmount || '';
       if (dealerCounterMessageInput) dealerCounterMessageInput.value = '';
 
@@ -1681,7 +1707,7 @@
       if (triageTopupAmount) triageTopupAmount.textContent = req.topupOffered || '₦0';
       if (triageSafeSwapCodeInput) {
         triageSafeSwapCodeInput.value = '';
-        triageSafeSwapCodeInput.placeholder = req.safeSwapCode ? `e.g. ${req.safeSwapCode}` : 'e.g. NS-849201';
+        triageSafeSwapCodeInput.placeholder = 'Ask customer for 6-digit code (e.g. NS-XXXXXX)';
       }
       if (triageVerifiedImei) triageVerifiedImei.value = req.imeiNumber || '';
 
@@ -1745,19 +1771,17 @@
       const cleanExpected = expectedRaw.replace(/[^A-Z0-9]/g, '');
       const expectedDigits = expectedRaw.replace(/\D/g, '');
 
-      // Flexible matching: exact string, cleaned string without dashes, or 6-digit match
+      // SafeSwap Handshake validation (strict match required)
       let isMatch = false;
-      if (cleanInput && cleanExpected && (cleanInput === cleanExpected || cleanInput.endsWith(cleanExpected) || cleanExpected.endsWith(cleanInput))) {
+      if (cleanInput && cleanExpected && cleanInput === cleanExpected) {
         isMatch = true;
-      } else if (inputDigits && expectedDigits && (inputDigits === expectedDigits || inputDigits.slice(-6) === expectedDigits.slice(-6))) {
-        isMatch = true;
-      } else if (inputDigits.length >= 6) {
-        // If customer gave a valid 6-digit numeric code, accept it as the verification handshake
+      } else if (inputDigits && expectedDigits && inputDigits === expectedDigits) {
         isMatch = true;
       }
 
-      if (!isMatch && inputDigits.length < 4) {
-        alert(`❌ Please enter the customer's 6-digit SafeSwap passcode shown on their My Swaps screen.`);
+      if (!isMatch) {
+        window.NaijaSwapUI?.showToast('SafeSwap passcode does not match. Ask the customer for the 6-digit code shown on their My Swaps screen.', 'error', 6000);
+        triageSafeSwapCodeInput?.focus();
         return;
       }
 
@@ -1825,14 +1849,10 @@
       // In-App Chat button
       const chatBtn = document.getElementById('inspectChatBtn') || document.getElementById('inspectWhatsAppBtn');
       if (chatBtn) {
+        const chatRequestId = req.firestoreId || req.id;
         chatBtn.style.display = 'inline-flex';
-        chatBtn.onclick = (e) => {
-          e.preventDefault();
-          if (requestInspectionModal) {
-            requestInspectionModal.classList.remove('active');
-          }
-          openDealerChat(req.id || req.firestoreId, req.customerName);
-        };
+        chatBtn.href = chatRequestId ? `chat.html?id=${encodeURIComponent(chatRequestId)}` : 'inbox.html';
+        chatBtn.onclick = null;
       }
 
       // Call button
@@ -2089,120 +2109,6 @@
         await renderRequests();
       }
     };
-
-    // =========================================================================
-    // IN-APP CHAT CONTROLLER (DEALER)
-    // =========================================================================
-    const chatModal = document.getElementById('chatModal');
-    const closeChatModal = document.getElementById('closeChatModal');
-    const chatMessageForm = document.getElementById('chatMessageForm');
-    const chatInputText = document.getElementById('chatInputText');
-    const chatMessagesContainer = document.getElementById('chatMessagesContainer');
-    const chatModalTitle = document.getElementById('chatModalTitle');
-    let activeChatRequestId = null;
-    let chatUnsubscribe = null;
-
-    function openDealerChat(requestId, customerName) {
-      if (!requestId) return;
-      activeChatRequestId = requestId;
-
-      if (chatModalTitle) {
-        chatModalTitle.textContent = `Chat with ${customerName || 'Customer'}`;
-      }
-      if (chatModal) {
-        chatModal.style.display = 'flex';
-        chatModal.classList.add('active');
-      }
-
-      if (chatUnsubscribe) chatUnsubscribe();
-
-      try {
-        const msgsQuery = query(
-          collection(db, 'swapRequests', requestId, 'messages'),
-          orderBy('createdAt', 'asc')
-        );
-        chatUnsubscribe = onSnapshot(msgsQuery, (snapshot) => {
-          if (snapshot.empty) {
-            chatMessagesContainer.innerHTML = `
-              <div style="text-align:center;padding:32px 16px;color:var(--text-muted);font-size:0.84rem;">
-                <div style="font-size:1.8rem;margin-bottom:6px;">💬</div>
-                <strong>Start chat with customer</strong>
-                <p style="color:var(--text-faint);font-size:0.78rem;margin-top:4px;">Coordinate hub arrival, device condition verification, and trade-in top-up.</p>
-              </div>
-            `;
-            return;
-          }
-          chatMessagesContainer.innerHTML = snapshot.docs.map(d => {
-            const m = d.data();
-            const isMe = m.senderUid === (dealerAuthUser ? dealerAuthUser.uid : currentStoreId);
-            const timeStr = m.createdAt ? new Date(m.createdAt.seconds ? m.createdAt.seconds * 1000 : m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-            return `
-              <div style="display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'};">
-                <span style="font-size:0.68rem;color:var(--text-faint);margin-bottom:2px;padding:0 4px;">
-                  ${isMe ? 'Store (You)' : escapeHtml(m.senderName || 'Customer')} • ${timeStr}
-                </span>
-                <div style="max-width:80%;padding:10px 14px;border-radius:${isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px'};background:${isMe ? 'linear-gradient(135deg,var(--cyan-500),#0891b2)' : 'rgba(255,255,255,0.06)'};color:#FFF;font-size:0.88rem;font-weight:${isMe ? '700' : '500'};line-height:1.4;box-shadow:0 4px 12px rgba(0,0,0,0.25);word-break:break-word;">
-                  ${escapeHtml(m.text)}
-                </div>
-              </div>
-            `;
-          }).join('');
-          chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
-        }, (err) => {
-          console.warn('[Chat] Dealer listener warning:', err.message);
-        });
-      } catch (e) {
-        console.warn('[Chat] Init warning:', e.message);
-      }
-    }
-
-    closeChatModal?.addEventListener('click', () => {
-      chatModal.style.display = 'none';
-      chatModal.classList.remove('active');
-      if (chatUnsubscribe) { chatUnsubscribe(); chatUnsubscribe = null; }
-    });
-
-    chatModal?.addEventListener('click', (e) => {
-      if (e.target === chatModal) {
-        chatModal.style.display = 'none';
-        chatModal.classList.remove('active');
-        if (chatUnsubscribe) { chatUnsubscribe(); chatUnsubscribe = null; }
-      }
-    });
-
-    chatMessageForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const text = (chatInputText.value || '').trim();
-      if (!text || !activeChatRequestId) return;
-      const sendBtn = chatMessageForm.querySelector('button[type="submit"]');
-      if (sendBtn) setButtonLoading(sendBtn, true, 'Sending...');
-      chatInputText.value = '';
-
-      try {
-        await addDoc(collection(db, 'swapRequests', activeChatRequestId, 'messages'), {
-          requestId: activeChatRequestId,
-          senderUid: dealerAuthUser ? dealerAuthUser.uid : currentStoreId,
-          senderName: currentStoreName,
-          senderRole: 'dealer',
-          text,
-          type: 'text',
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        alert('Could not send message: ' + err.message);
-      } finally {
-        if (sendBtn) setButtonLoading(sendBtn, false);
-      }
-    });
-
-    document.querySelectorAll('.chat-quick-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        if (chatInputText) {
-          chatInputText.value = pill.dataset.msg;
-          chatInputText.focus();
-        }
-      });
-    });
 
     function escapeHtml(str) {
       if (!str) return '';

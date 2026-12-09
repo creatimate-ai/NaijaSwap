@@ -34,6 +34,7 @@ import {
   limit,
   onSnapshot,
   serverTimestamp,
+  deleteField,
   increment
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { 
@@ -41,6 +42,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  getAdditionalUserInfo,
   GoogleAuthProvider,
   signInWithPhoneNumber,
   linkWithPhoneNumber,
@@ -128,12 +130,14 @@ export {
   limit,
   onSnapshot,
   serverTimestamp,
+  deleteField,
   increment,
   auth,
   googleProvider,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  getAdditionalUserInfo,
   GoogleAuthProvider,
   signInWithPhoneNumber,
   linkWithPhoneNumber,

@@ -62,6 +62,7 @@ const BLOCKED_PATHS = new Set([
   '/test-brevo.js',
   '/package.json',
   '/package-lock.json',
+  '/capacitor.config.json',
   '/firestore.rules',
   '/storage.rules',
   '/firestore.indexes.json',
@@ -79,6 +80,10 @@ app.use((req, res, next) => {
     reqPath.startsWith('/functions') ||
     reqPath.startsWith('/tests') ||
     reqPath.startsWith('/services') ||
+    reqPath.startsWith('/scripts') ||
+    reqPath.startsWith('/android') ||
+    reqPath.startsWith('/www') ||
+    reqPath.startsWith('/dist') ||
     BLOCKED_EXTENSIONS.test(reqPath)
   ) {
     return res.status(404).send('Not Found');
@@ -91,7 +96,7 @@ app.use(express.static(publicRoot, {
   extensions: ['html'],
   setHeaders(response, filePath) {
     if (/\.(html|js)$/.test(filePath)) {
-      response.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      response.setHeader('Cache-Control', 'no-cache');
     }
   }
 }));

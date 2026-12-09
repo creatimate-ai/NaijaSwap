@@ -63,7 +63,7 @@
       -webkit-backdrop-filter: blur(16px);
       box-shadow: var(--glass-specular-soft);
       transition: all var(--spring-fast);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .details-nav-back:hover {
@@ -79,20 +79,12 @@
 
     .details-layout-grid {
       display: grid;
-      grid-template-columns: 460px 1fr;
-      gap: 32px;
+      grid-template-columns: 450px 1fr;
+      gap: 28px;
       align-items: start;
     }
 
     /* Left Showcase Media Column */
-    .details-media-column {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      position: sticky;
-      top: 90px;
-    }
-
     .details-media-card {
       background: var(--bg-card);
       backdrop-filter: blur(28px) saturate(200%);
@@ -101,15 +93,82 @@
       border-radius: var(--radius-xl);
       overflow: hidden;
       box-shadow: var(--glass-shadow-lg), var(--glass-specular);
+      position: sticky;
+      top: 90px;
     }
 
-    .details-store-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(28px) saturate(200%);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--glass-shadow), var(--glass-specular);
+    .details-media-viewport {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      background: radial-gradient(circle at 50% 45%, #13202d 0%, #070b10 100%);
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .gallery-slide {
+      padding: 20px 18px 46px 18px;
+    }
+
+    .gallery-ambient-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(28px) saturate(1.45) brightness(0.42);
+      transform: scale(1.18);
+      opacity: 0.78;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .gallery-ambient-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(8, 13, 18, 0.15) 0%, rgba(5, 8, 11, 0.72) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .gallery-main-img {
+      position: relative;
+      z-index: 2;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      cursor: zoom-in;
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .gallery-slide:hover .gallery-main-img {
+      transform: scale(1.03);
+    }
+
+    .phone-tags-floating {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 6px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .phone-tags-floating .tag-badge {
+      width: auto;
+      flex: 0 0 auto;
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
     .details-image-frame {
@@ -138,10 +197,10 @@
     }
 
     .details-store-box {
-      padding: 22px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .btn-dealer-whatsapp {
@@ -161,15 +220,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
     .store-name-link {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
       color: var(--text-white);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .store-hub-info {
@@ -182,7 +244,8 @@
     .details-info-column {
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
+      min-width: 0;
     }
 
     .details-title-card {
@@ -191,7 +254,7 @@
       -webkit-backdrop-filter: blur(28px) saturate(200%);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-xl);
-      padding: 26px;
+      padding: 24px;
       box-shadow: var(--glass-shadow), var(--glass-specular);
     }
 
@@ -201,25 +264,68 @@
       color: var(--text-white);
       line-height: 1.2;
       letter-spacing: -0.02em;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .details-price-hero-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 14px 0;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(0, 210, 106, 0.1), rgba(6, 182, 212, 0.06));
+      border: 1px solid rgba(0, 210, 106, 0.25);
+    }
+
+    .details-price-main {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--emerald-400);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .details-price-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .details-swap-status-pill {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(0, 210, 106, 0.14);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-400);
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .details-specs-pills-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .spec-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
+      gap: 5px;
+      padding: 5px 11px;
       border-radius: var(--radius-full);
       background: rgba(255, 255, 255, 0.045);
       border: 1px solid rgba(255, 255, 255, 0.09);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       color: var(--text-dim);
       box-shadow: var(--glass-specular-soft);
@@ -233,10 +339,10 @@
     }
 
     .details-description-text {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.6;
       color: var(--text-dim);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     /* Technical Checklist Grid */
@@ -278,7 +384,7 @@
       -webkit-backdrop-filter: blur(32px) saturate(210%);
       border: 1px solid rgba(0, 210, 106, 0.28);
       border-radius: var(--radius-xl);
-      padding: 28px;
+      padding: 26px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), var(--glass-specular);
       position: relative;
       overflow: hidden;
@@ -298,13 +404,13 @@
     }
 
     .calc-header {
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       position: relative;
       z-index: 1;
     }
 
     .calc-title {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       color: var(--text-white);
       display: flex;
@@ -313,9 +419,10 @@
     }
 
     .calc-subtitle {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-muted);
       margin-top: 4px;
+      line-height: 1.45;
     }
 
     /* Valuation Results Box */
@@ -323,8 +430,8 @@
       background: rgba(9, 15, 22, 0.85);
       border: 1px solid rgba(0, 210, 106, 0.35);
       border-radius: var(--radius-lg);
-      padding: 22px;
-      margin: 24px 0;
+      padding: 20px;
+      margin: 20px 0;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2);
     }
 
@@ -332,9 +439,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 0;
+      gap: 12px;
+      padding: 7px 0;
       font-size: 0.86rem;
       color: var(--text-muted);
+    }
+
+    .valuation-row strong {
+      text-align: right;
+      flex-shrink: 0;
     }
 
     .valuation-divider {
@@ -347,23 +460,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding-top: 8px;
     }
 
     .topup-final-label {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 800;
       color: var(--text-white);
       display: flex;
       flex-direction: column;
+      gap: 2px;
     }
 
     .topup-final-amount {
-      font-size: 1.85rem;
+      font-size: 1.8rem;
       font-weight: 800;
       color: var(--emerald-400);
       letter-spacing: -0.02em;
       text-shadow: 0 0 20px rgba(0, 210, 106, 0.4);
+      flex-shrink: 0;
     }
 
     /* Proposal Submission Success Card */
@@ -371,79 +487,25 @@
       background: rgba(10, 20, 16, 0.94);
       border: 1px solid var(--emerald-border);
       border-radius: var(--radius-xl);
-      padding: 32px 24px;
+      padding: 28px 20px;
       text-align: center;
       box-shadow: var(--glass-shadow-lg), var(--glass-specular);
       display: none;
     }
 
-    /* Responsive adjustments */
-    @media (max-width: 900px) {
-      .details-layout-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-      }
-      .details-media-column {
-        display: contents;
-      }
-      .details-info-column {
-        display: contents;
-      }
-      #outOfStockBanner {
-        order: 0;
-      }
-      .details-media-card {
-        order: 1;
-        position: static;
-        border-radius: var(--radius-xl);
-      }
-      .details-title-card {
-        order: 2;
-        padding: 22px 18px;
-        border-radius: var(--radius-xl);
-      }
-      .calculator-panel {
-        order: 3;
-        padding: 22px 18px;
-        border-radius: var(--radius-xl);
-      }
-      .details-store-card {
-        order: 4;
-        border-radius: var(--radius-xl);
-      }
-      .more-phones-section {
-        order: 5;
-        margin-top: 24px;
-      }
-      .details-image-frame {
-        height: 320px;
-      }
+    .proposal-success-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
     }
 
-    @media (max-width: 640px) {
-      .details-page-container {
-        padding: 14px 14px calc(150px + env(safe-area-inset-bottom, 20px)) 14px;
-      }
-      .details-model-title {
-        font-size: 1.45rem;
-      }
-      .tech-specs-grid {
-        grid-template-columns: 1fr;
-      }
-      .calculator-panel {
-        padding: 18px 14px;
-      }
-      .topup-final-amount {
-        font-size: 1.45rem;
-      }
-    }
     /* Technical Categories Cards */
     .tech-categories-container {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      margin-top: 18px;
+      gap: 14px;
+      margin-top: 12px;
     }
 
     .tech-category-card {
@@ -463,10 +525,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .tech-category-title {
@@ -475,17 +537,21 @@
       color: #FFF;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      line-height: 1.3;
+      min-width: 0;
     }
 
     .tech-category-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-size: 0.7rem;
+      font-weight: 700;
       color: var(--cyan-400);
       background: rgba(6, 182, 212, 0.1);
-      border: 1px solid rgba(6, 182, 212, 0.25);
-      padding: 2px 8px;
-      border-radius: 4px;
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .tech-category-rows {
@@ -497,11 +563,11 @@
     .tech-row-item {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .tech-row-k {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -524,10 +590,11 @@
       align-items: center;
       gap: 4px;
       padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.74rem;
+      border-radius: 5px;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.02em;
+      white-space: nowrap;
     }
     .status-pill.working {
       background: rgba(0, 210, 106, 0.15);
@@ -550,21 +617,28 @@
       color: var(--text-muted);
     }
 
-    /* Gallery Enhancements */
+    /* Gallery Enhancements (overrides dashboard.css grid rule) */
     .gallery-thumbnails-strip {
       display: flex;
+      grid-template-columns: none !important;
       gap: 8px;
-      padding: 12px 16px;
+      padding: 10px 14px;
       overflow-x: auto;
-      background: rgba(0, 0, 0, 0.25);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      background: rgba(0, 0, 0, 0.28);
       border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: none;
+    }
+    .gallery-thumbnails-strip::-webkit-scrollbar {
+      display: none;
     }
     .gallery-thumb-item {
       width: 54px;
       height: 54px;
       border-radius: var(--radius-sm);
       overflow: hidden;
-      border: 1.5px solid transparent;
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
       opacity: 0.65;
       cursor: pointer;
       flex-shrink: 0;
@@ -575,7 +649,7 @@
       justify-content: center;
     }
     .gallery-thumb-item:hover {
-      opacity: 0.9;
+      opacity: 0.92;
       transform: translateY(-2px);
     }
     .gallery-thumb-item.active {
@@ -586,26 +660,37 @@
     .gallery-thumb-item img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+    }
+
+    .gallery-counter-pill {
+      bottom: 10px;
+      left: 10px;
+      right: auto;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      background: rgba(8, 13, 18, 0.78);
     }
 
     .gallery-zoom-trigger {
       position: absolute;
-      bottom: 12px;
-      right: 12px;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--glass-border);
+      bottom: 10px;
+      right: 10px;
+      background: rgba(8, 13, 18, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #FFF;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: var(--radius-full);
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       cursor: pointer;
-      z-index: 5;
+      z-index: 6;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
       transition: all var(--spring-fast);
     }
     .gallery-zoom-trigger:hover {
@@ -618,8 +703,9 @@
     .lightbox-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(0, 0, 0, 0.94);
       backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       z-index: 9999;
       display: none;
       align-items: center;
@@ -630,7 +716,7 @@
       display: flex;
     }
     .lightbox-image-wrap {
-      max-width: 90vw;
+      max-width: 92vw;
       max-height: 85vh;
       display: flex;
       align-items: center;
@@ -645,13 +731,13 @@
     }
     .lightbox-close-btn {
       position: absolute;
-      top: 20px;
-      right: 24px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid var(--glass-border);
+      top: 18px;
+      right: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #FFF;
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       font-size: 1.5rem;
       cursor: pointer;
@@ -667,34 +753,28 @@
       gap: 8px;
       margin-top: 10px;
       padding: 10px;
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-md);
     }
     .seller-stat-box {
       text-align: center;
+      min-width: 0;
     }
     .seller-stat-num {
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       font-weight: 800;
       color: #FFF;
       display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .seller-stat-label {
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
-    }
-
-    @media (max-width: 640px) {
-      .tech-category-rows {
-        grid-template-columns: 1fr;
-        gap: 8px;
-      }
-      .seller-stats-strip {
-        grid-template-columns: repeat(2, 1fr);
-      }
     }
 
     /* =========================================================================
@@ -706,14 +786,15 @@
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .btn-top-quick-swap {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 9px 18px;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
       border-radius: var(--radius-full);
       background: linear-gradient(135deg, var(--emerald-400), var(--cyan-400));
       color: #050d0a !important;
@@ -733,55 +814,87 @@
       transform: scale(0.97);
     }
 
+    .details-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-share-listing {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-white);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--spring-fast);
+    }
+
+    .btn-share-listing:hover {
+      border-color: var(--emerald-border);
+      background: rgba(0, 210, 106, 0.1);
+      transform: translateY(-2px);
+    }
+
     /* Compact Key Inspection Summary Grid */
     .compact-specs-summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin: 18px 0;
+      margin: 16px 0;
     }
 
     .compact-spec-chip {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.075);
       border-radius: var(--radius-md);
       transition: all var(--spring-fast);
+      min-width: 0;
     }
     .compact-spec-chip:hover {
       background: rgba(255, 255, 255, 0.055);
       border-color: rgba(255, 255, 255, 0.14);
     }
     .compact-chip-icon {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       flex-shrink: 0;
+      line-height: 1;
     }
     .compact-chip-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
+      flex: 1;
     }
     .compact-chip-label {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     .compact-chip-val {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
       color: #FFF;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.3;
       display: flex;
       align-items: center;
-      gap: 5px;
+      flex-wrap: wrap;
+      gap: 4px;
     }
 
     /* Full Details CTA Banner */
@@ -790,8 +903,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 14px 18px;
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.06), rgba(0, 210, 106, 0.06));
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.07), rgba(0, 210, 106, 0.07));
       border: 1px solid rgba(0, 210, 106, 0.24);
       border-radius: var(--radius-lg);
       margin-top: 14px;
@@ -800,25 +913,38 @@
     .full-details-cta-text {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      min-width: 220px;
+      gap: 4px;
+      min-width: 200px;
       flex: 1;
+    }
+    .full-details-cta-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .full-details-cta-title {
       font-size: 0.92rem;
       font-weight: 800;
       color: #FFF;
     }
+    .full-details-checks-badge {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .full-details-cta-desc {
       font-size: 0.78rem;
       color: var(--text-dim);
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .btn-open-full-specs {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 9px 18px;
+      padding: 10px 18px;
       border-radius: var(--radius-md);
       background: rgba(255, 255, 255, 0.06);
       border: 1.5px solid var(--emerald-border);
@@ -827,6 +953,7 @@
       font-weight: 700;
       cursor: pointer;
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 2px 10px rgba(0, 210, 106, 0.15);
       transition: all var(--spring-fast);
       white-space: nowrap;
@@ -843,14 +970,16 @@
 
     /* Dealer Store Box Styles */
     .dealer-actions-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 2px;
     }
     .dealer-action-btn {
-      padding: 9px 12px !important;
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px !important;
       font-size: 0.82rem !important;
+      white-space: nowrap;
     }
 
     .btn-toggle-dealer-details {
@@ -858,16 +987,15 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.035);
       border: 1px solid var(--glass-border);
       color: var(--cyan-400);
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       transition: all var(--spring-fast);
-      margin-top: 8px;
     }
     .btn-toggle-dealer-details:hover {
       background: rgba(6, 182, 212, 0.08);
@@ -875,17 +1003,27 @@
     }
     .dealer-toggle-chevron {
       transition: transform 0.25s ease;
+      flex-shrink: 0;
     }
     .btn-toggle-dealer-details.active .dealer-toggle-chevron {
       transform: rotate(180deg);
     }
 
     .dealer-collapsible-wrapper {
-      padding-top: 6px;
+      padding-top: 4px;
       animation: fadeIn 0.24s ease-out;
     }
 
     /* Full Details Modal styling */
+    .modal-header {
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .modal-close-btn {
+      flex-shrink: 0 !important;
+      width: 34px !important;
+      height: 34px !important;
+    }
     .full-details-modal-card {
       max-height: 88vh;
       display: flex;
@@ -926,25 +1064,25 @@
       line-height: 1.4;
     }
 
-    /* Sticky Bottom Quick-Swap Action Bar (Ensures Swap Button is Always Near) */
+    /* Sticky Bottom Quick-Swap Action Bar */
     .sticky-swap-bottom-bar {
       position: fixed;
-      bottom: 24px;
+      bottom: max(98px, calc(90px + env(safe-area-inset-bottom, 0px)));
       left: 50%;
-      transform: translateX(-50%) translateY(120%);
-      width: calc(100% - 48px);
-      max-width: 580px;
-      background: rgba(10, 18, 25, 0.94);
+      transform: translateX(-50%) translateY(130%);
+      width: calc(100% - 32px);
+      max-width: 680px;
+      background: rgba(8, 14, 21, 0.96);
       backdrop-filter: blur(28px) saturate(200%);
       -webkit-backdrop-filter: blur(28px) saturate(200%);
       border: 1px solid var(--emerald-border);
       border-radius: var(--radius-xl);
-      padding: 10px 18px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75), 0 0 20px rgba(0, 210, 106, 0.25);
-      z-index: 1005;
+      padding: 10px 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 22px rgba(0, 210, 106, 0.22);
+      z-index: 990;
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .sticky-swap-bottom-bar.visible {
       transform: translateX(-50%) translateY(0);
@@ -955,7 +1093,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
+      flex-wrap: nowrap;
     }
     .sticky-swap-meta {
       display: flex;
@@ -965,14 +1104,17 @@
       flex: 1;
     }
     .sticky-swap-label {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       color: var(--emerald-400);
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .sticky-swap-title {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       color: #FFF;
       white-space: nowrap;
       overflow: hidden;
@@ -986,30 +1128,32 @@
       flex-shrink: 0;
     }
     .sticky-swap-price-label {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--text-muted);
       text-transform: uppercase;
     }
     .sticky-swap-price-val {
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: var(--emerald-400);
       font-weight: 800;
     }
     .btn-sticky-swap-action {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: var(--radius-full);
       background: linear-gradient(135deg, var(--emerald-400), var(--cyan-400));
       color: #050d0a;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 800;
       border: none;
       cursor: pointer;
       box-shadow: 0 4px 16px rgba(0, 210, 106, 0.4);
       transition: all var(--spring-fast);
       flex-shrink: 0;
+      white-space: nowrap;
     }
     .btn-sticky-swap-action:hover {
       transform: scale(1.04);
@@ -1027,106 +1171,284 @@
       border-color: var(--emerald-400) !important;
     }
 
-    /* Modals & Pop-ups must always sit on top of sticky bars */
-    .modal-backdrop {
-      z-index: 2000 !important;
-    }
-    .lightbox-modal {
-      z-index: 9999 !important;
-    }
-
-    /* Desktop Navigation: Mobile bottom nav is hidden on wide desktop screens */
-    @media (min-width: 901px) {
-      .mobile-bottom-nav {
-        display: none !important;
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .details-layout-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .details-media-card {
+        position: static;
+      }
+      .details-media-viewport,
+      .details-image-frame {
+        height: 330px;
       }
     }
 
-    /* Mobile Navigation & Sticky Bar Clearance (Never overlaps footer) */
-    @media (max-width: 900px) {
-      .mobile-bottom-nav {
-        bottom: max(16px, calc(10px + env(safe-area-inset-bottom, 0px))) !important;
-        z-index: 999 !important;
+    @media (max-width: 768px) {
+      .compact-specs-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
+      /* Positioned cleanly above .mobile-bottom-nav with zero overlap */
       .sticky-swap-bottom-bar {
-        bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
-        z-index: 1005 !important;
-        width: calc(100% - 24px) !important;
-        max-width: 440px !important;
-        padding: 8px 14px !important;
-        border-radius: var(--radius-full) !important;
+        bottom: max(98px, calc(90px + env(safe-area-inset-bottom, 0px)));
+        width: calc(100% - 20px);
+        max-width: 440px;
+        border-radius: 16px;
+        padding: 8px 10px 8px 14px;
       }
       .btn-sticky-swap-action {
-        padding: 9px 15px !important;
-        font-size: 0.84rem !important;
-      }
-      .sticky-swap-title {
-        font-size: 0.88rem !important;
-      }
-      .sticky-swap-label {
-        font-size: 0.64rem !important;
-      }
-      .sticky-swap-pricing {
-        display: none !important;
+        padding: 8px 14px;
+        font-size: 0.8rem;
       }
     }
 
     @media (max-width: 640px) {
+      .details-page-container {
+        padding: 12px 12px max(175px, calc(160px + env(safe-area-inset-bottom, 0px))) 12px;
+      }
+      .details-nav-back {
+        margin-bottom: 14px;
+        padding: 7px 14px;
+        font-size: 0.8rem;
+      }
+      .details-layout-grid {
+        gap: 16px;
+      }
+      .details-media-card {
+        border-radius: 18px;
+      }
+      .details-media-viewport,
+      .details-image-frame {
+        height: 290px !important;
+      }
+      .gallery-slide {
+        padding: 14px 12px 44px 12px;
+      }
+      .gallery-nav-arrow {
+        width: 34px;
+        height: 34px;
+        font-size: 1.1rem;
+      }
+      .gallery-nav-prev { left: 8px; }
+      .gallery-nav-next { right: 8px; }
+      .phone-tags-floating {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        gap: 5px;
+      }
+      .phone-tags-floating .tag-badge {
+        font-size: 0.64rem;
+        padding: 3px 8px;
+      }
+      .details-store-box {
+        padding: 14px;
+        gap: 10px;
+      }
+      .seller-stats-strip {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 8px 6px;
+      }
+      .seller-stat-num {
+        font-size: 0.84rem;
+      }
+      .seller-stat-label {
+        font-size: 0.6rem;
+      }
+      .details-info-column {
+        gap: 16px;
+      }
+      .details-title-card {
+        padding: 18px 15px;
+        border-radius: 18px;
+      }
       .details-title-header-row {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
       }
-      .btn-top-quick-swap {
-        width: 100% !important;
-        justify-content: center !important;
-        padding: 10px 16px !important;
-        font-size: 0.86rem !important;
+      .details-model-title {
+        font-size: 1.45rem !important;
+        line-height: 1.2;
       }
+      .details-price-hero-row {
+        padding: 9px 12px;
+        margin: 8px 0 12px 0;
+        gap: 8px;
+      }
+      .details-price-main {
+        font-size: 1.32rem;
+      }
+      .btn-top-quick-swap {
+        width: 100%;
+        padding: 11px 16px;
+        font-size: 0.88rem;
+      }
+      .details-header-actions {
+        width: 100%;
+        flex-direction: column;
+      }
+      .btn-share-listing {
+        width: 100%;
+        min-height: 44px;
+      }
+      .details-specs-pills-row {
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .spec-pill {
+        font-size: 0.72rem;
+        padding: 4px 9px;
+      }
+      .details-description-text {
+        font-size: 0.86rem;
+        line-height: 1.55;
+        margin-bottom: 12px;
+      }
+      /* Sleek 2-column Bento grid on mobile instead of 6 tall stacked rows */
       .compact-specs-summary-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 8px !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin: 14px 0;
       }
       .compact-spec-chip {
-        padding: 8px 10px !important;
-        gap: 8px !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        padding: 10px 11px;
       }
       .compact-chip-icon {
-        font-size: 1.1rem !important;
+        font-size: 1.1rem;
       }
       .compact-chip-label {
-        font-size: 0.65rem !important;
+        font-size: 0.63rem;
       }
       .compact-chip-val {
-        font-size: 0.78rem !important;
+        font-size: 0.76rem;
+        line-height: 1.3;
       }
       .full-details-cta-card {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
-        text-align: left;
-        padding: 12px 14px;
+        padding: 14px;
+        border-radius: 14px;
+      }
+      .full-details-cta-text {
+        min-width: 0;
       }
       .btn-open-full-specs {
-        width: 100% !important;
-        justify-content: center !important;
+        width: 100%;
+        padding: 10px 14px;
+        font-size: 0.82rem;
+      }
+      .tech-specs-grid {
+        grid-template-columns: 1fr;
+      }
+      .tech-category-card {
+        padding: 14px 12px;
+      }
+      .tech-category-title {
+        font-size: 0.86rem;
+      }
+      .tech-category-rows {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+      .calculator-panel {
+        padding: 18px 15px !important;
+        border-radius: 18px !important;
+      }
+      .calc-title {
+        font-size: 1.16rem;
+      }
+      .calc-subtitle {
+        font-size: 0.8rem;
+      }
+      .valuation-results-box {
+        padding: 16px 14px;
+        margin: 16px 0;
+      }
+      .valuation-row {
+        font-size: 0.81rem;
+      }
+      .topup-final-amount {
+        font-size: 1.42rem !important;
+      }
+      .proposal-success-actions {
+        flex-direction: column;
+      }
+      .proposal-success-actions > * {
+        width: 100%;
+        justify-content: center;
+      }
+      /* Full Details Modal Mobile Sheet */
+      .full-details-modal-card {
+        padding: 20px 14px calc(16px + env(safe-area-inset-bottom, 16px));
+        max-height: 90vh;
+      }
+      .modal-body-scrollable {
+        padding-right: 2px;
+        margin: 8px 0 12px 0;
+        max-height: calc(90vh - 180px);
+      }
+      .full-details-modal-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-top: 12px;
+      }
+      #modalSwapActionBtn {
+        width: 100%;
+        justify-content: center;
+      }
+      /* More Phones Carousel Mobile */
+      .more-phones-section {
+        margin-top: 34px;
+      }
+      .more-phones-header {
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .more-phones-title-group h2 {
+        font-size: 1.2rem;
+        line-height: 1.25;
+      }
+      .more-phones-title-group p {
+        font-size: 0.8rem;
+      }
+      .slider-arrow-btn {
+        width: 36px;
+        height: 36px;
+      }
+      .more-phone-slide-item {
+        flex: 0 0 256px;
       }
     }
 
     @media (max-width: 480px) {
+      .sticky-swap-pricing {
+        display: none;
+      }
+      .sticky-swap-title {
+        font-size: 0.84rem;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .details-media-viewport,
       .details-image-frame {
-        height: 280px !important;
+        height: 265px !important;
       }
-      .details-model-title {
-        font-size: 1.35rem !important;
+      .compact-specs-summary-grid {
+        gap: 7px;
       }
-      .spec-pill {
-        font-size: 0.74rem !important;
-        padding: 4px 10px !important;
-      }
-      .tech-category-rows {
-        grid-template-columns: 1fr !important;
-        gap: 8px !important;
+      .compact-spec-chip {
+        padding: 9px 10px;
       }
     }
   </style>
@@ -1259,25 +1581,24 @@
             <!-- Thumbnail Strip -->
             <div class="gallery-thumbnails-strip" id="galleryThumbnailsStrip"></div>
           </div>
-        </div>
 
-        <!-- Store / Dealer Hub Info Card (Reordered seamlessly on mobile) -->
-        <div class="details-store-card details-store-box" id="detailsStoreBox">
-          <div class="store-badge-header" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;width:100%;">
+          <!-- Store / Dealer Hub Info -->
+          <div class="details-store-box">
+            <div class="store-badge-header" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;width:100%;">
               <a href="#" id="storePageLink" class="store-name-link" style="text-decoration:none;display:flex;align-items:center;gap:8px;min-width:0;flex:1;overflow:hidden;" title="Click to view full dealer store profile & details">
                 <!-- Dealer profile photo (populated by JS) -->
                 <div id="dealerAvatarWrap" style="width:34px;height:34px;border-radius:50%;overflow:hidden;background:rgba(0,210,106,0.15);border:1.5px solid var(--emerald-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.9rem;font-weight:700;color:var(--emerald-400);">
                   <span id="dealerAvatarInitial">?</span>
                 </div>
                 <div style="min-width:0; flex:1; overflow:hidden;">
-                  <div style="display:flex; align-items:center; gap:4px;">
-                    <span id="storeNameText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#FFF;font-size:0.95rem;max-width:145px;"></span>
+                  <div style="display:flex; align-items:center; gap:5px;">
+                    <span id="storeNameText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#FFF;font-size:0.95rem;"></span>
                     <span id="storeVerifiedMark" title="Verified dealer" aria-label="Verified dealer" style="display:none;color:var(--emerald-400);font-weight:800;flex-shrink:0;">✓</span>
                   </div>
                   <span id="dealerMiniRatingBadge" style="display:none; font-size:0.74rem; font-weight:700; color:#fbbf24;">★ —</span>
                 </div>
               </a>
-              <span class="tag-badge tag-verified" style="flex-shrink:0;font-size:0.72rem;padding:3px 8px;">Verified Hub</span>
+              <span class="tag-badge tag-verified" style="flex-shrink:0;font-size:0.7rem;padding:3px 9px;white-space:nowrap;">Verified Hub</span>
             </div>
 
             <!-- Dealer Communication Buttons (Always Accessible) -->
@@ -1337,6 +1658,7 @@
             </div>
           </div>
         </div>
+      </div>
 
       <!-- RIGHT: Specs, Dynamic Calculator & Proposal Form -->
       <div class="details-info-column">
@@ -1354,20 +1676,33 @@
         <div class="details-title-card">
           <div class="details-title-header-row">
             <div>
-              <span style="font-size: 0.8rem; font-weight: 700; color: var(--emerald-400); text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 4px;" id="phoneBrandBadge">Apple</span>
+              <span style="font-size: 0.76rem; font-weight: 700; color: var(--emerald-400); text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 4px;" id="phoneBrandBadge">Apple</span>
               <h1 class="details-model-title" id="phoneModelTitle" style="margin-bottom: 0;">iPhone 15 Pro Max</h1>
             </div>
-            <!-- Quick Swap Action Button (Always Near & Visible) -->
-            <a href="#swapCalculatorPanel" class="btn-top-quick-swap" id="topQuickSwapBtn" title="Jump directly to swap valuation & proposal">
-              <span>⚡ Propose Swap Now</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
-            </a>
+            <div class="details-header-actions">
+              <button type="button" class="btn-share-listing" id="shareListingBtn" aria-label="Share this phone listing">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"></line><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"></line></svg>
+                <span>Share Phone</span>
+              </button>
+              <a href="#swapCalculatorPanel" class="btn-top-quick-swap" id="topQuickSwapBtn" title="Jump directly to swap valuation & proposal">
+                <span>⚡ Propose Swap Now</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="details-price-hero-row" id="phonePriceHeroRow" style="display: none;">
+            <div>
+              <span class="details-price-label" style="display:block;">Outright Price</span>
+              <span class="details-price-main" id="phonePriceHeroVal">₦0</span>
+            </div>
+            <span class="details-swap-status-pill" id="phoneSwapStatusPill">🔄 Swap Accepted</span>
           </div>
 
           <div class="details-specs-pills-row" id="specsPillsContainer"></div>
 
           <p class="details-description-text" id="phoneDescriptionText" style="margin-bottom: 14px;">
-            Pristine, verified device tested by senior hub technicians. Unassigned iCloud and ready for immediate activation.
+            Review the dealer-provided phone description and condition details.
           </p>
 
           <!-- Compact Key Verification Summary (The important things to show) -->
@@ -1378,11 +1713,11 @@
           <!-- Full Diagnostic Details Trigger Bar (Opens Pop-up Modal) -->
           <div class="full-details-cta-card">
             <div class="full-details-cta-text">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span class="full-details-cta-title">Verified Inspection Report</span>
-                <span class="tag-badge tag-verified" style="font-size:0.68rem; padding:2px 6px;">11 Checks</span>
+              <div class="full-details-cta-heading">
+                <span class="full-details-cta-title">Device Details</span>
+                <span class="tag-badge full-details-checks-badge">Specs &amp; condition</span>
               </div>
-              <span class="full-details-cta-desc">Detailed test checklist for Display, Battery, Face ID, SIM, Motherboard & Warranty</span>
+              <span class="full-details-cta-desc">Specifications and dealer-reported condition; untested details are identified.</span>
             </div>
             <button type="button" class="btn-open-full-specs" id="btnOpenPhoneFullDetails" aria-haspopup="dialog" aria-expanded="false">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
@@ -1413,7 +1748,7 @@
             <p style="font-size: 0.9rem; color: var(--text-dim); max-width: 460px; margin: 0 auto 20px auto; line-height: 1.55;" id="successCardMsg">
               Your trade-in proposal has been sent to the store hub. You can now chat directly with their verification technician in our secure messaging system or track it in My Swaps.
             </p>
-            <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
+            <div class="proposal-success-actions">
               <a href="#" id="successWhatsAppLink" target="_blank" rel="noopener noreferrer" class="btn-primary-action" style="background: #25D366; color: #FFF; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; border: none; box-shadow: 0 4px 16px rgba(37, 211, 102, 0.35); font-weight: 700;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.11 6.84C8.95 6.84 8.7 6.9 8.5 7.12C8.3 7.34 7.73 7.87 7.73 8.95C7.73 10.03 8.52 11.07 8.63 11.22C8.74 11.37 10.19 13.61 12.41 14.56C14.25 15.36 14.63 15.2 15.03 15.16C15.43 15.12 16.32 14.63 16.51 14.1C16.7 13.57 16.7 13.12 16.64 13.02C16.58 12.92 16.42 12.86 16.17 12.74C15.92 12.62 14.69 12.01 14.46 11.93C14.23 11.85 14.07 11.81 13.91 12.05C13.75 12.29 13.28 12.86 13.14 13.02C13 13.18 12.86 13.2 12.61 13.08C12.36 12.96 11.55 12.7 10.59 11.84C9.84 11.17 9.34 10.35 9.19 10.1C9.04 9.85 9.18 9.71 9.3 9.59C9.41 9.48 9.55 9.3 9.67 9.16C9.79 9.02 9.83 8.92 9.91 8.76C9.99 8.6 9.95 8.46 9.89 8.34C9.83 8.22 9.37 7.08 9.18 6.62C8.99 6.17 8.8 6.23 8.66 6.22C8.53 6.22 8.37 6.22 8.21 6.22"/></svg>
                 <span>Chat Directly on WhatsApp &rarr;</span>
@@ -1799,9 +2134,9 @@
     <div class="modal-card modal-card-xl full-details-modal-card">
       <div class="modal-header">
         <div>
-          <span class="tag-badge tag-verified">✓ Verified Diagnostic Report</span>
-          <h2 class="modal-title" id="fullDetailsModalPhoneTitle" style="margin-top: 4px;">Phone Specifications & Diagnostic Results</h2>
-          <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 2px;">Comprehensive 11-category technical diagnostic check verified by hub technicians.</p>
+          <span class="tag-badge">Dealer-reported details</span>
+          <h2 class="modal-title" id="fullDetailsModalPhoneTitle" style="margin-top: 4px;">Phone Specifications &amp; Condition</h2>
+          <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 2px;">Specifications and condition details supplied by the dealer; untested items are marked accordingly.</p>
         </div>
         <button type="button" class="modal-close-btn" id="closePhoneFullDetailsModal" aria-label="Close details modal">&times;</button>
       </div>
@@ -1879,6 +2214,7 @@
     const storeVerifiedMark = document.getElementById('storeVerifiedMark');
     const hubAddressText = document.getElementById('hubAddressText');
     const directMessageBtn = document.getElementById('directMessageBtn') || document.getElementById('directWhatsAppBtn');
+    const shareListingBtn = document.getElementById('shareListingBtn');
 
     // Swap Panel & Selection Elements
     const swapSelectionContainer = document.getElementById('swapSelectionContainer');
@@ -1915,6 +2251,37 @@
         return;
       }
 
+      shareListingBtn?.addEventListener('click', async () => {
+        const listingId = targetPhone.firestoreId || targetPhone.id;
+        if (!listingId) {
+          window.NaijaSwapUI?.showToast('This listing does not have a shareable link.', 'error');
+          return;
+        }
+
+        const shareUrl = new URL(window.location.href);
+        shareUrl.search = '';
+        shareUrl.hash = '';
+        shareUrl.searchParams.set('id', listingId);
+        const title = `${targetPhone.brand || ''} ${targetPhone.model || 'Phone'} on NaijaSwap`.trim();
+        const text = `View this ${targetPhone.model || 'phone'} listing on NaijaSwap.`;
+
+        try {
+          if (navigator.share) {
+            await navigator.share({ title, text, url: shareUrl.toString() });
+            return;
+          }
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(shareUrl.toString());
+            window.NaijaSwapUI?.showToast('Listing link copied.', 'success');
+            return;
+          }
+          window.prompt('Copy this listing link:', shareUrl.toString());
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
+          window.NaijaSwapUI?.showToast('Could not share this listing.', 'error');
+        }
+      });
+
       detailsLoadingState.style.display = 'none';
       phoneContentGrid.style.display = 'grid';
 
@@ -1939,7 +2306,7 @@
 
       phoneModelTitle.textContent = targetPhone.model;
       phoneBrandBadge.textContent = (targetPhone.brand || 'SMARTPHONE').toUpperCase();
-      phoneDescriptionText.textContent = targetPhone.description || `Clean, certified ${targetPhone.model} (${targetPhone.storage || targetPhone.storageCapacity || ''}) in ${targetPhone.conditionGrade || targetPhone.condition || 'Grade A'} condition. Verified by hub technicians.`;
+      phoneDescriptionText.textContent = targetPhone.description || `${targetPhone.model} (${targetPhone.storage || targetPhone.storageCapacity || ''}) phone listing.`;
       
       let initialStoreName = targetPhone.storeName;
       if (!initialStoreName || isRawUid(initialStoreName)) {
@@ -2134,7 +2501,7 @@
       }
       const stickyPhoneTitle = document.getElementById('stickyPhoneTitle');
       if (stickyPhoneTitle) {
-        stickyPhoneTitle.textContent = `${targetPhone.brand ? targetPhone.brand + ' ' : ''}${targetPhone.model}`;
+        stickyPhoneTitle.textContent = targetPhone.model || `${targetPhone.brand ? targetPhone.brand + ' ' : ''}${targetPhone.model}`;
       }
 
       // Direct In-App Message link
@@ -2701,22 +3068,17 @@
       });
     }
 
-    // Smooth jump helper to calculator panel
-    function jumpToCalculator() {
-      const calcPanel = document.getElementById('swapCalculatorPanel');
-      if (calcPanel) {
-        calcPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        calcPanel.classList.add('highlight-pulse');
-        setTimeout(() => calcPanel.classList.remove('highlight-pulse'), 1400);
-      }
-    }
-
     // Top Quick-Swap button (nearer action)
     const topQuickSwapBtn = document.getElementById('topQuickSwapBtn');
     if (topQuickSwapBtn) {
       topQuickSwapBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        jumpToCalculator();
+        const calcPanel = document.getElementById('swapCalculatorPanel');
+        if (calcPanel) {
+          calcPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          calcPanel.classList.add('highlight-pulse');
+          setTimeout(() => calcPanel.classList.remove('highlight-pulse'), 1400);
+        }
       });
     }
 
@@ -2757,10 +3119,10 @@
       if (!calcPanel) return;
 
       const rect = calcPanel.getBoundingClientRect();
-      const isCalcInView = (rect.top < (window.innerHeight - 80) && rect.bottom > 100);
-      const hasScrolledPastTop = window.scrollY > 100;
+      const submitBtn = document.getElementById('btnSubmitSwapWithDevice') || document.getElementById('btnOpenAddPhoneModalEmpty');
+      const isButtonInView = submitBtn && (submitBtn.getBoundingClientRect().top >= 0 && submitBtn.getBoundingClientRect().bottom <= window.innerHeight);
 
-      if (hasScrolledPastTop && !isCalcInView) {
+      if (!isButtonInView && (rect.top > window.innerHeight * 0.75 || rect.bottom < 150)) {
         stickySwapBottomBar.classList.add('visible');
       } else {
         stickySwapBottomBar.classList.remove('visible');
@@ -2771,9 +3133,13 @@
     window.addEventListener('resize', updateStickySwapBar, { passive: true });
 
     if (btnStickySwapAction) {
-      btnStickySwapAction.addEventListener('click', (e) => {
-        e.preventDefault();
-        jumpToCalculator();
+      btnStickySwapAction.addEventListener('click', () => {
+        const calcPanel = document.getElementById('swapCalculatorPanel');
+        if (calcPanel) {
+          calcPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          calcPanel.classList.add('highlight-pulse');
+          setTimeout(() => calcPanel.classList.remove('highlight-pulse'), 1400);
+        }
       });
     }
 
@@ -2868,16 +3234,30 @@
     // =========================================================================
     function renderHeaderPills(item) {
       const container = document.getElementById('specsPillsContainer');
+      const priceHeroRow = document.getElementById('phonePriceHeroRow');
+      const priceHeroVal = document.getElementById('phonePriceHeroVal');
+      const swapStatusPill = document.getElementById('phoneSwapStatusPill');
       if (!container) return;
       container.innerHTML = '';
 
       const outrightPrice = Number(item.price || item.cashOutrightPrice || item.marketValue || 0);
-      if (outrightPrice > 0) {
-        const p = document.createElement('span');
-        p.className = 'spec-pill spec-pill-highlight';
-        p.style.fontWeight = '800';
-        p.textContent = `₦${outrightPrice.toLocaleString()} Outright`;
-        container.appendChild(p);
+      if (priceHeroRow && priceHeroVal) {
+        if (outrightPrice > 0) {
+          priceHeroVal.textContent = `₦${outrightPrice.toLocaleString()}`;
+          if (swapStatusPill) {
+            if (item.isSwapAllowed === false) {
+              swapStatusPill.textContent = '💵 Cash Outright Only';
+              swapStatusPill.style.background = 'rgba(245, 158, 11, 0.14)';
+              swapStatusPill.style.borderColor = 'rgba(245, 158, 11, 0.35)';
+              swapStatusPill.style.color = '#fbbf24';
+            } else {
+              swapStatusPill.textContent = '🔄 Swap Accepted';
+            }
+          }
+          priceHeroRow.style.display = 'flex';
+        } else {
+          priceHeroRow.style.display = 'none';
+        }
       }
 
       const storage = item.storage || item.storageCapacity;
@@ -2919,7 +3299,7 @@
         container.appendChild(p);
       }
 
-      const lock = item.carrierLock || 'Factory Unlocked';
+      const lock = item.carrierLock || 'Not reported';
       if (lock) {
         const p = document.createElement('span');
         p.className = 'spec-pill';
@@ -2948,8 +3328,8 @@
         return `<span class="status-pill faulty">✕ Not Working</span>`;
       } else if (s === 'Not Applicable' || s === 'N/A') {
         return `<span class="status-pill na">— N/A</span>`;
-      } else if (s === 'Not Tested') {
-        return `<span class="status-pill untested">• Not Tested</span>`;
+      } else if (/^(not tested|not reported|unknown)$/i.test(s)) {
+        return `<span class="status-pill untested">• ${escapeHtml(s)}</span>`;
       }
       return `<span class="status-pill working">${escapeHtml(s)}</span>`;
     }
@@ -2967,58 +3347,60 @@
       const hw = item.hardwareTests || {};
 
       // 1. Battery Health & Originality
-      const bhVal = parseInt(item.batteryHealth || item.battery, 10) || 100;
-      const bhOrig = item.batteryOriginal || (item.batteryReplaced === 'Yes' ? 'Replaced' : 'Original Battery');
+      const parsedBatteryHealth = parseInt(item.batteryHealth ?? item.battery, 10);
+      const bhVal = Number.isFinite(parsedBatteryHealth) && parsedBatteryHealth > 0 ? parsedBatteryHealth : null;
+      const bhText = bhVal === null ? 'Not reported' : `${bhVal}%`;
+      const bhOrig = item.batteryOriginal || 'Not reported';
 
       // 2. Screen & Touch
-      const screenOrig = item.screenOriginal || (item.screenStatus && item.screenStatus.includes('OEM') ? 'OEM Screen' : (item.screenStatus || 'Factory Screen'));
-      const screenTouch = item.screenTouch || 'Working';
+      const screenOrig = item.screenOriginal || 'Not reported';
+      const screenTouch = item.screenTouch || 'Not tested';
 
       // 3. Biometrics / Security
       const bioConfig = getBiometricsConfig(brand, model);
       let bioLabel = 'Biometrics';
-      let bioStatus = 'Working';
+      let bioStatus = 'Not tested';
       if (bioConfig.hasFaceId) {
         bioLabel = 'Face ID';
-        bioStatus = item.faceIdStatus || 'Working';
+        bioStatus = item.faceIdStatus || 'Not tested';
       } else if (bioConfig.hasTouchId) {
         bioLabel = 'Touch ID';
-        bioStatus = item.touchIdStatus || 'Working';
+        bioStatus = item.touchIdStatus || 'Not tested';
       } else if (bioConfig.hasFingerprint) {
         bioLabel = 'Fingerprint';
-        bioStatus = item.fingerprintStatus || 'Working';
+        bioStatus = item.fingerprintStatus || 'Not tested';
       }
 
       // 4. Carrier & Lock
-      const carrierLock = item.carrierLock || 'Factory Unlocked';
-      const lockClean = item.securityLocksCleared ? 'iCloud Cleared' : 'Clean & Unlinked';
+      const carrierLock = item.carrierLock || 'Not reported';
+      const lockClean = item.securityLocksCleared || 'Not reported';
 
       // 5. Parts & Authenticity
-      const partsAuth = item.partsAuthenticity || (item.repairHistory && item.repairHistory.includes('No') ? 'All OEM Parts' : 'Tested Genuine');
+      const partsAuth = item.partsAuthenticity || 'Not reported';
 
       // 6. Warranty
-      const warranty = item.storeWarranty || item.warranty || '30 Days Full Warranty';
+      const warranty = item.storeWarranty || item.warranty || 'Not reported';
 
       container.innerHTML = `
         <div class="compact-spec-chip" title="Battery condition & maximum capacity">
           <span class="compact-chip-icon">🔋</span>
           <div class="compact-chip-info">
             <span class="compact-chip-label">Battery Health</span>
-            <span class="compact-chip-val" style="color:var(--emerald-400); font-weight:800;">${bhVal}% (${escapeHtml(bhOrig)})</span>
+            <span class="compact-chip-val" style="font-weight:800;">${escapeHtml(bhText)}${bhVal === null ? '' : ` (${escapeHtml(bhOrig)})`}</span>
           </div>
         </div>
         <div class="compact-spec-chip" title="Display condition & touch digitizer">
           <span class="compact-chip-icon">🖥️</span>
           <div class="compact-chip-info">
             <span class="compact-chip-label">Screen & Touch</span>
-            <span class="compact-chip-val">${escapeHtml(screenOrig)} • ${renderStatusPill(screenTouch)}</span>
+            <span class="compact-chip-val"><span>${escapeHtml(screenOrig)}</span> ${renderStatusPill(screenTouch)}</span>
           </div>
         </div>
         <div class="compact-spec-chip" title="Biometric authentication & iCloud status">
           <span class="compact-chip-icon">🔒</span>
           <div class="compact-chip-info">
             <span class="compact-chip-label">${escapeHtml(bioLabel)} & iCloud</span>
-            <span class="compact-chip-val">${renderStatusPill(bioStatus)} • ${escapeHtml(lockClean)}</span>
+            <span class="compact-chip-val">${renderStatusPill(bioStatus)} <span>${escapeHtml(lockClean)}</span></span>
           </div>
         </div>
         <div class="compact-spec-chip" title="SIM & network carrier status">
@@ -3056,82 +3438,94 @@
 
       // 1. Display & Screen
       const screenTypeVal = item.screenType || specs.screenType || 'OLED Display';
-      const screenOriginalVal = item.screenOriginal || (item.screenStatus && item.screenStatus.includes('OEM') ? 'Original Factory Display' : (item.screenStatus || 'Original Follow-Come'));
-      const screenReplacedVal = item.screenReplaced ? (item.screenReplaced === 'Yes' ? 'Yes (Replaced)' : 'No (Untouched Factory Display)') : (item.screenStatus && item.screenStatus.includes('Replaced') ? 'Yes (Replaced)' : 'No (Untouched)');
-      const screenTouchVal = item.screenTouch || 'Working';
-      const displayConditionVal = item.displayCondition || (item.conditionGrade ? `${item.conditionGrade} Display` : 'Clean Display');
-      const trueToneStatusVal = item.trueToneStatus || (brand.toLowerCase() === 'apple' ? 'Working' : 'Not Applicable');
-      const screenDefectsVal = item.screenDefects || 'None';
+      const screenOriginalVal = item.screenOriginal || 'Not reported';
+      const screenReplacedVal = item.screenReplaced === 'Yes'
+        ? 'Yes (Replaced)'
+        : item.screenReplaced === 'No'
+          ? 'No (Untouched Factory Display)'
+          : item.screenStatus && item.screenStatus.includes('Replaced')
+            ? 'Yes (Replaced)'
+            : 'Not reported';
+      const screenTouchVal = item.screenTouch || 'Not tested';
+      const displayConditionVal = item.displayCondition || 'Not reported';
+      const trueToneStatusVal = item.trueToneStatus || 'Not tested';
+      const screenDefectsVal = item.screenDefects || 'Not reported';
 
       // 2. Face ID & Biometrics
       const bioConfig = getBiometricsConfig(brand, model);
-      const faceIdVal = item.faceIdStatus || (bioConfig.hasFaceId ? 'Working' : 'Not Applicable');
-      const touchIdVal = item.touchIdStatus || (bioConfig.hasTouchId ? 'Working' : 'Not Applicable');
-      const fingerprintVal = item.fingerprintStatus || (bioConfig.hasFingerprint ? 'Working' : 'Not Applicable');
-      const locksVal = item.securityLocksCleared || 'iCloud & FRP Account Cleared (Clean Unlinked Device)';
+      const faceIdVal = item.faceIdStatus || (bioConfig.hasFaceId ? 'Not tested' : 'Not Applicable');
+      const touchIdVal = item.touchIdStatus || (bioConfig.hasTouchId ? 'Not tested' : 'Not Applicable');
+      const fingerprintVal = item.fingerprintStatus || (bioConfig.hasFingerprint ? 'Not tested' : 'Not Applicable');
+      const locksVal = item.securityLocksCleared || 'Not reported';
 
       // 3. Battery
-      const bhVal = parseInt(item.batteryHealth || item.battery, 10) || 100;
-      const batteryOriginalVal = item.batteryOriginal || 'Original Factory Battery';
-      const batteryReplacedVal = item.batteryReplaced ? (item.batteryReplaced === 'Yes' ? 'Replaced' : 'No (Original)') : 'No (Original)';
-      const batteryPerfVal = item.batteryPerformance || (bhVal >= 80 ? 'Normal (Peak Performance Capability)' : 'Service Recommended');
+      const parsedBatteryHealth = parseInt(item.batteryHealth ?? item.battery, 10);
+      const bhVal = Number.isFinite(parsedBatteryHealth) && parsedBatteryHealth > 0 ? parsedBatteryHealth : null;
+      const bhText = bhVal === null ? 'Not reported' : `${bhVal}%`;
+      const batteryOriginalVal = item.batteryOriginal || 'Not reported';
+      const batteryReplacedVal = item.batteryReplaced === 'Yes'
+        ? 'Replaced'
+        : item.batteryReplaced === 'No'
+          ? 'No (Original)'
+          : 'Not reported';
+      const batteryPerfVal = item.batteryPerformance || (bhVal === null ? 'Not reported' : bhVal >= 80 ? 'Normal (Peak Performance Capability)' : 'Service Recommended');
       const batteryNotesVal = item.batteryNotes || '';
 
       // 4. Camera System
-      const frontCamVal = hw.testFrontCamera || 'Working';
-      const rearCamVal = hw.testRearCamera || 'Working';
-      const flashVal = hw.testFlash || 'Working';
+      const frontCamVal = hw.testFrontCamera || item.testFrontCamera || 'Not tested';
+      const rearCamVal = hw.testRearCamera || item.testRearCamera || 'Not tested';
+      const flashVal = hw.testFlash || item.testFlash || 'Not tested';
       const cameraSpecsVal = specs.camera || item.camera || 'Multi-Lens Camera System';
 
       // 5. SIM Configuration
-      const simTypeVal = item.simType || 'Physical Nano-SIM + eSIM';
-      const physicalSimVal = item.physicalSimSupport || (simTypeVal.includes('eSIM Only') ? 'No (eSIM only)' : 'Yes');
-      const esimVal = item.esimSupport || (simTypeVal.includes('eSIM') ? 'Yes (eSIM Supported)' : 'No');
-      const dualSimVal = item.dualSimSupport || (simTypeVal.includes('Dual') || simTypeVal.includes('eSIM') ? 'Yes (Dual SIM Capable)' : 'No');
+      const simTypeVal = item.simType || 'Not reported';
+      const physicalSimVal = item.physicalSimSupport || 'Not reported';
+      const esimVal = item.esimSupport || 'Not reported';
+      const dualSimVal = item.dualSimSupport || 'Not reported';
 
       // 6. Network & Connectivity
-      const carrierLockVal = item.carrierLock || 'Factory Unlocked (Worldwide)';
-      const carrierInfoVal = item.carrierName || (carrierLockVal.includes('Locked') ? 'Carrier Locked' : 'Unlocked (All Nigerian & Global Networks)');
-      const wifiVal = hw.testWifi || 'Working';
-      const bluetoothVal = hw.testBluetooth || 'Working';
-      const mobileNetworkVal = hw.testMobileNetwork || 'Working';
+      const carrierLockVal = item.carrierLock || 'Not reported';
+      const carrierInfoVal = item.carrierName || 'Not reported';
+      const wifiVal = hw.testWifi || item.testWifi || 'Not tested';
+      const bluetoothVal = hw.testBluetooth || item.testBluetooth || 'Not tested';
+      const mobileNetworkVal = hw.testMobileNetwork || item.testMobileNetwork || 'Not tested';
 
       // 7. Audio & Hardware
-      const speakerVal = hw.testLoudspeaker || 'Working';
-      const earpieceVal = hw.testEarpiece || 'Working';
-      const micVal = hw.testMicrophone || 'Working';
-      const portVal = hw.testChargingPort || 'Working';
-      const buttonsVal = hw.testButtons || 'Working';
-      const vibrationVal = hw.testVibration || 'Working';
+      const speakerVal = hw.testLoudspeaker || item.testLoudspeaker || 'Not tested';
+      const earpieceVal = hw.testEarpiece || item.testEarpiece || 'Not tested';
+      const micVal = hw.testMicrophone || item.testMicrophone || 'Not tested';
+      const portVal = hw.testChargingPort || item.testChargingPort || 'Not tested';
+      const buttonsVal = hw.testButtons || item.testButtons || 'Not tested';
+      const vibrationVal = hw.testVibration || item.testVibration || 'Not tested';
 
       // 8. Processor & Storage
       const chipsetVal = specs.chipset || item.chipset || 'Advanced High-Performance Chipset';
       const storageVal = item.storage || item.storageCapacity || '128GB';
-      const ramVal = item.ram || specs.ram || (NaijaSwapData.isAndroid(brand) ? '6GB / 8GB' : 'Standard Apple Unified RAM');
+      const ramVal = item.ram || specs.ram || 'Not reported';
 
       // 9. Parts & Service History
-      const repairHistoryVal = item.repairHistory || 'No Known Repairs (Untouched Factory Assembly)';
-      const partsReplacedVal = item.partsReplaced || 'None (All Original Factory Parts)';
-      const partsAuthVal = item.partsAuthenticity || '100% Original OEM Parts';
+      const repairHistoryVal = item.repairHistory || 'Not reported';
+      const partsReplacedVal = item.partsReplaced || 'Not reported';
+      const partsAuthVal = item.partsAuthenticity || 'Not reported';
       const repairNotesVal = item.repairNotes || '';
 
       // 10. Box & Accessories
       const inclusionsList = Array.isArray(item.inclusions) && item.inclusions.length > 0 
         ? item.inclusions 
-        : (item.boxIncludes ? [item.boxIncludes] : ['Original Box', 'Charging Cable']);
+        : (item.boxIncludes ? [item.boxIncludes] : ['Not reported']);
       const accessoriesNotesVal = item.accessoriesNotes || '';
 
       // 11. Hub Warranty
-      const warrantyDurationVal = item.storeWarranty || item.warranty || '30 Days Full Hub Guarantee';
-      const warrantyTermsVal = item.warrantyTerms || 'Covers motherboard, display touch, camera, and charging functionality. Excludes accidental drop damages or liquid ingress.';
-      const minTradeInVal = item.minTradeInTier || 'iPhone 11 and above (or equivalent)';
+      const warrantyDurationVal = item.storeWarranty || item.warranty || 'Not reported';
+      const warrantyTermsVal = item.warrantyTerms || 'Not provided';
+      const minTradeInVal = item.minTradeInTier || 'Not specified';
 
       container.innerHTML = `
         <!-- Card 1: Display & Screen -->
         <div class="tech-category-card">
           <div class="tech-category-header">
             <span class="tech-category-title">🖥️ 1. Display & Screen</span>
-            <span class="tech-category-badge">Diagnostic Passed</span>
+            <span class="tech-category-badge">Dealer-reported</span>
           </div>
           <div class="tech-category-rows">
             <div class="tech-row-item"><span class="tech-row-k">Screen Technology</span><span class="tech-row-v">${escapeHtml(screenTypeVal)}</span></div>
@@ -3148,13 +3542,13 @@
         <div class="tech-category-card">
           <div class="tech-category-header">
             <span class="tech-category-title">🔒 2. Face ID & Biometrics</span>
-            <span class="tech-category-badge">Security Verified</span>
+            <span class="tech-category-badge">Dealer-reported</span>
           </div>
           <div class="tech-category-rows">
             <div class="tech-row-item"><span class="tech-row-k">Face ID Unlock</span><span class="tech-row-v">${renderStatusPill(faceIdVal)}</span></div>
             <div class="tech-row-item"><span class="tech-row-k">Touch ID / Home Sensor</span><span class="tech-row-v">${renderStatusPill(touchIdVal)}</span></div>
             <div class="tech-row-item"><span class="tech-row-k">Fingerprint Sensor</span><span class="tech-row-v">${renderStatusPill(fingerprintVal)}</span></div>
-            <div class="tech-row-item"><span class="tech-row-k">Account Lock Status</span><span class="tech-row-v" style="color:var(--emerald-400);">${escapeHtml(locksVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Account Lock Status</span><span class="tech-row-v">${escapeHtml(locksVal)}</span></div>
           </div>
         </div>
 
@@ -3162,10 +3556,10 @@
         <div class="tech-category-card">
           <div class="tech-category-header">
             <span class="tech-category-title">🔋 3. Battery Condition & Health</span>
-            <span class="tech-category-badge" style="color:var(--emerald-400);">${bhVal}% Health</span>
+            <span class="tech-category-badge">${escapeHtml(bhText)} Health</span>
           </div>
           <div class="tech-category-rows">
-            <div class="tech-row-item"><span class="tech-row-k">Battery Health Percentage</span><span class="tech-row-v" style="color:var(--emerald-400); font-size:1rem; font-weight:800;">${bhVal}% Maximum Capacity</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Battery Health Percentage</span><span class="tech-row-v" style="font-size:1rem;font-weight:800;">${escapeHtml(bhText)}${bhVal === null ? '' : ' Maximum Capacity'}</span></div>
             <div class="tech-row-item"><span class="tech-row-k">Battery Condition</span><span class="tech-row-v">${escapeHtml(batteryOriginalVal)}</span></div>
             <div class="tech-row-item"><span class="tech-row-k">Replacement Status</span><span class="tech-row-v">${escapeHtml(batteryReplacedVal)}</span></div>
             <div class="tech-row-item"><span class="tech-row-k">Performance State</span><span class="tech-row-v">${escapeHtml(batteryPerfVal)}</span></div>
@@ -3177,7 +3571,7 @@
         <div class="tech-category-card">
           <div class="tech-category-header">
             <span class="tech-category-title">📸 4. Camera System</span>
-            <span class="tech-category-badge">Optics Verified</span>
+            <span class="tech-category-badge">Dealer-reported</span>
           </div>
           <div class="tech-category-rows">
             <div class="tech-row-item"><span class="tech-row-k">Front Selfie Camera</span><span class="tech-row-v">${renderStatusPill(frontCamVal)}</span></div>
@@ -3205,10 +3599,10 @@
         <div class="tech-category-card">
           <div class="tech-category-header">
             <span class="tech-category-title">🌐 6. Network & Connectivity</span>
-            <span class="tech-category-badge">Unlocked</span>
+            <span class="tech-category-badge">Dealer-reported</span>
           </div>
           <div class="tech-category-rows">
-            <div class="tech-row-item"><span class="tech-row-k">Network Lock Status</span><span class="tech-row-v" style="color:var(--emerald-400);">${escapeHtml(carrierLockVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Network Lock Status</span><span class="tech-row-v">${escapeHtml(carrierLockVal)}</span></div>
             <div class="tech-row-item"><span class="tech-row-k">Carrier Compatibility</span><span class="tech-row-v">${escapeHtml(carrierInfoVal)}</span></div>
             <div class="tech-row-item"><span class="tech-row-k">Wi-Fi Connectivity</span><span class="tech-row-v">${renderStatusPill(wifiVal)}</span></div>
             <div class="tech-row-item"><span class="tech-row-k">Bluetooth Wireless</span><span class="tech-row-v">${renderStatusPill(bluetoothVal)}</span></div>
@@ -3220,7 +3614,7 @@
         <div class="tech-category-card">
           <div class="tech-category-header">
             <span class="tech-category-title">🔊 7. Audio & Hardware Tests</span>
-            <span class="tech-category-badge">6-Point Check</span>
+            <span class="tech-category-badge">Dealer-reported</span>
           </div>
           <div class="tech-category-rows">
             <div class="tech-row-item"><span class="tech-row-k">Loudspeaker</span><span class="tech-row-v">${renderStatusPill(speakerVal)}</span></div>
@@ -3249,7 +3643,7 @@
         <div class="tech-category-card">
           <div class="tech-category-header">
             <span class="tech-category-title">🔧 9. Parts & Service History</span>
-            <span class="tech-category-badge">Service Audit</span>
+            <span class="tech-category-badge">Dealer-reported</span>
           </div>
           <div class="tech-category-rows">
             <div class="tech-row-item"><span class="tech-row-k">Repair History</span><span class="tech-row-v">${escapeHtml(repairHistoryVal)}</span></div>
@@ -3278,7 +3672,7 @@
             <span class="tech-category-badge" style="background:rgba(0,210,106,0.15); color:var(--emerald-400); border-color:var(--emerald-border);">Verified Store</span>
           </div>
           <div class="tech-category-rows">
-            <div class="tech-row-item"><span class="tech-row-k">Warranty Duration</span><span class="tech-row-v" style="color:var(--emerald-400); font-weight:700;">${escapeHtml(warrantyDurationVal)}</span></div>
+            <div class="tech-row-item"><span class="tech-row-k">Warranty Duration</span><span class="tech-row-v">${escapeHtml(warrantyDurationVal)}</span></div>
             <div class="tech-row-item"><span class="tech-row-k">Lowest Trade-In Phone Accepted</span><span class="tech-row-v">${escapeHtml(minTradeInVal)}</span></div>
           </div>
           <div style="margin-top:10px; font-size:0.82rem; color:var(--text-dim); line-height:1.5;">
@@ -3374,8 +3768,13 @@
               </video>
             </div>`;
         } else {
-          div.innerHTML = `<img src="${escapeHtml(slide.src)}" alt="${escapeHtml(targetPhone.brand)} ${escapeHtml(targetPhone.model)}" style="max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;filter:drop-shadow(0 14px 28px rgba(0,0,0,0.6));">`;
-          div.querySelector('img')?.addEventListener('click', () => openLightbox(slide.src));
+          const safeUrl = escapeHtml(slide.src);
+          div.innerHTML = `
+            <img class="gallery-ambient-bg" src="${safeUrl}" alt="" aria-hidden="true">
+            <div class="gallery-ambient-scrim" aria-hidden="true"></div>
+            <img class="gallery-main-img" src="${safeUrl}" alt="${escapeHtml(targetPhone.brand)} ${escapeHtml(targetPhone.model)}">
+          `;
+          div.querySelector('img.gallery-main-img')?.addEventListener('click', () => openLightbox(slide.src));
         }
         slideContainer.appendChild(div);
       });
@@ -4064,5 +4463,6 @@
     init();
     initConsumerForm();
   </script>
+  <script type="module" src="js/a11y-ui.js"></script>
 </body>
 </html>

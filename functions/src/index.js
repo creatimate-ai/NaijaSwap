@@ -175,9 +175,8 @@ exports.submitDealerVerification = functions.https.onCall(async (data, context) 
   requireVerifiedPhone(context);
   await enforceRateLimit(uid, 'dealer_verification_submitted', 3, 60);
   const payload = data || {};
-  const governmentIdData = String(payload.governmentIdData || '');
   const proofOfAddressData = String(payload.proofOfAddressData || '');
-  if (!isAllowedDocumentUrl(governmentIdData) || !isAllowedDocumentUrl(proofOfAddressData)) {
+  if (!isAllowedDocumentUrl(proofOfAddressData)) {
     throw new functions.https.HttpsError(
       'invalid-argument',
       'Verification documents must be uploaded before submission.'
@@ -199,7 +198,6 @@ exports.submitDealerVerification = functions.https.onCall(async (data, context) 
     businessEmail: payload.businessEmail || '',
     phoneNumber: payload.phoneNumber || '',
     cacNumber: payload.cacNumber || '',
-    governmentIdData,
     proofOfAddressData,
     status: 'pending',
     submittedAt: FieldValue.serverTimestamp(),

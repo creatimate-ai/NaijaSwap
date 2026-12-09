@@ -550,9 +550,9 @@
       const thumbsRow = document.getElementById('thumbsRow');
       if (photos.length > 1) {
         thumbsRow.innerHTML = photos.map((src, idx) => `
-          <div class="device-thumb ${idx === 0 ? 'active' : ''}" onclick="selectThumb('${src}', this)">
-            <img src="${src}" alt="Thumb">
-          </div>`).join('');
+          <button type="button" class="device-thumb ${idx === 0 ? 'active' : ''}" onclick="selectThumb('${src}', this)" aria-label="View photo ${idx + 1}" style="padding:0;">
+            <img src="${src}" alt="Device photo ${idx + 1}">
+          </button>`).join('');
       } else {
         thumbsRow.style.display = 'none';
       }
@@ -668,5 +668,6 @@
 
     loadListingAndActivity();
   </script>
+  <script type="module" src="js/a11y-ui.js"></script>
 </body>
 </html>

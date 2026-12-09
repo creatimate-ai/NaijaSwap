@@ -390,6 +390,30 @@
       </div>
     </div>
 
+    <!-- Saved Model & Price Drop Watchlist -->
+    <section class="alert-card-item" aria-label="Target Phone Price Watchlist" style="margin-bottom: 18px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+        <div>
+          <h2 style="margin: 0; font-size: 1rem; font-weight: 800; color: #FFF;">🔔 Target Device Price Alerts</h2>
+          <p style="margin: 2px 0 0; font-size: 0.78rem; color: var(--text-muted);">Track models you want and check matching dealer listings within your budget.</p>
+        </div>
+      </div>
+      <form id="priceAlertForm" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+        <label class="sr-only" for="alertModelInput">Phone model to watch</label>
+        <input type="text" id="alertModelInput" class="form-input" placeholder="Model (e.g. iPhone 15 Pro)" required style="flex: 2; min-width: 170px; padding: 9px 12px;">
+        <label class="sr-only" for="alertMaxBudgetInput">Maximum price in Naira</label>
+        <input type="number" id="alertMaxBudgetInput" class="form-input" placeholder="Max Price ₦ (optional)" min="0" step="5000" style="flex: 1; min-width: 140px; padding: 9px 12px;">
+        <label class="sr-only" for="alertChannelInput">Alert delivery preference</label>
+        <select id="alertChannelInput" class="form-input" style="flex: 1; min-width: 140px; padding: 9px 12px;">
+          <option value="app">In-app alert</option>
+          <option value="email">Email</option>
+          <option value="whatsapp">WhatsApp</option>
+        </select>
+        <button type="submit" class="btn-primary-action" style="padding: 9px 16px; font-size: 0.84rem;">+ Watch Model</button>
+      </form>
+      <div id="savedPriceAlertsList" aria-live="polite" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+    </section>
+
     <!-- Alerts List / Empty State Container -->
     <div id="alertsContainer" aria-live="polite">
       <!-- Default Frosted Shimmer Alert Skeletons -->
@@ -459,7 +483,7 @@
     import { setButtonLoading } from './js/auth.js';
     import { renderAvatarElement } from './js/profile.js';
     import {
-      onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, limit
+      onSnapshot, doc, updateDoc, deleteDoc, addDoc, query, orderBy, limit, serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 
     let currentUserId = 'user_guest';
@@ -735,17 +759,130 @@
     // Clear all
     if (clearAllAlertsBtn) {
       clearAllAlertsBtn.addEventListener('click', async (e) => {
-        if (!confirm('Clear all notifications?')) return;
-        setButtonLoading(e.currentTarget, true, 'Clearing...');
+        const trigger = e.currentTarget;
+        const confirmed = window.NaijaSwapUI?.confirm
+          ? await window.NaijaSwapUI.confirm({
+            title: 'Clear All Notifications',
+            message: 'Remove all notifications from your alerts feed?',
+            confirmText: 'Clear All',
+            cancelText: 'Cancel',
+            danger: true
+          })
+          : confirm('Clear all notifications?');
+        if (!confirmed) return;
+        setButtonLoading(trigger, true, 'Clearing...');
         try {
           if (currentUserId !== 'user_guest') {
             await Promise.all(liveNotifications.map(n => deleteInFirestore(currentUserId, n.id)));
           }
+          window.NaijaSwapUI?.showToast('All notifications cleared.', 'info');
         } finally {
-          setButtonLoading(e.currentTarget, false);
+          setButtonLoading(trigger, false);
         }
       });
     }
+
+    // Target Device Price Watchlist
+    const priceAlertForm = document.getElementById('priceAlertForm');
+    const alertModelInput = document.getElementById('alertModelInput');
+    const alertMaxBudgetInput = document.getElementById('alertMaxBudgetInput');
+    const savedPriceAlertsList = document.getElementById('savedPriceAlertsList');
+    let unsubPriceAlerts = null;
+
+    function getLocalAlertsKey(uid) {
+      return `naijaswap_price_alerts_${uid || 'user_guest'}`;
+    }
+
+    function renderPriceAlerts(alerts = []) {
+      if (!savedPriceAlertsList) return;
+      if (!alerts.length) {
+        savedPriceAlertsList.innerHTML = '<span style="font-size:0.78rem;color:var(--text-faint);">No watched models yet. Add a phone above to track deals.</span>';
+        return;
+      }
+      savedPriceAlertsList.innerHTML = alerts.map(a => {
+        const budgetText = a.maxPrice > 0 ? ` ≤ ₦${Number(a.maxPrice).toLocaleString()}` : '';
+        const channelLabel = a.channel === 'email' ? 'Email' : a.channel === 'whatsapp' ? 'WhatsApp' : 'In-app';
+        const searchUrl = `dashboard.html?q=${encodeURIComponent(a.model || '')}`;
+        return `
+          <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:9999px;background:rgba(0,210,106,0.12);border:1px solid var(--emerald-border);font-size:0.78rem;color:#FFF;">
+            <a href="${searchUrl}" style="color:var(--emerald-400);font-weight:700;text-decoration:none;">${escapeHtml(a.model)}${escapeHtml(budgetText)}</a>
+            <span style="color:var(--text-muted);font-size:.68rem;">${channelLabel}</span>
+            <button type="button" class="btn-remove-price-alert" data-id="${escapeHtml(a.id)}" aria-label="Remove watch alert for ${escapeHtml(a.model)}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;line-height:1;padding:0 2px;">&times;</button>
+          </div>
+        `;
+      }).join('');
+
+      savedPriceAlertsList.querySelectorAll('.btn-remove-price-alert').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const alertId = btn.dataset.id;
+          const uid = auth.currentUser?.uid || currentUserId;
+          if (uid && uid !== 'user_guest' && !alertId.startsWith('local_')) {
+            try { await deleteDoc(doc(db, 'users', uid, 'priceAlerts', alertId)); } catch (_) {}
+          }
+          try {
+            const local = JSON.parse(localStorage.getItem(getLocalAlertsKey(uid)) || '[]').filter(x => x.id !== alertId);
+            localStorage.setItem(getLocalAlertsKey(uid), JSON.stringify(local));
+            if (uid === 'user_guest') renderPriceAlerts(local);
+          } catch (_) {}
+          window.NaijaSwapUI?.showToast('Watch alert removed.', 'info');
+        });
+      });
+    }
+
+    function initPriceAlertsListener(uid) {
+      if (unsubPriceAlerts) unsubPriceAlerts();
+      if (!uid || uid === 'user_guest') {
+        try {
+          renderPriceAlerts(JSON.parse(localStorage.getItem(getLocalAlertsKey('user_guest')) || '[]'));
+        } catch (_) { renderPriceAlerts([]); }
+        return;
+      }
+      try {
+        const qAlerts = query(collection(db, 'users', uid, 'priceAlerts'), orderBy('createdAt', 'desc'), limit(20));
+        unsubPriceAlerts = onSnapshot(qAlerts, (snap) => {
+          const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderPriceAlerts(list);
+        }, () => {
+          try {
+            renderPriceAlerts(JSON.parse(localStorage.getItem(getLocalAlertsKey(uid)) || '[]'));
+          } catch (_) { renderPriceAlerts([]); }
+        });
+      } catch (_) {}
+    }
+
+    priceAlertForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const model = (alertModelInput?.value || '').trim();
+      if (!model) return;
+      const maxPrice = Math.max(0, Number(alertMaxBudgetInput?.value || 0));
+      const channel = document.getElementById('alertChannelInput')?.value || 'app';
+      const uid = auth.currentUser?.uid || currentUserId;
+      const item = { id: `local_${Date.now()}`, model, maxPrice, channel, createdAt: new Date().toISOString() };
+
+      if (uid && uid !== 'user_guest') {
+        try {
+          await addDoc(collection(db, 'users', uid, 'priceAlerts'), {
+            model,
+            maxPrice,
+            channel,
+            active: true,
+            createdAt: serverTimestamp()
+          });
+        } catch (_) {}
+      } else {
+        const local = JSON.parse(localStorage.getItem(getLocalAlertsKey(uid)) || '[]');
+        local.unshift(item);
+        localStorage.setItem(getLocalAlertsKey(uid), JSON.stringify(local.slice(0, 20)));
+        renderPriceAlerts(local);
+      }
+
+      if (alertModelInput) alertModelInput.value = '';
+      if (alertMaxBudgetInput) alertMaxBudgetInput.value = '';
+      window.NaijaSwapUI?.showToast(`Watching "${model}" for matching deals!`, 'success');
+    });
+
+    auth.onAuthStateChanged?.((u) => initPriceAlertsListener(u?.uid || currentUserId));
+    initPriceAlertsListener(currentUserId);
 
     // Dropdown
     if (userMenuBtn && userDropdown) {
@@ -768,5 +905,6 @@
         .replace(/'/g, '&#039;');
     }
   </script>
+  <script type="module" src="js/a11y-ui.js"></script>
 </body>
 </html>

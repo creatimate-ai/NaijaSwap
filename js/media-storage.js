@@ -234,12 +234,6 @@ export async function purgeLocalStorageImages() {
             prof.avatar = `idb:${idbKey}`;
             modified = true;
           }
-          if (prof.governmentIdData && prof.governmentIdData.startsWith('data:')) {
-            const idbKey = `gov_id_${uid}`;
-            await saveMediaToIndexedDb(idbKey, prof.governmentIdData);
-            prof.governmentIdData = `idb:${idbKey}`;
-            modified = true;
-          }
           if (prof.proofOfAddressData && prof.proofOfAddressData.startsWith('data:')) {
             const idbKey = `proof_address_${uid}`;
             await saveMediaToIndexedDb(idbKey, prof.proofOfAddressData);

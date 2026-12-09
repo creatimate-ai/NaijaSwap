@@ -7,7 +7,7 @@ import {
   getMediaFromIndexedDb, 
   removeMediaFromIndexedDb 
 } from './media-storage.js';
-import { db, doc, getDoc } from './firebase-config.js';
+import { auth, db, doc, getDoc } from './firebase-config.js';
 
 export { 
   storeMedia, 
@@ -120,11 +120,8 @@ export function saveStoredProfile(uid, profile) {
     saveMediaToIndexedDb(`avatar_${uid}`, cleanProfile.photoURL);
     cleanProfile.photoURL = `idb:avatar_${uid}`;
   }
-  if (cleanProfile.governmentIdData && cleanProfile.governmentIdData.startsWith('data:')) {
-    saveDocToIndexedDb(`${uid}_gov_id`, cleanProfile.governmentIdData);
-    saveMediaToIndexedDb(`gov_id_${uid}`, cleanProfile.governmentIdData);
-    cleanProfile.governmentIdData = `idb:gov_id_${uid}`;
-  }
+  delete cleanProfile.bvn;
+  delete cleanProfile.governmentIdData;
   if (cleanProfile.proofOfAddressData && cleanProfile.proofOfAddressData.startsWith('data:')) {
     saveDocToIndexedDb(`${uid}_proof_of_address`, cleanProfile.proofOfAddressData);
     saveMediaToIndexedDb(`proof_address_${uid}`, cleanProfile.proofOfAddressData);
@@ -148,7 +145,6 @@ export function saveStoredProfile(uid, profile) {
         // Save only essential text fields as last resort
         const essentialOnly = {
           nin: cleanProfile.nin,
-          bvn: cleanProfile.bvn,
           businessName: cleanProfile.businessName,
           businessEmail: cleanProfile.businessEmail,
           shopAddress: cleanProfile.shopAddress,
@@ -156,7 +152,6 @@ export function saveStoredProfile(uid, profile) {
           bankName: cleanProfile.bankName,
           bankAccountNumber: cleanProfile.bankAccountNumber,
           cacNumber: cleanProfile.cacNumber,
-          governmentIdData: cleanProfile.governmentIdData || 'verified_uploaded:government_id',
           proofOfAddressData: cleanProfile.proofOfAddressData || 'verified_uploaded:proof_of_address'
         };
         localStorage.setItem(PROFILE_KEY_PREFIX + uid, JSON.stringify(essentialOnly));
@@ -447,4 +442,155 @@ export async function renderAvatarElement(containerEl, uid, fallbackName = 'User
   if (containerEl) {
     containerEl.textContent = initial;
   }
+}
+
+const GENERIC_STORE_NAMES = new Set([
+  'partner store',
+  'partner store hub',
+  'verified partner hub',
+  'verified partner store',
+  'store',
+  'dealer',
+  'dealer store',
+  'my phone store',
+  'my store',
+  'my gadget store',
+  'my gadget hub',
+  'computer village hub'
+]);
+
+const _storeNameCache = new Map();
+const _storeNameInFlight = new Map();
+
+export function isRawUidValue(val) {
+  if (!val || typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('user_') || trimmed.startsWith('store_') || trimmed.startsWith('dealer_')) return true;
+  if (/^[a-zA-Z0-9]{20,36}$/.test(trimmed) && /\d/.test(trimmed) && /[a-zA-Z]/.test(trimmed)) return true;
+  return false;
+}
+
+export function isSpecificStoreName(val) {
+  if (!val || typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  if (!trimmed || isRawUidValue(trimmed)) return false;
+  return !GENERIC_STORE_NAMES.has(trimmed.toLowerCase());
+}
+
+/**
+ * Synchronously resolves a dealer's store/business name from local cache or swap data.
+ * Never returns personal displayName or contactPerson.
+ */
+export function getCachedStoreName(uid, swapStoreName = '') {
+  const candidates = [];
+  if (uid) {
+    if (_storeNameCache.has(uid)) candidates.push(_storeNameCache.get(uid));
+    try {
+      const shop = localStorage.getItem('naijaswap_shop_' + uid);
+      if (shop) candidates.push(shop);
+      const profile = getStoredProfile(uid);
+      if (profile.businessName) candidates.push(profile.businessName);
+      if (profile.storeName) candidates.push(profile.storeName);
+      if (profile.shopName) candidates.push(profile.shopName);
+    } catch (_) {}
+  }
+  if (swapStoreName) candidates.push(swapStoreName);
+
+  for (const c of candidates) {
+    if (isSpecificStoreName(c)) return c.trim();
+  }
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.trim() && !isRawUidValue(c)) return c.trim();
+  }
+  return '';
+}
+
+/**
+ * Resolves a dealer's canonical store name from local cache and Firestore
+ * (dealerProfiles, and for the signed-in owner: dealerVerification, dealers, users).
+ * Never falls back to personal displayName or contactPerson.
+ */
+export async function getEffectiveStoreName(uid, options = {}) {
+  const { swapStoreName = '', fallback = 'Partner Store' } = options;
+
+  // 1. Check in-memory or localStorage specific store name first
+  if (uid && _storeNameCache.has(uid)) {
+    const cached = _storeNameCache.get(uid);
+    if (isSpecificStoreName(cached)) return cached;
+  }
+
+  if (uid) {
+    try {
+      const localShop = localStorage.getItem('naijaswap_shop_' + uid);
+      if (isSpecificStoreName(localShop)) {
+        const clean = localShop.trim();
+        _storeNameCache.set(uid, clean);
+        return clean;
+      }
+      const profile = getStoredProfile(uid);
+      const profName = profile.businessName || profile.storeName || profile.shopName;
+      if (isSpecificStoreName(profName)) {
+        const clean = profName.trim();
+        _storeNameCache.set(uid, clean);
+        return clean;
+      }
+    } catch (_) {}
+  }
+
+  // 2. Query Firestore for canonical store name (deduped in-flight per uid)
+  if (uid && typeof db !== 'undefined') {
+    let lookupPromise = _storeNameInFlight.get(uid);
+    if (!lookupPromise) {
+      lookupPromise = (async () => {
+        const isSelf = Boolean(auth?.currentUser?.uid && auth.currentUser.uid === uid);
+        const docRefs = [doc(db, 'dealerProfiles', uid)];
+        if (isSelf) {
+          docRefs.push(
+            doc(db, 'dealerVerification', uid),
+            doc(db, 'dealers', uid),
+            doc(db, 'users', uid)
+          );
+        }
+
+        const results = await Promise.allSettled(docRefs.map(r => getDoc(r)));
+        const foundCandidates = [];
+        for (const res of results) {
+          if (res.status === 'fulfilled' && res.value?.exists()) {
+            const d = res.value.data() || {};
+            if (d.storeName) foundCandidates.push(d.storeName);
+            if (d.businessName) foundCandidates.push(d.businessName);
+            if (d.shopName) foundCandidates.push(d.shopName);
+          }
+        }
+
+        const specific = foundCandidates.find(c => isSpecificStoreName(c));
+        const nonUid = specific || foundCandidates.find(c => typeof c === 'string' && c.trim() && !isRawUidValue(c));
+        if (nonUid) {
+          const clean = nonUid.trim();
+          _storeNameCache.set(uid, clean);
+          if (isSelf && isSpecificStoreName(clean)) {
+            try { localStorage.setItem('naijaswap_shop_' + uid, clean); } catch (_) {}
+          }
+          return clean;
+        }
+        return '';
+      })().finally(() => {
+        _storeNameInFlight.delete(uid);
+      });
+      _storeNameInFlight.set(uid, lookupPromise);
+    }
+
+    try {
+      const remoteName = await lookupPromise;
+      if (isSpecificStoreName(remoteName)) return remoteName;
+      if (isSpecificStoreName(swapStoreName)) return swapStoreName.trim();
+      if (remoteName) return remoteName;
+    } catch (_) {}
+  }
+
+  if (typeof swapStoreName === 'string' && swapStoreName.trim() && !isRawUidValue(swapStoreName)) {
+    return swapStoreName.trim();
+  }
+  return fallback;
 }

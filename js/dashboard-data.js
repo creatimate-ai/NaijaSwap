@@ -1133,15 +1133,15 @@ export const NaijaSwapData = {
     const brand = String(phoneData.deviceBrand || phoneData.brand || 'Apple').trim() || 'Apple';
     const model = phoneData.deviceModel || phoneData.model || 'Smartphone';
     const storage = phoneData.storage || phoneData.storageCapacity || '128GB';
-    const ram = phoneData.ram || (this.isAndroid(brand) ? '8GB' : '');
+    const ram = phoneData.ram || '';
     const color = phoneData.color || 'Standard';
     const deviceStatus = phoneData.deviceStatus || phoneData.condition || 'Brand New Sealed';
     const quantityInStock = Number(phoneData.quantityInStock || phoneData.quantity) || 1;
 
     // Grading & Inclusions
     const conditionGrade = phoneData.conditionGrade || 'Grade A - Pristine';
-    let battery = '100%';
-    if (phoneData.batteryHealth !== undefined && phoneData.batteryHealth !== '') {
+    let battery = 'Not reported';
+    if (Number.isFinite(Number(phoneData.batteryHealth)) && Number(phoneData.batteryHealth) > 0) {
       battery = `${phoneData.batteryHealth}%`;
     } else if (phoneData.battery) {
       battery = String(phoneData.battery).includes('%') ? phoneData.battery : `${phoneData.battery}%`;
@@ -1150,13 +1150,13 @@ export const NaijaSwapData = {
     const inclusions = Array.isArray(phoneData.inclusions) 
       ? phoneData.inclusions 
       : (typeof phoneData.inclusions === 'string' ? phoneData.inclusions.split(', ') : ['Original Box', 'Charging Cable']);
-    const storeWarranty = phoneData.storeWarranty || phoneData.warranty || '30 Days';
+    const storeWarranty = phoneData.storeWarranty || phoneData.warranty || 'Warranty not reported';
 
     // Pricing & Swaps (Automated market price calculated through phone specs and condition)
     const automatedPrice = this.calculateMarketPrice(brand, model, storage, conditionGrade, deviceStatus);
     const cashOutrightPrice = Number(phoneData.cashOutrightPrice !== undefined ? phoneData.cashOutrightPrice : (phoneData.marketValue !== undefined ? phoneData.marketValue : phoneData.price)) || automatedPrice;
     const isSwapAllowed = phoneData.isSwapAllowed !== undefined ? Boolean(phoneData.isSwapAllowed) : true;
-    const minAcceptableTradeInTier = phoneData.minAcceptableTradeInTier || phoneData.minTradeInTier || 'iPhone 11 and above';
+    const minAcceptableTradeInTier = phoneData.minAcceptableTradeInTier || phoneData.minTradeInTier || 'Not specified';
 
     // Unified Media Uploads (up to 8 images and videos)
     const rawMedia = Array.isArray(phoneData.mediaFiles) 
@@ -1191,7 +1191,9 @@ export const NaijaSwapData = {
       deviceStatus,
       color,
       battery,
-      batteryHealth: phoneData.batteryHealth || null,
+      batteryHealth: Number.isFinite(Number(phoneData.batteryHealth)) && Number(phoneData.batteryHealth) > 0
+        ? Number(phoneData.batteryHealth)
+        : null,
       marketValue: cashOutrightPrice,
       cashOutrightPrice,
       price: cashOutrightPrice,
@@ -1206,54 +1208,56 @@ export const NaijaSwapData = {
       warrantyTerms: phoneData.warrantyTerms || '',
       screen,
       screenType: screen,
-      screenStatus: phoneData.screenStatus || 'Original OEM Screen (TrueTone Active)',
-      screenOriginal: phoneData.screenOriginal || 'Original Factory Display',
-      screenReplaced: phoneData.screenReplaced || 'No',
+      screenStatus: phoneData.screenStatus || 'Not reported',
+      screenOriginal: phoneData.screenOriginal || 'Not reported',
+      screenReplaced: phoneData.screenReplaced || 'Not reported',
       screenReplacementDetails: phoneData.screenReplacementDetails || '',
-      screenTouch: phoneData.screenTouch || 'Working',
-      displayCondition: phoneData.displayCondition || 'Flawless',
-      trueToneStatus: phoneData.trueToneStatus || (lookup.hasTrueTone ? 'Working' : 'Not Applicable'),
-      screenDefects: phoneData.screenDefects || 'None',
-      batteryOriginal: phoneData.batteryOriginal || 'Original',
-      batteryReplaced: phoneData.batteryReplaced || 'No',
-      batteryPerformance: phoneData.batteryPerformance || 'Normal (Peak Performance)',
+      screenTouch: phoneData.screenTouch || 'Not tested',
+      displayCondition: phoneData.displayCondition || 'Not reported',
+      trueToneStatus: phoneData.trueToneStatus || 'Not tested',
+      screenDefects: phoneData.screenDefects || 'Not reported',
+      batteryOriginal: phoneData.batteryOriginal || 'Not reported',
+      batteryReplaced: phoneData.batteryReplaced || 'Not reported',
+      batteryPerformance: phoneData.batteryPerformance || 'Not reported',
       batteryNotes: phoneData.batteryNotes || '',
-      biometrics: phoneData.biometrics || lookup.biometricsType || 'Working 100%',
-      faceIdStatus: phoneData.faceIdStatus || (lookup.biometricsType === 'Face ID' ? 'Working' : 'Not Applicable'),
-      touchIdStatus: phoneData.touchIdStatus || (lookup.biometricsType === 'Touch ID' ? 'Working' : 'Not Applicable'),
-      fingerprintStatus: phoneData.fingerprintStatus || (lookup.biometricsType.includes('Fingerprint') ? 'Working' : 'Not Applicable'),
+      biometrics: phoneData.biometrics || 'Not reported',
+      faceIdStatus: phoneData.faceIdStatus || 'Not tested',
+      touchIdStatus: phoneData.touchIdStatus || 'Not tested',
+      fingerprintStatus: phoneData.fingerprintStatus || 'Not tested',
+      securityLocksCleared: phoneData.securityLocksCleared || 'Not reported',
       securityNotes: phoneData.securityNotes || '',
-      testFrontCamera: phoneData.testFrontCamera || 'Working',
-      testRearCamera: phoneData.testRearCamera || 'Working',
-      testFlash: phoneData.testFlash || 'Working',
-      testLoudspeaker: phoneData.testLoudspeaker || 'Working',
-      testMicrophone: phoneData.testMicrophone || 'Working',
-      testEarpiece: phoneData.testEarpiece || 'Working',
-      testChargingPort: phoneData.testChargingPort || 'Working',
-      testButtons: phoneData.testButtons || 'Working',
-      testVibration: phoneData.testVibration || 'Working',
-      testWifi: phoneData.testWifi || 'Working',
-      testBluetooth: phoneData.testBluetooth || 'Working',
-      testMobileNetwork: phoneData.testMobileNetwork || 'Working',
+      hardwareTests: phoneData.hardwareTests || {},
+      testFrontCamera: phoneData.testFrontCamera || 'Not tested',
+      testRearCamera: phoneData.testRearCamera || 'Not tested',
+      testFlash: phoneData.testFlash || 'Not tested',
+      testLoudspeaker: phoneData.testLoudspeaker || 'Not tested',
+      testMicrophone: phoneData.testMicrophone || 'Not tested',
+      testEarpiece: phoneData.testEarpiece || 'Not tested',
+      testChargingPort: phoneData.testChargingPort || 'Not tested',
+      testButtons: phoneData.testButtons || 'Not tested',
+      testVibration: phoneData.testVibration || 'Not tested',
+      testWifi: phoneData.testWifi || 'Not tested',
+      testBluetooth: phoneData.testBluetooth || 'Not tested',
+      testMobileNetwork: phoneData.testMobileNetwork || 'Not tested',
       camera,
       chipset,
-      sim: phoneData.sim || phoneData.simType || 'Physical Nano-SIM + eSIM',
-      simType: phoneData.simType || phoneData.sim || 'Physical Nano-SIM + eSIM',
-      carrierLock: phoneData.carrierLock || 'Factory Unlocked (Worldwide)',
+      sim: phoneData.sim || phoneData.simType || 'Not reported',
+      simType: phoneData.simType || phoneData.sim || 'Not reported',
+      carrierLock: phoneData.carrierLock || 'Not reported',
       carrierName: phoneData.carrierName || '',
-      physicalSimSupport: phoneData.physicalSimSupport || 'Yes',
-      esimSupport: phoneData.esimSupport || 'Yes',
-      dualSimSupport: phoneData.dualSimSupport || 'Yes',
-      repairHistory: phoneData.repairHistory || 'No Known Repairs',
-      partsReplaced: phoneData.partsReplaced || 'None (All Original)',
-      partsAuthenticity: phoneData.partsAuthenticity || '100% Original OEM',
+      physicalSimSupport: phoneData.physicalSimSupport || 'Not reported',
+      esimSupport: phoneData.esimSupport || 'Not reported',
+      dualSimSupport: phoneData.dualSimSupport || 'Not reported',
+      repairHistory: phoneData.repairHistory || 'Not reported',
+      partsReplaced: phoneData.partsReplaced || 'Not reported',
+      partsAuthenticity: phoneData.partsAuthenticity || 'Not reported',
       repairNotes: phoneData.repairNotes || '',
       accessoriesNotes: phoneData.accessoriesNotes || '',
-      hasWarranty: phoneData.hasWarranty !== false,
+      hasWarranty: typeof phoneData.hasWarranty === 'boolean' ? phoneData.hasWarranty : null,
       physicallyInspected: Boolean(phoneData.physicallyInspected),
       inspectionNotes: phoneData.inspectionNotes || '',
       verifiedStatus: 'dealer_reported',
-      description: phoneData.description || (`${conditionGrade} ${model} (${storage}, ${color}). ${deviceStatus}. Checked by certified hub technicians.`),
+      description: phoneData.description || `${brand} ${model} (${storage}, ${color}). ${deviceStatus}.`,
       location: phoneData.location || 'Ikeja, Lagos',
       hubAddress: phoneData.hubAddress || 'Computer Village Hub, Ikeja, Lagos',
       whatsappNumber: phoneData.whatsappNumber || '',
@@ -1705,8 +1709,12 @@ export const NaijaSwapData = {
     requests = requests.map(r => {
       if (r.id === requestId) {
         r.status = 'accepted';
-        if (r.counterOffer) {
-          r.topupOffered = r.counterOffer;
+        if (r.counterOffer !== undefined && r.counterOffer !== null) {
+          const parsedOffer = typeof r.counterOffer === 'number'
+            ? r.counterOffer
+            : (parseFloat(String(r.counterOffer).replace(/[^0-9.]/g, '')) || 0);
+          r.topupAmount = parsedOffer;
+          r.topupOffered = `₦${parsedOffer.toLocaleString()}`;
         }
         r.counterAcceptedAt = new Date().toISOString();
         updated = r;

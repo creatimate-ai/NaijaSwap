@@ -310,6 +310,24 @@
       .swaps-page-header-row h1 {
         font-size: 1.22rem !important;
       }
+      .btn-swap-text {
+        display: none !important;
+      }
+      .btn-add-swap-plus {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        justify-content: center !important;
+        align-items: center !important;
+        display: inline-flex !important;
+      }
+      .btn-add-swap-plus svg {
+        width: 18px;
+        height: 18px;
+      }
       .swap-tracker-card {
         padding: 13px 11px !important;
         border-radius: 14px !important;
@@ -668,6 +686,7 @@
 
   <!-- Main Swapper Dashboard Content -->
   <main class="dash-main swaps-page-main">
+    <h1 class="sr-only">My Swaps and Trade-In Proposals</h1>
 
     <!-- Page Header with Tabs and Plus Action Button -->
     <div class="swaps-page-header-row" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
@@ -682,9 +701,9 @@
         </button>
       </div>
 
-      <button type="button" class="btn-primary-action" id="btnAddDeviceHeaderBtn" style="padding: 8px 16px; font-size: 0.85rem; font-weight: 700; border-radius: var(--radius-full); display: inline-flex; align-items: center; gap: 6px;">
+      <button type="button" class="btn-primary-action btn-add-swap-plus" id="btnAddDeviceHeaderBtn" style="padding: 8px 16px; font-size: 0.85rem; font-weight: 700; border-radius: var(--radius-full); display: inline-flex; align-items: center; gap: 6px;" title="List a Phone" aria-label="List a Phone">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        <span>+ List a Phone</span>
+        <span class="btn-swap-text">List a Phone</span>
       </button>
     </div>
 
@@ -1264,6 +1283,7 @@
 
   <!-- Scripts -->
   <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script type="module" src="js/a11y-ui.js"></script>
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/app-enhancements.js"></script>
   <script type="module">
@@ -1271,13 +1291,14 @@
     import { NaijaSwapData } from './js/dashboard-data.js';
     import {
       updateSwapRequestStatusBackend, confirmSwapHandoverBackend,
-      openSwapDisputeBackend, createReviewBackend, recordSwapPaymentBackend
+      openSwapDisputeBackend, createReviewBackend, recordSwapPaymentBackend,
+      scheduleSwapVisitBackend
     } from './js/backend-api.js';
     import { payWithPaystack } from './js/paystack-config.js';
     import { setButtonLoading } from './js/auth.js';
     import { uploadToCloudinary } from './js/cloudinary-config.js';
     import { getUserPhone, getUserLocation, autofillField } from './js/user-autofill.js';
-    import { renderAvatarElement } from './js/profile.js';
+    import { renderAvatarElement, getCachedStoreName, getEffectiveStoreName, isSpecificStoreName } from './js/profile.js';
 
     let currentUserId = 'user_guest';
     let currentUserName = 'Swapper';
@@ -1542,19 +1563,24 @@
                       Show this 6-digit code to the hub technician upon physical inspection.
                     </span>
                   </div>
-                  <div class="safeswap-code-badge" title="Click to copy SafeSwap code" onclick="navigator.clipboard.writeText('${safeCode}'); alert('SafeSwap Code copied to clipboard: ${safeCode}');" style="cursor: pointer;">
-                    <span>${safeCode}</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                  </div>
+                  <button type="button" class="safeswap-code-badge btn-copy-safeswap" data-code="${escapeHtml(safeCode)}" title="Click to copy SafeSwap code" aria-label="Copy SafeSwap passcode ${escapeHtml(safeCode)}" style="cursor: pointer; border: 1px solid rgba(6,182,212,0.35);">
+                    <span>${escapeHtml(safeCode)}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  </button>
                 </div>
 
                 ${isBooked ? `
-                  <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--emerald-border); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; color: #FFF; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                  <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--emerald-border); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; color: #FFF; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                     <div>
                       <strong style="color: var(--emerald-400);">📅 Appointment Confirmed:</strong>
                       <span>${escapeHtml(req.hubBooking.appointmentDate)} &bull; ${escapeHtml(req.hubBooking.appointmentTimeSlot)}</span>
+                      <span style="color: var(--text-muted); font-size: 0.74rem; display: block;">${escapeHtml(req.hubBooking.hubName)}</span>
                     </div>
-                    <span style="color: var(--text-muted); font-size: 0.74rem;">${escapeHtml(req.hubBooking.hubName)}</span>
+                    ${['accepted', 'hub_booked'].includes(req.status) ? `
+                      <button type="button" class="btn-action-sm btn-open-booking" data-id="${escapeHtml(req.id)}" data-store="${escapeHtml(req.storeName || 'Store')}" style="padding: 6px 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); color: #FFF; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                        Reschedule Slot
+                      </button>
+                    ` : ''}
                   </div>
                 ` : req.status === 'accepted' ? `
                   <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 8px 12px;">
@@ -1623,7 +1649,7 @@
               </div>
             </div>
 
-            <!-- DIRECT TOP-UP SETTLEMENT NOTICE -->
+            <!-- TOP-UP SETTLEMENT & OPTIONAL PAYSTACK ESCROW -->
             ${hasTopup ? `
               <div class="swap-escrow-box" style="margin-bottom: 18px; padding: 16px 20px; border-radius: var(--radius-lg); border: 1px solid var(--emerald-border); background: linear-gradient(135deg, rgba(0, 210, 106, 0.08), rgba(16, 26, 37, 0.6));">
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
@@ -1631,15 +1657,35 @@
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <span style="font-size: 1.2rem;">🤝</span>
                       <strong style="color: var(--emerald-400); font-size: 0.95rem;">
-                        Top-Up Difference: ₦${rawTopupVal.toLocaleString()}
+                        Agreed Top-Up Difference: ₦${rawTopupVal.toLocaleString()}
                       </strong>
                     </div>
                     <p style="margin: 6px 0 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.45;">
-                      Settled directly in person at the hub (via instant bank transfer, POS, or cash) strictly after both phones pass the certified 32-point inspection. Zero online swap payments are collected by NaijaSwap.
+                      ${req.paymentStatus === 'paid'
+                        ? `Secured in Paystack Escrow (Ref: ${escapeHtml(req.paymentReference || 'Verified')}). Released to the dealer only after both parties confirm handover.`
+                        : req.paymentStatus === 'refunded'
+                        ? 'Your Paystack escrow payment has been refunded.'
+                        : 'Settle directly at the hub after the 10-point inspection passes, or lock the agreed price now via Paystack Escrow Protection.'}
                     </p>
                   </div>
-                  <div style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-full); background: rgba(0,210,106,0.12); color: var(--emerald-400); border: 1px solid var(--emerald-border); display: inline-flex; align-items: center; gap: 6px;">
-                    <span>✓ In-Person Hub Settlement</span>
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    ${req.paymentStatus === 'paid' ? `
+                      <span style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-full); background: rgba(0,210,106,0.16); color: var(--emerald-400); border: 1px solid var(--emerald-border); display: inline-flex; align-items: center; gap: 6px;">
+                        <span>🛡️ Escrow Protected</span>
+                      </span>
+                    ` : req.paymentStatus === 'refunded' ? `
+                      <span style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-full); background: rgba(6,182,212,0.14); color: var(--cyan-400); border: 1px solid rgba(6,182,212,0.35);">
+                        💸 Refunded
+                      </span>
+                    ` : ['accepted', 'hub_booked', 'inspection_passed'].includes(req.status) ? `
+                      <button type="button" class="btn-primary-action btn-pay-escrow" data-id="${escapeHtml(req.id)}" data-amount="${rawTopupVal}" data-model="${escapeHtml(req.targetPhoneModel || 'Smartphone')}" style="padding: 8px 16px; font-size: 0.82rem; font-weight: 800; border-radius: var(--radius-full);">
+                        🔒 Pay via Paystack Escrow
+                      </button>
+                    ` : `
+                      <span style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-full); background: rgba(0,210,106,0.12); color: var(--emerald-400); border: 1px solid var(--emerald-border); display: inline-flex; align-items: center; gap: 6px;">
+                        <span>✓ Hub Settlement Ready</span>
+                      </span>
+                    `}
                   </div>
                 </div>
               </div>
@@ -1689,7 +1735,7 @@
                   <span class="status-badge status-pending" style="font-size: 0.72rem;">Action Required</span>
                 </div>
                 <div style="margin-top: 6px; font-size: 1.15rem; font-weight: 800; color: #FFF;">
-                  Revised Top-Up: <span style="color: var(--emerald-400);">${escapeHtml(req.counterOffer || req.topupOffered || '₦0')}</span>
+                  Revised Top-Up: <span style="color: var(--emerald-400);">${escapeHtml(typeof req.counterOffer === 'number' ? ('₦' + req.counterOffer.toLocaleString()) : (req.counterOffer || req.topupOffered || '₦0'))}</span>
                 </div>
                 ${req.counterReason ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;"><strong>Reason:</strong> ${escapeHtml(req.counterReason)}</div>` : ''}
                 ${req.counterMessage ? `<p style="margin:6px 0 0;color:var(--text-muted);font-size:0.82rem;font-style:italic;">"${escapeHtml(req.counterMessage)}"</p>` : ''}
@@ -1721,6 +1767,9 @@
                 </button>
                 <button type="button" class="btn-action-sm btn-counter-again" data-id="${escapeHtml(req.id)}" style="padding: 8px 14px; border-color: rgba(6,182,212,0.35); color: var(--cyan-400); font-weight: 700;">
                   Propose Revised Top-Up
+                </button>
+                <button type="button" class="btn-action-sm btn-reject-counter" data-id="${escapeHtml(req.id)}" style="padding: 8px 14px; background: rgba(244,63,94,0.1); border-color: var(--rose-border); color: var(--rose-400); font-weight: 700;">
+                  ✕ Decline Offer
                 </button>
               ` : ''}
 
@@ -1765,20 +1814,34 @@
 
       swapsListContainer.innerHTML = html;
 
+      // Bind Copy SafeSwap Code buttons
+      document.querySelectorAll('.btn-copy-safeswap').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const code = btn.dataset.code || '';
+          try {
+            await navigator.clipboard.writeText(code);
+            window.NaijaSwapUI?.showToast(`SafeSwap Code copied: ${code}`, 'success');
+          } catch (_) {
+            window.NaijaSwapUI?.showToast(`SafeSwap Code: ${code}`, 'info');
+          }
+        });
+      });
+
       // Bind Escrow Payment buttons
       document.querySelectorAll('.btn-pay-escrow').forEach(btn => {
         btn.addEventListener('click', async (e) => {
-          const reqId = e.currentTarget.dataset.id;
-          const amount = Number(e.currentTarget.dataset.amount);
-          const model = e.currentTarget.dataset.model || 'Smartphone';
+          const trigger = e.currentTarget;
+          const reqId = trigger.dataset.id;
+          const amount = Number(trigger.dataset.amount);
+          const model = trigger.dataset.model || 'Smartphone';
           const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === reqId || item.firestoreId === reqId);
 
           if (!amount || amount <= 0) {
-            alert('No top-up payment is required for this straight swap.');
+            window.NaijaSwapUI?.showToast('No top-up payment is required for this straight swap.', 'info');
             return;
           }
 
-          setButtonLoading(e.currentTarget, true, 'Opening Paystack...');
+          setButtonLoading(trigger, true, 'Opening Paystack...');
           try {
             await payWithPaystack({
               email: currentUserEmail || request?.customerEmail || 'customer@naijaswap.ng',
@@ -1803,22 +1866,22 @@
                     amountInNaira: amount,
                     channel: 'paystack'
                   });
-                  alert(`🎉 Payment Verified!\n\nReference: ${response.reference}\n\nYou can now proceed to attend your physical hub inspection.`);
+                  window.NaijaSwapUI?.showToast(`Payment Verified (Ref: ${response.reference}). Proceed to your hub inspection.`, 'success', 6000);
                   renderSwaps();
                 } catch (err) {
                   console.error('[Payment] Error recording payment:', err);
-                  alert(`Payment completed on Paystack (Ref: ${response.reference}), but could not update database: ${err.message}`);
+                  window.NaijaSwapUI?.showToast(`Payment completed (Ref: ${response.reference}), verification sync error: ${err.message}`, 'warning', 7000);
                   renderSwaps();
                 }
               },
               onCancel: () => {
-                setButtonLoading(btn, false);
+                setButtonLoading(trigger, false);
               }
             });
           } catch (err) {
-            alert(err.message || 'Could not initiate Paystack payment. Please try again.');
+            window.NaijaSwapUI?.showToast(err.message || 'Could not initiate Paystack payment. Please try again.', 'error');
           } finally {
-            setButtonLoading(e.currentTarget, false);
+            setButtonLoading(trigger, false);
           }
         });
       });
@@ -1845,10 +1908,20 @@
       // Bind Cancel Request buttons
       document.querySelectorAll('.btn-cancel-request').forEach(btn => {
         btn.addEventListener('click', async (e) => {
-          const reqId = e.currentTarget.dataset.id;
-          if (confirm('Are you sure you want to cancel this swap request?')) {
+          const trigger = e.currentTarget;
+          const reqId = trigger.dataset.id;
+          const confirmed = window.NaijaSwapUI?.confirm
+            ? await window.NaijaSwapUI.confirm({
+              title: 'Cancel Swap Proposal',
+              message: 'Are you sure you want to cancel this swap request?',
+              confirmText: 'Yes, Cancel Swap',
+              cancelText: 'Keep Swap',
+              danger: true
+            })
+            : confirm('Are you sure you want to cancel this swap request?');
+          if (confirmed) {
             const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === reqId);
-            setButtonLoading(e.currentTarget, true, 'Cancelling...');
+            setButtonLoading(trigger, true, 'Cancelling...');
             try {
               if (!request?.firestoreId) {
                 throw new Error('This swap is not connected to the live backend yet. Please refresh and try again.');
@@ -1858,11 +1931,12 @@
                 status: 'cancelled'
               });
               NaijaSwapData.updateSwapRequestStatus(reqId, 'cancelled', request.storeId);
+              window.NaijaSwapUI?.showToast('Swap proposal cancelled.', 'info');
               renderSwaps();
             } catch (err) {
-              alert(err.message || 'Error cancelling request');
+              window.NaijaSwapUI?.showToast(err.message || 'Error cancelling request', 'error');
             } finally {
-              setButtonLoading(e.currentTarget, false);
+              setButtonLoading(trigger, false);
             }
           }
         });
@@ -1964,24 +2038,18 @@
 
         if (request?.firestoreId) {
           try {
-            await updateSwapRequestStatusBackend({
+            await scheduleSwapVisitBackend({
               requestId: request.firestoreId,
-              status: 'hub_booked',
-              hubBooking: {
-                booked: true,
-                hubName,
-                hubAddress,
-                appointmentDate,
-                appointmentTimeSlot,
-                bookedAt: new Date().toISOString()
-              }
+              appointmentDate,
+              appointmentTimeSlot,
+              hubName
             });
           } catch (beErr) {
             console.warn('[Booking] Backend sync fallback active:', beErr.message);
           }
         }
 
-        alert('🎉 Physical Inspection Slot Confirmed!\n\nYour appointment is set for ' + appointmentDate + ' (' + appointmentTimeSlot + '). Your SafeSwap Passcode is activated. Please arrive with your device ready!');
+        window.NaijaSwapUI?.showToast(`Physical Inspection Slot Confirmed for ${appointmentDate} (${appointmentTimeSlot}).`, 'success', 6000);
         if (hubBookingModal) {
           hubBookingModal.style.display = 'none';
           hubBookingModal.classList.remove('active');
@@ -1989,7 +2057,7 @@
         renderSwaps();
       } catch (err) {
         console.error(err);
-        alert('Booking note: ' + (err.message || 'Could not record booking.'));
+        window.NaijaSwapUI?.showToast('Booking note: ' + (err.message || 'Could not record booking.'), 'error');
       } finally {
         if (confirmBtn) setButtonLoading(confirmBtn, false);
       }
@@ -2010,7 +2078,7 @@
       const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === reqId);
       if (customerCounterReqId) customerCounterReqId.value = reqId;
       if (customerCounterAmount) {
-        const rawTopup = (request?.counterOffer || request?.topupOffered || '0').replace(/\D/g, '');
+        const rawTopup = String(request?.counterOffer ?? request?.topupOffered ?? '0').replace(/\D/g, '');
         customerCounterAmount.value = rawTopup || '';
       }
       if (customerCounterNote) customerCounterNote.value = '';
@@ -2060,14 +2128,14 @@
           });
         }
 
-        alert('🤝 Your revised counter-proposal has been sent to the store!');
+        window.NaijaSwapUI?.showToast('Your revised counter-proposal has been sent to the store!', 'success');
         if (customerCounterModal) {
           customerCounterModal.style.display = 'none';
           customerCounterModal.classList.remove('active');
         }
         renderSwaps();
       } catch (err) {
-        alert('Could not send counter-offer: ' + (err.message || 'Error occurred.'));
+        window.NaijaSwapUI?.showToast('Could not send counter-offer: ' + (err.message || 'Error occurred.'), 'error');
       } finally {
         if (submitBtn) setButtonLoading(submitBtn, false);
       }
@@ -2095,11 +2163,23 @@
       try {
         if (status === 'accepted') {
           NaijaSwapData.acceptCounterOffer(requestId, currentUserId);
+          if (request.counterOffer !== undefined && request.counterOffer !== null) {
+            const parsed = typeof request.counterOffer === 'number'
+              ? request.counterOffer
+              : (parseFloat(String(request.counterOffer).replace(/[^0-9.]/g, '')) || 0);
+            request.topupAmount = parsed;
+            request.topupOffered = `₦${parsed.toLocaleString()}`;
+          }
         }
         await persistSwapResponse(request, status);
-        alert(status === 'accepted' ? '✓ Counter-Offer Accepted! You can now book your inspection slot.' : 'Counter-Offer declined.');
+        window.NaijaSwapUI?.showToast(
+          status === 'accepted'
+            ? 'Counter-Offer Accepted! Agreed top-up updated. Book your hub inspection slot or lock price via Escrow.'
+            : 'Counter-Offer declined.',
+          status === 'accepted' ? 'success' : 'info'
+        );
       } catch (error) {
-        alert(error.message || 'Unable to update this swap response.');
+        window.NaijaSwapUI?.showToast(error.message || 'Unable to update this swap response.', 'error');
       } finally {
         if (triggerBtn) setButtonLoading(triggerBtn, false);
       }
@@ -2107,16 +2187,24 @@
 
     async function confirmHandover(requestId, triggerBtn = null) {
       const request = NaijaSwapData.getUserSwapRequests(currentUserId).find(item => item.id === requestId);
-      if (!request?.firestoreId || !confirm('Confirm that you received the inspected device and completed the handover at the authorized hub?')) return;
+      if (!request?.firestoreId) return;
+      const confirmed = window.NaijaSwapUI?.confirm
+        ? await window.NaijaSwapUI.confirm({
+          title: 'Confirm Device Handover',
+          message: 'Confirm that you received the inspected device and completed the handover at the authorized hub?',
+          confirmText: 'Confirm Handover',
+          cancelText: 'Cancel'
+        })
+        : confirm('Confirm that you received the inspected device and completed the handover at the authorized hub?');
+      if (!confirmed) return;
       if (triggerBtn) setButtonLoading(triggerBtn, true, 'Confirming...');
       try {
         await confirmSwapHandoverBackend({ requestId: request.firestoreId });
-        alert('Your confirmation was recorded. The dealer must also confirm before the swap can complete.');
-        // Refresh local data to reflect changes
+        window.NaijaSwapUI?.showToast('Your confirmation was recorded. The dealer must also confirm before completion.', 'success');
         request.customerConfirmed = true;
         renderSwaps();
       } catch (error) {
-        alert(error.message || 'Unable to record handover confirmation.');
+        window.NaijaSwapUI?.showToast(error.message || 'Unable to record handover confirmation.', 'error');
       } finally {
         if (triggerBtn) setButtonLoading(triggerBtn, false);
       }
@@ -2178,16 +2266,73 @@
     const chatInputText = document.getElementById('chatInputText');
     const chatMessagesContainer = document.getElementById('chatMessagesContainer');
     const chatModalTitle = document.getElementById('chatModalTitle');
+    let activeChatStoreLabel = 'Store';
+    let lastModalChatDocs = null;
+
+    function renderModalChatMessages(docs) {
+      if (!docs || !chatMessagesContainer) return;
+      chatMessagesContainer.innerHTML = docs
+        .filter(d => {
+          const m = d.data();
+          return !(m.isInternal === true || m.type === 'internal_note' || m.senderRole === 'internal_staff_note');
+        })
+        .map(d => {
+          const m = d.data();
+          const isMe = m.senderUid === (auth.currentUser ? auth.currentUser.uid : currentUserId);
+          const isSupport = (m.senderRole === 'support' || m.senderRole === 'support_agent' || m.senderRole === 'admin');
+          const timeStr = m.createdAt ? new Date(m.createdAt.seconds ? m.createdAt.seconds * 1000 : m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          let senderLabel = 'You';
+          if (!isMe) {
+            senderLabel = isSupport ? '🛡️ NaijaSwap Official Support' : escapeHtml(activeChatStoreLabel || 'Store');
+          }
+          return `
+            <div style="display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'};">
+              <span style="font-size:0.68rem;color:var(--text-faint);margin-bottom:2px;padding:0 4px;">
+                ${senderLabel} • ${timeStr}
+              </span>
+              <div style="max-width:80%;padding:10px 14px;border-radius:${isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px'};background:${isMe ? 'linear-gradient(135deg,var(--emerald-500),#02944b)' : 'rgba(255,255,255,0.06)'};color:${isMe ? '#021307' : '#FFF'};font-size:0.88rem;font-weight:${isMe ? '700' : '500'};line-height:1.4;box-shadow:0 4px 12px rgba(0,0,0,0.25);word-break:break-word;">
+                ${escapeHtml(m.text)}
+              </div>
+            </div>
+          `;
+        }).join('');
+      chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+    }
+
     function openChatModal(requestId, storeName) {
       if (!requestId) return;
       activeChatRequestId = requestId;
+      lastModalChatDocs = null;
+
+      let reqObj = null;
+      try {
+        const swaps = NaijaSwapData.getUserSwapRequests(currentUserId) || [];
+        reqObj = swaps.find(r => r.id === requestId || r.firestoreId === requestId) || null;
+      } catch (_) {}
+      const dealerUid = reqObj?.dealerUid || reqObj?.storeOwnerUid || reqObj?.storeId || '';
+      activeChatStoreLabel = getCachedStoreName(dealerUid, storeName || reqObj?.storeName || '') || storeName || 'Store';
 
       if (chatModalTitle) {
-        chatModalTitle.textContent = `Chat with ${storeName || 'Store'}`;
+        chatModalTitle.textContent = `Chat with ${activeChatStoreLabel}`;
       }
       if (chatModal) {
         chatModal.style.display = 'flex';
         chatModal.classList.add('active');
+      }
+
+      if (dealerUid) {
+        getEffectiveStoreName(dealerUid, {
+          swapStoreName: storeName || reqObj?.storeName || '',
+          fallback: activeChatStoreLabel
+        }).then((resolved) => {
+          if (resolved && isSpecificStoreName(resolved) && resolved !== activeChatStoreLabel) {
+            activeChatStoreLabel = resolved;
+            if (chatModalTitle) chatModalTitle.textContent = `Chat with ${resolved}`;
+            if (lastModalChatDocs && lastModalChatDocs.length > 0) {
+              renderModalChatMessages(lastModalChatDocs);
+            }
+          }
+        }).catch(() => {});
       }
 
       if (chatUnsubscribe) chatUnsubscribe();
@@ -2199,6 +2344,7 @@
         );
         chatUnsubscribe = onSnapshot(msgsQuery, (snapshot) => {
           if (snapshot.empty) {
+            lastModalChatDocs = [];
             chatMessagesContainer.innerHTML = `
               <div style="text-align:center;padding:32px 16px;color:var(--text-muted);font-size:0.84rem;">
                 <div style="font-size:1.8rem;margin-bottom:6px;">💬</div>
@@ -2208,22 +2354,8 @@
             `;
             return;
           }
-          chatMessagesContainer.innerHTML = snapshot.docs.map(d => {
-            const m = d.data();
-            const isMe = m.senderUid === (auth.currentUser ? auth.currentUser.uid : currentUserId);
-            const timeStr = m.createdAt ? new Date(m.createdAt.seconds ? m.createdAt.seconds * 1000 : m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-            return `
-              <div style="display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'};">
-                <span style="font-size:0.68rem;color:var(--text-faint);margin-bottom:2px;padding:0 4px;">
-                  ${isMe ? 'You' : escapeHtml(m.senderName || 'Store')} • ${timeStr}
-                </span>
-                <div style="max-width:80%;padding:10px 14px;border-radius:${isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px'};background:${isMe ? 'linear-gradient(135deg,var(--emerald-500),#02944b)' : 'rgba(255,255,255,0.06)'};color:${isMe ? '#021307' : '#FFF'};font-size:0.88rem;font-weight:${isMe ? '700' : '500'};line-height:1.4;box-shadow:0 4px 12px rgba(0,0,0,0.25);word-break:break-word;">
-                  ${escapeHtml(m.text)}
-                </div>
-              </div>
-            `;
-          }).join('');
-          chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+          lastModalChatDocs = snapshot.docs;
+          renderModalChatMessages(lastModalChatDocs);
         }, (err) => {
           console.warn('[Chat] Snapshot listener error:', err.message);
         });

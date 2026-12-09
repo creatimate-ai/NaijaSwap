@@ -9,7 +9,11 @@
     "paystack:check": "node test-paystack.js",
     "brevo:test": "node test-brevo.js",
     "brevo:sync": "node services/import-firebase-to-brevo.js",
-    "brevo:campaign": "node services/dispatch-campaigns.js"
+    "brevo:campaign": "node services/dispatch-campaigns.js",
+    "mobile:prepare": "node scripts/prepare-mobile-web.js",
+    "mobile:sync": "npm run mobile:prepare && npx cap sync android",
+    "mobile:apk": "npm run mobile:sync && node scripts/build-android-apk.js",
+    "mobile:open": "npx cap open android"
   },
   "engines": {
     "node": "22.x"
@@ -22,6 +26,12 @@
     "nodemailer": "^10.3.1"
   },
   "devDependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/app": "^6.0.3",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
+    "@capacitor/splash-screen": "^6.0.4",
+    "@capacitor/status-bar": "^6.0.3",
     "jest": "^29.7.0",
     "supertest": "^7.0.0"
   }

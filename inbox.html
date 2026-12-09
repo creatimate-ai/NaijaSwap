@@ -492,7 +492,7 @@
   <script type="module">
     import { auth, db, doc, getDoc } from './js/firebase-config.js';
     import { NaijaSwapData } from './js/dashboard-data.js';
-    import { renderAvatarElement } from './js/profile.js';
+    import { renderAvatarElement, getCachedStoreName, getEffectiveStoreName, isSpecificStoreName } from './js/profile.js';
 
     let currentUserId = 'user_guest';
     let currentUserName = 'Swapper';
@@ -523,15 +523,20 @@
       if (stored) {
         const u = JSON.parse(stored);
         currentUserId = u.uid || 'user_guest';
-        currentUserName = u.displayName || (u.email ? u.email.split('@')[0] : 'Swapper');
+        const storedRole = localStorage.getItem('naijaswap_role_' + currentUserId) || localStorage.getItem('naijaswap_role');
+        if (storedRole) currentUserRole = storedRole;
+        currentUserName = (currentUserRole === 'dealer')
+          ? (getCachedStoreName(currentUserId) || 'Partner Store')
+          : (u.displayName || (u.email ? u.email.split('@')[0] : 'Swapper'));
 
         const nameEl = document.getElementById('headerUserName');
         const avatarEl = document.getElementById('headerAvatarFallback');
         if (nameEl) nameEl.textContent = currentUserName;
         if (avatarEl) renderAvatarElement(avatarEl, currentUserId, currentUserName, u);
+      } else {
+        const storedRole = localStorage.getItem('naijaswap_role');
+        if (storedRole) currentUserRole = storedRole;
       }
-      const storedRole = localStorage.getItem('naijaswap_role_' + currentUserId) || localStorage.getItem('naijaswap_role');
-      if (storedRole) currentUserRole = storedRole;
     } catch (_) {}
 
     if (userMenuBtn && userDropdown) {
@@ -628,6 +633,29 @@
       allSwapRequests = swaps || [];
       renderConversationsList();
       updateNotifBadge();
+
+      // Resolve canonical store names for customer-facing threads where storeName is missing or generic
+      const uniqueDealerIds = [...new Set(
+        allSwapRequests
+          .filter(req => (currentUserId === req.customerUid || !isDealer) && !isSpecificStoreName(req.storeName))
+          .map(req => req.dealerUid || req.storeOwnerUid || req.storeId)
+          .filter(Boolean)
+      )];
+      if (uniqueDealerIds.length > 0) {
+        Promise.all(uniqueDealerIds.map(async (dUid) => {
+          const resolved = await getEffectiveStoreName(dUid, { fallback: '' });
+          if (resolved) {
+            allSwapRequests.forEach(req => {
+              const reqDealer = req.dealerUid || req.storeOwnerUid || req.storeId;
+              if (reqDealer === dUid && isSpecificStoreName(resolved)) {
+                req.storeName = resolved;
+              }
+            });
+          }
+        })).then(() => {
+          renderConversationsList();
+        }).catch(() => {});
+      }
     }
 
     function renderConversationsList() {
@@ -672,7 +700,9 @@
       }
 
       inboxFeedList.innerHTML = filtered.map(req => {
-        const isCustomer = (currentUserId === req.customerUid) || (!isDealer);
+        const dealerId = req.dealerUid || req.storeOwnerUid || req.storeId || '';
+        const isDealerParty = Boolean((currentUserId && dealerId && currentUserId === dealerId) || (isDealer && currentUserId !== req.customerUid));
+        const isCustomer = !isDealerParty;
         const titleName = isCustomer ? (req.storeName || 'Partner Store Hub') : (req.customerName || 'Verified Swapper');
         const initial = titleName.charAt(0).toUpperCase() || 'S';
         const offeredDevice = req.currentPhone || req.swapperPhoneModel || req.model || 'Trade-in Phone';
@@ -763,11 +793,20 @@
     }
 
     // Auth Hook
-    window.onNaijaSwapUserReady = (user, role) => {
+    window.onNaijaSwapUserReady = async (user, role) => {
       if (user) {
         currentUserId = user.uid;
-        currentUserName = user.displayName || user.email?.split('@')[0] || 'Swapper';
-        applyRoleUI(role || currentUserRole);
+        const effectiveRole = role || currentUserRole;
+        applyRoleUI(effectiveRole);
+        if (effectiveRole === 'dealer') {
+          currentUserName = await getEffectiveStoreName(user.uid, { fallback: 'Partner Store' });
+        } else {
+          currentUserName = user.displayName || user.email?.split('@')[0] || 'Swapper';
+        }
+        const nameEl = document.getElementById('headerUserName');
+        const avatarEl = document.getElementById('headerAvatarFallback');
+        if (nameEl) nameEl.textContent = currentUserName;
+        if (avatarEl) renderAvatarElement(avatarEl, currentUserId, currentUserName, user);
         loadConversations();
       }
     };
@@ -775,5 +814,6 @@
     applyRoleUI(currentUserRole);
     loadConversations();
   </script>
+  <script type="module" src="js/a11y-ui.js"></script>
 </body>
 </html>

@@ -287,7 +287,7 @@ const htmlContent = `<!DOCTYPE html>
   
   <div class="measure-card">
     <div class="measure-header">
-      <span class="measure-name">CAC Registration & Government ID Verification</span>
+      <span class="measure-name">CAC Registration & Proof-of-Address Verification</span>
       <span class="badge badge-kyc">Merchant KYC</span>
     </div>
     <p style="margin:2px 0 4px 0;">Dealers must submit CAC business registration numbers, government photo IDs, and proof of address before trading.</p>
@@ -302,7 +302,7 @@ const htmlContent = `<!DOCTYPE html>
       <span class="measure-name">Private Storage Isolation for Sensitive KYC Documents</span>
       <span class="badge badge-kyc">Data Privacy</span>
     </div>
-    <p style="margin:2px 0 4px 0;">Government IDs and address proofs are restricted to authenticated private Cloudinary directories (<code>naijaswap/{uid}/...</code>) and protected Firebase Storage (<code>/kyc/{uid}/</code>).</p>
+    <p style="margin:2px 0 4px 0;">Address proofs are restricted to authenticated private Cloudinary directories (<code>naijaswap/{uid}/...</code>) and protected Firebase Storage (<code>/kyc/{uid}/</code>).</p>
     <ul>
       <li>Prevents public indexing or unauthorized viewing of identity documents.</li>
       <li>Implementation: <span class="code-loc">storage.rules</span> | <span class="code-loc">js/private-storage.js</span></li>

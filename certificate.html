@@ -698,7 +698,7 @@
   <div class="dash-glow dash-glow-1" aria-hidden="true"></div>
   <div class="dash-glow dash-glow-2" aria-hidden="true"></div>
 
-  <div class="cert-outer-wrapper">
+  <main class="cert-outer-wrapper" id="main-content">
     <!-- Top Action Buttons -->
     <div class="cert-top-actions">
       <a href="my-swaps.html" class="btn-cancel" style="text-decoration: none; padding: 8px 16px; font-size: 0.84rem;">
@@ -830,8 +830,9 @@
         </div>
       </footer>
     </article>
-  </div>
+  </main>
 
+  <script type="module" src="js/a11y-ui.js"></script>
   <script type="module">
     import { getPublicCertificate } from './js/backend-api.js';
     import { db, doc, getDoc } from './js/firebase-config.js';

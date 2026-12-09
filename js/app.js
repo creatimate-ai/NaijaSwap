@@ -70,7 +70,7 @@ function initMobileMenu() {
    ========================================================================== */
 function initScrollReveal() {
   const revealItems = document.querySelectorAll('.reveal-item');
-  if (!revealItems.length) return;
+  if (!revealItems.length || typeof IntersectionObserver === 'undefined') return;
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -85,6 +85,7 @@ function initScrollReveal() {
   });
 
   revealItems.forEach(item => observer.observe(item));
+  document.documentElement.classList.add('js-reveal-ready');
 }
 
 /* ==========================================================================
@@ -92,16 +93,14 @@ function initScrollReveal() {
    ========================================================================== */
 
 /**
- * Dealer Matching Service (Demo / Backend Adapter)
+ * Dealer Matching Service (Live Inventory Adapter)
  * 
  * BACKEND INTEGRATION NOTE:
- * The landing page currently displays "24 dealers matching" as demo content.
- * When integrating with a live database or backend API, update getMatchingCount()
- * to fetch live counts from Firebase.
+ * The landing page reads live listing totals from Firestore.
  */
 const DealerMatchingService = {
-  // Demo example count for landing page presentation
-  DEFAULT_MATCHING_COUNT: 24,
+  // The hero only shows a number when Firestore confirms active inventory.
+  DEFAULT_MATCHING_COUNT: 0,
 
   // Fetch or calculate matching dealer count (ready for backend / database integration)
   getMatchingCount: function(sourceDevice, targetDevice) {
@@ -262,8 +261,15 @@ function applySwapPreset(index) {
         targetImg.alt = data.target.name;
       }
 
-      // Update Swap Hub: Estimated Top-up & Dealer Match Count
-      setText('swapTopupAmount', data.topup);
+      // Update Swap Hub: Estimated top-up range and live inventory count.
+      const topupValue = parseInt(String(data.topup).replace(/[^0-9]/g, ''), 10) || 0;
+      if (topupValue > 0) {
+        const low = Math.round((topupValue * 0.9) / 5000) * 5000;
+        const high = Math.round((topupValue * 1.1) / 5000) * 5000;
+        setText('swapTopupAmount', `₦${low.toLocaleString()}–₦${high.toLocaleString()}`);
+      } else {
+        setText('swapTopupAmount', data.topup);
+      }
 
       // Structure dealer count so it can easily connect to real backend data
       const matchingCount = DealerMatchingService.getMatchingCount(data.source.name, data.target.name);
@@ -430,15 +436,23 @@ function initModals() {
 
 function openModal(modal) {
   if (!modal) return;
-  modal.classList.add('active');
-  modal.setAttribute('aria-hidden', 'false');
+  if (window.NaijaSwapUI?.openModal) {
+    window.NaijaSwapUI.openModal(modal, () => closeModal(modal));
+  } else {
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+  }
   document.body.style.overflow = 'hidden';
 }
 
 function closeModal(modal) {
   if (!modal) return;
-  modal.classList.remove('active');
-  modal.setAttribute('aria-hidden', 'true');
+  if (window.NaijaSwapUI?.closeModal) {
+    window.NaijaSwapUI.closeModal(modal);
+  } else {
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+  }
   document.body.style.overflow = '';
 }
 
@@ -576,12 +590,16 @@ async function loadLiveCounts() {
     const countSnap = await getCountFromServer(listingsQuery);
     const count = countSnap.data().count;
     DealerMatchingService.DEFAULT_MATCHING_COUNT = count;
-    // Update the hero badge if count > 0
     const el = document.getElementById('swapDealersCount');
-    if (el && count > 0) el.textContent = `${count} active listing${count !== 1 ? 's' : ''}`;
+    if (el) {
+      el.textContent = count > 0
+        ? `${count} active listing${count !== 1 ? 's' : ''}`
+        : 'No active listings yet';
+    }
   } catch (e) {
-    // Silently fail — keep the default text
     console.warn('[App] Could not load live listing count:', e.message);
+    const el = document.getElementById('swapDealersCount');
+    if (el) el.textContent = 'Live inventory unavailable';
   }
 }
 

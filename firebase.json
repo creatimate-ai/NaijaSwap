@@ -14,12 +14,26 @@
         "**/node_modules/**",
         "functions/**",
         "tests/**",
+        "services/**",
+        "docs/**",
+        "server.js",
+        "api-server.js",
+        "test-*.js",
+        "package.json",
+        "package-lock.json",
+        "render.yaml",
+        "all_dealer_audit_logs.json",
         "firestore.rules",
         "firestore.indexes.json",
         "storage.rules",
         "**/*.md",
         "admin-portal/**",
-        "admin-remote.html"
+        "admin-remote.html",
+        "www/**",
+        "android/**",
+        "dist/**",
+        "scripts/**",
+        "capacitor.config.json"
       ],
       "headers": [
         {
@@ -27,7 +41,7 @@
           "headers": [
             {
               "key": "Cache-Control",
-              "value": "no-cache, no-store, must-revalidate"
+              "value": "no-cache"
             }
           ]
         },
@@ -75,12 +89,26 @@
         "**/node_modules/**",
         "functions/**",
         "tests/**",
+        "services/**",
+        "docs/**",
+        "server.js",
+        "api-server.js",
+        "test-*.js",
+        "package.json",
+        "package-lock.json",
+        "render.yaml",
+        "all_dealer_audit_logs.json",
         "firestore.rules",
         "firestore.indexes.json",
         "storage.rules",
         "**/*.md",
         "admin-portal/**",
-        "admin-remote.html"
+        "admin-remote.html",
+        "www/**",
+        "android/**",
+        "dist/**",
+        "scripts/**",
+        "capacitor.config.json"
       ],
       "headers": [
         {
@@ -88,7 +116,7 @@
           "headers": [
             {
               "key": "Cache-Control",
-              "value": "no-cache, no-store, must-revalidate"
+              "value": "no-cache"
             }
           ]
         },

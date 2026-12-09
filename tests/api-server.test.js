@@ -332,11 +332,19 @@ describe('NaijaSwap API Server Test Suite', () => {
   });
 
   describe('Swapper Devices Endpoints', () => {
-    it('POST /api/swapper/device should save swapper trade-in device', async () => {
+    it('POST /api/swapper/device should reject unauthenticated requests', async () => {
       const res = await request(app)
         .post('/api/swapper/device')
+        .send({ brand: 'Apple', model: 'iPhone 12 Pro' });
+
+      expect(res.statusCode).toBe(401);
+    });
+
+    it('POST /api/swapper/device should save swapper trade-in device when authenticated', async () => {
+      const res = await request(app)
+        .post('/api/swapper/device')
+        .set('Authorization', 'Bearer valid-user-token')
         .send({
-          userId: 'swapper_test_uid',
           brand: 'Apple',
           model: 'iPhone 12 Pro',
           storageCapacity: '128GB',
@@ -346,6 +354,7 @@ describe('NaijaSwap API Server Test Suite', () => {
 
       expect(res.statusCode).toBe(200);
       expect(res.body.ok).toBe(true);
+      expect(res.body.device.userId).toBe('user_123');
       expect(res.body.device.brand).toBe('Apple');
       expect(res.body.device.model).toBe('iPhone 12 Pro');
       expect(res.body.device.status).toBe('available_for_swap');
@@ -354,6 +363,7 @@ describe('NaijaSwap API Server Test Suite', () => {
     it('POST /api/swapper/device should reject request if brand or model is missing', async () => {
       const res = await request(app)
         .post('/api/swapper/device')
+        .set('Authorization', 'Bearer valid-user-token')
         .send({
           brand: '',
           model: ''
@@ -372,12 +382,65 @@ describe('NaijaSwap API Server Test Suite', () => {
       expect(Array.isArray(res.body.devices)).toBe(true);
     });
 
-    it('DELETE /api/swapper/device/:id should delete device successfully', async () => {
+    it('DELETE /api/swapper/device/:id should reject unauthenticated requests', async () => {
       const res = await request(app)
-        .delete('/api/swapper/device/dev_12345?userId=swapper_test_uid');
+        .delete('/api/swapper/device/dev_12345');
+
+      expect(res.statusCode).toBe(401);
+    });
+
+    it('DELETE /api/swapper/device/:id should delete device when authenticated', async () => {
+      const res = await request(app)
+        .delete('/api/swapper/device/dev_12345')
+        .set('Authorization', 'Bearer valid-user-token');
 
       expect(res.statusCode).toBe(200);
       expect(res.body.ok).toBe(true);
+    });
+
+    it('POST /api/onboarding/survey should record survey answers and update user', async () => {
+      const res = await request(app)
+        .post('/api/onboarding/survey')
+        .send({
+          uid: 'user_survey_123',
+          displayName: 'Adeola Johnson',
+          email: 'adeola@example.com',
+          phoneNumber: '+2348012345678',
+          role: 'customer',
+          hearAboutUs: 'Instagram',
+          reasonForJoining: 'Swap / Upgrade my phone',
+          targetBrand: 'Apple iPhone'
+        });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.ok).toBe(true);
+      expect(res.body.survey.hearAboutUs).toBe('Instagram');
+      expect(res.body.survey.reasonForJoining).toBe('Swap / Upgrade my phone');
+      expect(mockFirestore.collection).toHaveBeenCalledWith('onboardingSurveys');
+      expect(mockFirestore.collection).toHaveBeenCalledWith('users');
+    });
+
+    it('POST /api/onboarding/survey should reject submission without answers', async () => {
+      const res = await request(app)
+        .post('/api/onboarding/survey')
+        .send({
+          uid: 'user_survey_empty',
+          hearAboutUs: '',
+          reasonForJoining: ''
+        });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body.error).toMatch(/Survey requires at least one answer/i);
+    });
+
+    it('GET /api/admin/onboarding-surveys should return surveys for admin', async () => {
+      const res = await request(app)
+        .get('/api/admin/onboarding-surveys')
+        .set('Authorization', 'Bearer valid-admin-token');
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.ok).toBe(true);
+      expect(Array.isArray(res.body.surveys)).toBe(true);
     });
   });
 });
